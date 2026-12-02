@@ -1,5 +1,5 @@
 
-const CACHE_NAME = 'pci2000-fiches-pwa-v2';
+const CACHE_NAME = 'pci2000-fiches-pwa-v3';
 const APP_SHELL = [
   './',
   './index.html',
