@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+  <title>Fiches Techniques - Type 2</title>
+  <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="main-wrapper">
+    <div class="top-banner" id="topBanner">CLIQUEZ SUR LES THÈMES</div>
+    <div class="nav-bar" id="navBar">
+      <button onclick="goBack()">&#8592; Retour</button>
+      <span id="breadcrumb"></span>
+      <a href="index.html" style="margin-left:12px; color:#1a73e8; font-size:14px;">Accueil</a>
+    </div>
+    <div class="container">
+      <button class="side-arrow" id="prevBtn" onclick="navigateSibling(-1)" title="Fiche précédente">&#10094;</button>
+      <img id="mainImage" src="" alt="Fiches Techniques - Photo Club Image 2000">
+      <svg id="overlay" viewBox="0 0 100 100" preserveAspectRatio="none"></svg>
+      <button class="side-arrow" id="nextBtn" onclick="navigateSibling(1)" title="Fiche suivante">&#10095;</button>
+    </div>
+    <div class="club-footer">Photo Club Image 2000</div>
+  </div>
+
+  <script>
+    window.FICHE_CONFIG = {
+      bannerText: "CLIQUEZ SUR LES THÈMES",
+      // Remplacez par l'URL de votre Web App Apps Script qui renvoie le JSON de ce type :
+      apiUrl: "https://script.google.com/macros/s/VOTRE_ID_SCRIPT/exec?type=type1"
+    };
+  </script>
+  <script src="viewer.js"></script>
+</body>
+</html>
