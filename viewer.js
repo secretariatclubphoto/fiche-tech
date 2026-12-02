@@ -219,7 +219,6 @@
     }
   };
 
-  // Gestion du swipe tactile gauche/droite sur smartphone
   var touchStartX = 0;
   document.addEventListener('touchstart', function (e) {
     touchStartX = e.changedTouches[0].screenX;
@@ -232,15 +231,7 @@
     }
   }, { passive: true });
 
-  // Chargement des données depuis Google Apps Script (JSON) ou données locales
   function init() {
-    if (CONFIG.data) {
-      SHEET_DATA = CONFIG.data;
-      DATA = buildAllData();
-      render('root');
-      return;
-    }
-
     if (CONFIG.apiUrl) {
       document.getElementById('topBanner').textContent = "CHARGEMENT DES FICHES...";
       fetch(CONFIG.apiUrl)
