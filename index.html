@@ -6,7 +6,6 @@
   <meta name="theme-color" id="metaThemeColor" content="#1a73e8">
   <title>Fiches Techniques Photo - Photo Club Image 2000</title>
   <link rel="manifest" href="manifest.json">
-  <link rel="apple-touch-icon" href="icon-512.png">
   <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;600&display=swap" rel="stylesheet">
   <style>
     /* =========================================================================
@@ -180,6 +179,10 @@
     button.secondary:hover {
       background-color: var(--btn-sec-hover);
     }
+    button.fav-active {
+      background-color: #f59e0b;
+      color: #ffffff;
+    }
 
     /* =========================================================================
        BARRE DE RECHERCHE INSTANTANÉE
@@ -326,13 +329,69 @@
     }
 
     /* =========================================================================
+       SECTION FAVORIS ÉPINGLÉS SUR L'ACCUEIL
+       ========================================================================= */
+    .favorites-panel {
+      display: none;
+      background: var(--bg-card);
+      border-radius: 12px;
+      border-left: 5px solid #f59e0b;
+      padding: 14px 18px;
+      margin-bottom: 16px;
+      box-shadow: var(--card-shadow);
+      text-align: left;
+    }
+    .favorites-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+    .favorites-header h3 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+    .favorites-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .fav-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg-sub);
+      border: 1px solid var(--border-color);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 14px;
+      color: var(--text-main);
+      cursor: pointer;
+      transition: border-color 0.15s, transform 0.1s;
+    }
+    .fav-chip:hover {
+      border-color: var(--accent);
+      transform: translateY(-1px);
+    }
+    .fav-chip-remove {
+      color: var(--text-muted);
+      font-weight: 600;
+      padding: 0 3px;
+    }
+    .fav-chip-remove:hover {
+      color: #ef4444;
+    }
+
+    /* =========================================================================
        ÉCRAN D'ACCUEIL : CARDS DE SÉLECTION DU TYPE DE FICHE TECHNIQUE
        ========================================================================= */
     .cards-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
       gap: 16px;
-      margin-top: 8px;
+      margin-top: 4px;
     }
 
     .category-card {
@@ -459,6 +518,7 @@
     .nav-right {
       display: flex;
       align-items: center;
+      flex-wrap: wrap;
       gap: 8px;
     }
     #breadcrumb {
@@ -686,39 +746,48 @@
       Chargement des fiches techniques depuis la base du club...
     </div>
 
-    <!-- ÉCRAN 1 : Choix par Cards -->
-    <div id="cardsHome" class="cards-grid" style="display: none;">
-      <div class="category-card" onclick="openCatalog('meteo')">
-        <div>
-          <div class="card-top">
-            <div class="card-icon">&#9925;</div>
-            <span class="card-badge" id="badge-meteo">Météo &amp; Ciel</span>
-          </div>
-          <h2 class="card-title">Phénomènes Météorologiques</h2>
-          <p class="card-desc">
-            Identifier, anticiper et photographier les phénomènes atmosphériques : arcs-en-ciel, halos, nuages rares, brumes et lumières du ciel.
-          </p>
+    <!-- ÉCRAN 1 : Favoris épinglés + Choix par Cards -->
+    <div id="homeContainer" style="display: none;">
+      <div class="favorites-panel" id="favoritesPanel">
+        <div class="favorites-header">
+          <h3>&#11088; Mes fiches favorites</h3>
         </div>
-        <div class="card-footer">
-          <span id="count-meteo">Explorer les thèmes</span>
-          <span>Ouvrir &#8594;</span>
-        </div>
+        <div class="favorites-chips" id="favoritesChips"></div>
       </div>
 
-      <div class="category-card" onclick="openCatalog('mementos')">
-        <div>
-          <div class="card-top">
-            <div class="card-icon">&#128247;</div>
-            <span class="card-badge" id="badge-mementos">Fiches Terrain</span>
+      <div id="cardsHome" class="cards-grid">
+        <div class="category-card" onclick="openCatalog('meteo')">
+          <div>
+            <div class="card-top">
+              <div class="card-icon">&#9925;</div>
+              <span class="card-badge" id="badge-meteo">Météo &amp; Ciel</span>
+            </div>
+            <h2 class="card-title">Phénomènes Météorologiques</h2>
+            <p class="card-desc">
+              Identifier, anticiper et photographier les phénomènes atmosphériques : arcs-en-ciel, halos, nuages rares, brumes et lumières du ciel.
+            </p>
           </div>
-          <h2 class="card-title">Mémentos Photo</h2>
-          <p class="card-desc">
-            Aide-mémoire techniques rapides sur le terrain : triangle d'exposition, profondeur de champ, mise au point, composition et réglages boîtier.
-          </p>
+          <div class="card-footer">
+            <span id="count-meteo">Explorer les thèmes</span>
+            <span>Ouvrir &#8594;</span>
+          </div>
         </div>
-        <div class="card-footer">
-          <span id="count-mementos">Explorer les thèmes</span>
-          <span>Ouvrir &#8594;</span>
+
+        <div class="category-card" onclick="openCatalog('mementos')">
+          <div>
+            <div class="card-top">
+              <div class="card-icon">&#128247;</div>
+              <span class="card-badge" id="badge-mementos">Fiches Terrain</span>
+            </div>
+            <h2 class="card-title">Mémentos Photo</h2>
+            <p class="card-desc">
+              Aide-mémoire techniques rapides sur le terrain : triangle d'exposition, profondeur de champ, mise au point, composition et réglages boîtier.
+            </p>
+          </div>
+          <div class="card-footer">
+            <span id="count-mementos">Explorer les thèmes</span>
+            <span>Ouvrir &#8594;</span>
+          </div>
         </div>
       </div>
     </div>
@@ -732,6 +801,7 @@
           <span id="breadcrumb"></span>
         </div>
         <div class="nav-right">
+          <button class="secondary" id="favToggleBtn" onclick="toggleCurrentFavorite()" style="display: none;" title="Épingler cette fiche aux favoris">&#9734; Favori</button>
           <button class="secondary" id="zoomOpenBtn" onclick="openZoomModal()" title="Ouvrir la fiche en plein écran avec zoom">&#128269; Zoom plein écran</button>
         </div>
       </div>
@@ -776,7 +846,8 @@
     const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbyL3W3tSLhq2Qkw51snuP5vCnlpHnng3GgLW4blsFaADnpZ4iUhwPZeMwwmM30Fbphm/exec';
     const STORAGE_KEY = 'pci2000_fiches_cache_v1';
     const THEME_STORAGE_KEY = 'pci2000_fiches_theme_v1';
-    const CACHE_NAME = 'pci2000-fiches-pwa-v1';
+    const FAVORITES_STORAGE_KEY = 'pci2000_fiches_favs_v1';
+    const CACHE_NAME = 'pci2000-fiches-pwa-v2';
 
     let CATALOGS = null;
     let SEARCH_INDEX = [];
@@ -814,6 +885,110 @@
     setTheme(localStorage.getItem(THEME_STORAGE_KEY) || 'light');
 
     // =========================================================================
+    // SYSTÈME DE FAVORIS ÉTOILÉS (ÉPINGLÉS SUR L'ACCUEIL)
+    // =========================================================================
+    function getFavorites() {
+      try {
+        return JSON.parse(localStorage.getItem(FAVORITES_STORAGE_KEY) || '[]');
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveFavorites(list) {
+      localStorage.setItem(FAVORITES_STORAGE_KEY, JSON.stringify(list));
+      renderFavoritesPanel();
+    }
+
+    function getCurrentFavId() {
+      if (!currentCatalogKey || historyStack.length < 2) return null;
+      return currentCatalogKey + '::' + historyStack[historyStack.length - 1];
+    }
+
+    function updateFavoriteButton() {
+      const btn = document.getElementById('favToggleBtn');
+      const favId = getCurrentFavId();
+      if (!favId) {
+        btn.style.display = 'none';
+        return;
+      }
+
+      btn.style.display = 'inline-block';
+      const exists = getFavorites().some(f => f.id === favId);
+      if (exists) {
+        btn.className = 'fav-active';
+        btn.innerHTML = '&#11088; Favori';
+      } else {
+        btn.className = 'secondary';
+        btn.innerHTML = '&#9734; Favori';
+      }
+    }
+
+    function toggleCurrentFavorite() {
+      const favId = getCurrentFavId();
+      if (!favId) return;
+
+      const nodeKey = historyStack[historyStack.length - 1];
+      const node = DATA[nodeKey];
+      if (!node) return;
+
+      let favs = getFavorites();
+      const idx = favs.findIndex(f => f.id === favId);
+      if (idx >= 0) {
+        favs.splice(idx, 1);
+      } else {
+        favs.unshift({
+          id: favId,
+          catalogKey: currentCatalogKey,
+          title: node.title,
+          stack: historyStack.slice()
+        });
+      }
+      saveFavorites(favs);
+      updateFavoriteButton();
+    }
+
+    function openFavorite(favId) {
+      const fav = getFavorites().find(f => f.id === favId);
+      if (!fav || !CATALOGS || !CATALOGS[fav.catalogKey]) return;
+
+      currentCatalogKey = fav.catalogKey;
+      SHEET_DATA = CATALOGS[fav.catalogKey].data;
+      DATA = buildAllData();
+      historyStack = fav.stack.slice();
+
+      document.getElementById('homeContainer').style.display = 'none';
+      document.getElementById('viewerWrapper').style.display = 'block';
+      render(historyStack[historyStack.length - 1]);
+    }
+
+    function removeFavorite(event, favId) {
+      event.stopPropagation();
+      const favs = getFavorites().filter(f => f.id !== favId);
+      saveFavorites(favs);
+    }
+
+    function renderFavoritesPanel() {
+      const panel = document.getElementById('favoritesPanel');
+      const chipsBox = document.getElementById('favoritesChips');
+      const favs = getFavorites();
+
+      if (!favs || favs.length === 0) {
+        panel.style.display = 'none';
+        chipsBox.innerHTML = '';
+        return;
+      }
+
+      panel.style.display = 'block';
+      chipsBox.innerHTML = favs.map(f => `
+        <div class="fav-chip" onclick="openFavorite('${escapeHtml(f.id)}')">
+          <span>&#11088; ${escapeHtml(f.title)}</span>
+          <span class="fav-chip-remove" onclick="removeFavorite(event, '${escapeHtml(f.id)}')" title="Retirer des favoris">&#10005;</span>
+        </div>
+      `).join('');
+    }
+
+    // =========================================================================
     // BALAYAGE TACTILE (SWIPE GAUCHE / DROITE) ENTRE FICHES SŒURS
     // =========================================================================
     (function initSwipeNavigation() {
@@ -834,8 +1009,6 @@
 
       container.addEventListener('touchend', function(e) {
         if (isMultiTouch || e.changedTouches.length === 0) return;
-
-        // Actif uniquement lorsqu'on consulte une fiche finale (niveau 3)
         if (historyStack.length !== 3) return;
 
         const touchEndX = e.changedTouches[0].clientX;
@@ -843,13 +1016,9 @@
         const deltaX = touchEndX - touchStartX;
         const deltaY = touchEndY - touchStartY;
 
-        // Seuil horizontal minimal de 55 px et mouvement principalement horizontal
         if (Math.abs(deltaX) > 55 && Math.abs(deltaX) > Math.abs(deltaY) * 1.4) {
-          if (deltaX < 0) {
-            navigateSibling(1);  // Balayage vers la gauche -> fiche suivante
-          } else {
-            navigateSibling(-1); // Balayage vers la droite -> fiche précédente
-          }
+          if (deltaX < 0) navigateSibling(1);
+          else navigateSibling(-1);
         }
       }, { passive: true });
     })();
@@ -912,23 +1081,16 @@
       let initialPinchScale = 1;
       let lastTapTime = 0;
 
-      // Double-clic souris pour basculer 100% / 200%
       viewport.addEventListener('dblclick', function() {
-        if (zoomScale > 1) {
-          resetZoom();
-        } else {
-          zoomScale = 2;
-          updateZoomTransform();
-        }
+        if (zoomScale > 1) resetZoom();
+        else { zoomScale = 2; updateZoomTransform(); }
       });
 
-      // Molette souris pour zoomer
       viewport.addEventListener('wheel', function(e) {
         e.preventDefault();
         changeZoom(e.deltaY < 0 ? 0.25 : -0.25);
       }, { passive: false });
 
-      // Déplacement souris quand zoomé
       viewport.addEventListener('mousedown', function(e) {
         if (zoomScale <= 1) return;
         isDragging = true;
@@ -941,11 +1103,8 @@
         zoomTranslateY = e.clientY - startY;
         updateZoomTransform();
       });
-      window.addEventListener('mouseup', function() {
-        isDragging = false;
-      });
+      window.addEventListener('mouseup', function() { isDragging = false; });
 
-      // Gestes tactiles : double-tap, déplacement 1 doigt & pincement 2 doigts
       function getTouchDistance(t1, t2) {
         return Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
       }
@@ -959,10 +1118,7 @@
           const now = Date.now();
           if (now - lastTapTime < 280) {
             if (zoomScale > 1) resetZoom();
-            else {
-              zoomScale = 2;
-              updateZoomTransform();
-            }
+            else { zoomScale = 2; updateZoomTransform(); }
             lastTapTime = 0;
             return;
           }
@@ -981,10 +1137,7 @@
           e.preventDefault();
           const currentDist = getTouchDistance(e.touches[0], e.touches[1]);
           zoomScale = Math.min(4, Math.max(1, +(initialPinchScale * (currentDist / initialPinchDist)).toFixed(2)));
-          if (zoomScale === 1) {
-            zoomTranslateX = 0;
-            zoomTranslateY = 0;
-          }
+          if (zoomScale === 1) { zoomTranslateX = 0; zoomTranslateY = 0; }
           updateZoomTransform();
         } else if (e.touches.length === 1 && isDragging && zoomScale > 1) {
           e.preventDefault();
@@ -999,7 +1152,6 @@
         initialPinchDist = 0;
       });
 
-      // Touche Échap pour fermer le plein écran
       window.addEventListener('keydown', function(e) {
         if (e.key === 'Escape' && document.getElementById('zoomModal').style.display === 'flex') {
           closeZoomModal();
@@ -1122,7 +1274,7 @@
       DATA = buildAllData();
       historyStack = item.stack.slice();
 
-      document.getElementById('cardsHome').style.display = 'none';
+      document.getElementById('homeContainer').style.display = 'none';
       document.getElementById('viewerWrapper').style.display = 'block';
       document.getElementById('searchResults').style.display = 'none';
 
@@ -1232,8 +1384,48 @@
     }
 
     // =========================================================================
-    // CHARGEMENT DES DONNÉES (CACHE LOCAL + MISE À JOUR GAS)
+    // REQUÊTE JSONP ANTI-CORS VERS GOOGLE APPS SCRIPT
     // =========================================================================
+    function fetchJsonpFromGas(url) {
+      return new Promise((resolve, reject) => {
+        const callbackName = 'gasJsonpCallback_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
+        const script = document.createElement('script');
+        let isDone = false;
+
+        const cleanup = () => {
+          if (script.parentNode) script.parentNode.removeChild(script);
+          try { delete window[callbackName]; } catch (e) { window[callbackName] = undefined; }
+        };
+
+        const timer = setTimeout(() => {
+          if (isDone) return;
+          isDone = true;
+          cleanup();
+          reject(new Error('Délai dépassé lors de la connexion à Google Apps Script.'));
+        }, 15000);
+
+        window[callbackName] = function(data) {
+          if (isDone) return;
+          isDone = true;
+          clearTimeout(timer);
+          cleanup();
+          resolve(data);
+        };
+
+        script.onerror = function() {
+          if (isDone) return;
+          isDone = true;
+          clearTimeout(timer);
+          cleanup();
+          reject(new Error('Erreur de chargement du script Google Apps Script.'));
+        };
+
+        const sep = url.includes('?') ? '&' : '?';
+        script.src = url + sep + 'action=api&callback=' + callbackName;
+        document.body.appendChild(script);
+      });
+    }
+
     async function loadCatalogs(forceRefresh = false) {
       const syncBtn = document.getElementById('syncBtn');
       syncBtn.textContent = '↻ Synchro...';
@@ -1249,8 +1441,7 @@
       }
 
       try {
-        const response = await fetch(GAS_API_URL + '?action=api');
-        const json = await response.json();
+        const json = await fetchJsonpFromGas(GAS_API_URL);
         if (json && json.status === 'ok' && json.catalogs) {
           CATALOGS = json.catalogs;
           localStorage.setItem(STORAGE_KEY, JSON.stringify(CATALOGS));
@@ -1262,7 +1453,7 @@
       } catch (err) {
         if (!CATALOGS) {
           document.getElementById('loaderBox').textContent =
-            "Impossible de joindre Google Sheets. Vérifiez votre connexion Internet.";
+            "Impossible de joindre Google Sheets. Vérifiez que doget.gs a bien été redéployé en nouvelle version.";
         }
       } finally {
         syncBtn.textContent = '↻ Actualiser';
@@ -1273,6 +1464,7 @@
       document.getElementById('loaderBox').style.display = 'none';
       document.getElementById('searchSection').style.display = 'block';
       buildSearchIndex();
+      renderFavoritesPanel();
 
       if (!currentCatalogKey) {
         const urlParams = new URLSearchParams(window.location.search);
@@ -1281,7 +1473,7 @@
           openCatalog(requestedPage);
           return;
         }
-        document.getElementById('cardsHome').style.display = 'grid';
+        document.getElementById('homeContainer').style.display = 'block';
       }
 
       ['meteo', 'mementos'].forEach(key => {
@@ -1305,7 +1497,7 @@
       SHEET_DATA = CATALOGS[catalogKey].data;
       DATA = buildAllData();
 
-      document.getElementById('cardsHome').style.display = 'none';
+      document.getElementById('homeContainer').style.display = 'none';
       document.getElementById('viewerWrapper').style.display = 'block';
 
       if (!keepPosition) {
@@ -1321,7 +1513,8 @@
         window.history.replaceState({}, '', window.location.pathname);
       }
       document.getElementById('viewerWrapper').style.display = 'none';
-      document.getElementById('cardsHome').style.display = 'grid';
+      document.getElementById('homeContainer').style.display = 'block';
+      renderFavoritesPanel();
     }
 
     // =========================================================================
@@ -1477,6 +1670,8 @@
         backBtn.style.display = 'none';
         document.getElementById('breadcrumb').innerText = CATALOGS[currentCatalogKey].title;
       }
+
+      updateFavoriteButton();
 
       var prevBtn = document.getElementById('prevBtn');
       var nextBtn = document.getElementById('nextBtn');
