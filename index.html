@@ -99,7 +99,7 @@
       border-radius: 12px;
       border-left: 5px solid var(--accent);
       padding: 14px 18px;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
       box-shadow: var(--card-shadow);
       display: flex;
       align-items: center;
@@ -179,6 +179,118 @@
     }
     button.secondary:hover {
       background-color: var(--btn-sec-hover);
+    }
+
+    /* =========================================================================
+       BARRE DE RECHERCHE INSTANTANÉE
+       ========================================================================= */
+    .search-section {
+      position: relative;
+      margin-bottom: 14px;
+    }
+    .search-box {
+      display: flex;
+      align-items: center;
+      background: var(--bg-card);
+      border-radius: 12px;
+      border: 1px solid var(--border-color);
+      border-left: 5px solid var(--accent);
+      padding: 6px 12px;
+      box-shadow: var(--card-shadow);
+      gap: 8px;
+    }
+    .search-box:focus-within {
+      border-color: var(--accent);
+    }
+    .search-icon {
+      font-size: 18px;
+      color: var(--text-muted);
+      user-select: none;
+    }
+    #searchInput {
+      flex: 1;
+      border: none;
+      outline: none;
+      background: transparent;
+      font-family: 'Oswald', sans-serif;
+      font-size: 16px;
+      color: var(--text-main);
+      padding: 6px 4px;
+    }
+    #searchInput::placeholder {
+      color: var(--text-muted);
+    }
+    #clearSearchBtn {
+      display: none;
+      padding: 4px 10px;
+      font-size: 13px;
+      border-radius: 6px;
+    }
+
+    .search-results {
+      display: none;
+      margin-top: 8px;
+      background: var(--bg-card);
+      border-radius: 12px;
+      border: 1px solid var(--border-color);
+      border-left: 5px solid var(--accent);
+      box-shadow: var(--card-shadow);
+      max-height: 360px;
+      overflow-y: auto;
+    }
+    .search-results-header {
+      padding: 8px 14px;
+      font-size: 13px;
+      color: var(--text-muted);
+      background: var(--bg-sub);
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      justify-content: space-between;
+    }
+    .search-item {
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border-color);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      transition: background-color 0.15s;
+    }
+    .search-item:last-child {
+      border-bottom: none;
+    }
+    .search-item:hover {
+      background: var(--bg-sub);
+    }
+    .search-item-main {
+      display: flex;
+      flex-direction: column;
+      text-align: left;
+    }
+    .search-item-title {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+    .search-item-path {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+    .search-item-badge {
+      background: var(--badge-bg);
+      color: var(--badge-text);
+      border: 1px solid var(--badge-border);
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+    .search-empty {
+      padding: 18px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 15px;
     }
 
     /* Barre de progression hors-ligne */
@@ -452,7 +564,6 @@
         <p>Photo Club Image 2000 — Base documentaire interactive</p>
       </div>
       <div class="header-actions">
-        <!-- Sélecteur de thème Clair / Sombre / Vision Nocturne -->
         <div class="theme-switcher" role="group" aria-label="Thème d'affichage">
           <button class="theme-btn active" id="btn-theme-light" onclick="setTheme('light')" title="Mode Clair">☀️ Clair</button>
           <button class="theme-btn" id="btn-theme-dark" onclick="setTheme('dark')" title="Mode Sombre">🌙 Sombre</button>
@@ -462,6 +573,22 @@
         <button class="secondary" id="offlineBtn" onclick="preloadAllImagesOffline()" title="Télécharger toutes les fiches pour consultation sans réseau">📥 Hors-ligne</button>
         <button class="secondary" id="syncBtn" onclick="loadCatalogs(true)" title="Mettre à jour depuis Google Sheets">↻ Actualiser</button>
       </div>
+    </div>
+
+    <!-- Barre de recherche instantanée -->
+    <div class="search-section" id="searchSection" style="display: none;">
+      <div class="search-box">
+        <span class="search-icon">&#128269;</span>
+        <input
+          type="text"
+          id="searchInput"
+          placeholder="Rechercher une fiche ou un thème (ex : halo, arc-en-ciel, exposition, macro...)"
+          oninput="handleSearchInput()"
+          autocomplete="off"
+        >
+        <button class="secondary" id="clearSearchBtn" onclick="clearSearch()">Effacer</button>
+      </div>
+      <div class="search-results" id="searchResults"></div>
     </div>
 
     <!-- Barre de progression du préchargement hors-ligne -->
@@ -550,6 +677,7 @@
     const CACHE_NAME = 'pci2000-fiches-pwa-v1';
 
     let CATALOGS = null;
+    let SEARCH_INDEX = [];
     let SHEET_DATA = {};
     let DATA = {};
     let currentCatalogKey = null;
@@ -581,8 +709,150 @@
       localStorage.setItem(THEME_STORAGE_KEY, themeName);
     }
 
-    // Restaure le thème enregistré au démarrage
     setTheme(localStorage.getItem(THEME_STORAGE_KEY) || 'light');
+
+    // =========================================================================
+    // INDEXATION & RECHERCHE INSTANTANÉE SUR TOUS LES CATALOGUES
+    // =========================================================================
+    function normalizeText(str) {
+      return String(str || '')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase()
+        .trim();
+    }
+
+    function buildSearchIndex() {
+      SEARCH_INDEX = [];
+      if (!CATALOGS) return;
+
+      Object.keys(CATALOGS).forEach(catKey => {
+        const cat = CATALOGS[catKey];
+        if (!cat || !cat.data) return;
+
+        // Sauvegarde temporaire pour utiliser les helpers de tri
+        const prevSheet = SHEET_DATA;
+        SHEET_DATA = cat.data;
+
+        const themeCodes = getAutoCodesForTheme(0);
+        themeCodes.forEach((themeCode, tIdx) => {
+          const themeIndex = parseInt(themeCode.trim().split('-')[0], 10);
+          const themeKey = 'theme' + (tIdx + 1);
+          const themeTitle = getTitle(themeCode);
+
+          // Indexe le thème lui-même
+          SEARCH_INDEX.push({
+            catalogKey: catKey,
+            catalogTitle: cat.title,
+            badge: cat.badge || cat.title,
+            type: 'Thème',
+            title: themeTitle,
+            parentTitle: cat.title,
+            stack: ['root', themeKey],
+            searchNorm: normalizeText(themeTitle + ' ' + cat.title + ' ' + themeCode)
+          });
+
+          // Indexe toutes les fiches de ce thème
+          const ficheCodes = getAutoCodesForTheme(themeIndex);
+          ficheCodes.forEach((ficheCode, fIdx) => {
+            const ficheKey = 't' + themeIndex + '_p' + (fIdx + 1);
+            const ficheTitle = getTitle(ficheCode);
+
+            SEARCH_INDEX.push({
+              catalogKey: catKey,
+              catalogTitle: cat.title,
+              badge: cat.badge || cat.title,
+              type: 'Fiche',
+              title: ficheTitle,
+              parentTitle: themeTitle,
+              stack: ['root', themeKey, ficheKey],
+              searchNorm: normalizeText(ficheTitle + ' ' + themeTitle + ' ' + cat.title + ' ' + ficheCode)
+            });
+          });
+        });
+
+        SHEET_DATA = prevSheet;
+      });
+    }
+
+    function handleSearchInput() {
+      const input = document.getElementById('searchInput');
+      const clearBtn = document.getElementById('clearSearchBtn');
+      const resultsBox = document.getElementById('searchResults');
+      const rawQuery = input.value.trim();
+
+      clearBtn.style.display = rawQuery.length > 0 ? 'inline-block' : 'none';
+
+      if (rawQuery.length < 2) {
+        resultsBox.style.display = 'none';
+        resultsBox.innerHTML = '';
+        return;
+      }
+
+      const terms = normalizeText(rawQuery).split(/\s+/).filter(Boolean);
+      const matches = SEARCH_INDEX.filter(item =>
+        terms.every(term => item.searchNorm.includes(term))
+      );
+
+      resultsBox.style.display = 'block';
+
+      if (matches.length === 0) {
+        resultsBox.innerHTML = '<div class="search-empty">Aucune fiche ne correspond à « ' + escapeHtml(rawQuery) + ' ».</div>';
+        return;
+      }
+
+      const limited = matches.slice(0, 25);
+      let html = '<div class="search-results-header"><span>' + matches.length + ' résultat' + (matches.length > 1 ? 's' : '') + ' trouvé' + (matches.length > 1 ? 's' : '') + '</span><span>Cliquez pour ouvrir</span></div>';
+
+      limited.forEach((item, idx) => {
+        // Retrouve l'index réel dans SEARCH_INDEX
+        const realIdx = SEARCH_INDEX.indexOf(item);
+        html += `
+          <div class="search-item" onclick="openSearchResult(${realIdx})">
+            <div class="search-item-main">
+              <span class="search-item-title">${escapeHtml(item.title)}</span>
+              <span class="search-item-path">${escapeHtml(item.type)} &bull; ${escapeHtml(item.parentTitle)}</span>
+            </div>
+            <span class="search-item-badge">${escapeHtml(item.badge)}</span>
+          </div>
+        `;
+      });
+
+      resultsBox.innerHTML = html;
+    }
+
+    function openSearchResult(index) {
+      const item = SEARCH_INDEX[index];
+      if (!item || !CATALOGS || !CATALOGS[item.catalogKey]) return;
+
+      currentCatalogKey = item.catalogKey;
+      SHEET_DATA = CATALOGS[item.catalogKey].data;
+      DATA = buildAllData();
+      historyStack = item.stack.slice();
+
+      document.getElementById('cardsHome').style.display = 'none';
+      document.getElementById('viewerWrapper').style.display = 'block';
+      document.getElementById('searchResults').style.display = 'none';
+
+      render(historyStack[historyStack.length - 1]);
+    }
+
+    function clearSearch() {
+      const input = document.getElementById('searchInput');
+      input.value = '';
+      document.getElementById('clearSearchBtn').style.display = 'none';
+      document.getElementById('searchResults').style.display = 'none';
+      document.getElementById('searchResults').innerHTML = '';
+      input.focus();
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
 
     // =========================================================================
     // PRÉCHARGEMENT COMPLET DES IMAGES EN CACHE HORS-LIGNE
@@ -594,7 +864,6 @@
         return;
       }
 
-      // Collecte tous les identifiants Google Drive uniques de tous les catalogues
       const uniqueIds = new Set();
       Object.values(CATALOGS).forEach(cat => {
         if (cat && cat.data) {
@@ -652,7 +921,6 @@
         }
       }
 
-      // Téléchargement par lots de 5 images en parallèle
       const BATCH_SIZE = 5;
       for (let i = 0; i < idList.length; i += BATCH_SIZE) {
         const batch = idList.slice(i, i + BATCH_SIZE);
@@ -711,6 +979,8 @@
 
     function onCatalogsReady() {
       document.getElementById('loaderBox').style.display = 'none';
+      document.getElementById('searchSection').style.display = 'block';
+      buildSearchIndex();
 
       if (!currentCatalogKey) {
         const urlParams = new URLSearchParams(window.location.search);
