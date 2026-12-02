@@ -10,6 +10,7 @@
   <meta name="apple-mobile-web-app-title" content="Fiches I2K">
   <title>Fiches Techniques &amp; Mémentos — Photo Club Image 2000</title>
   <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
   <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png">
   <link rel="apple-touch-icon" href="./icon-512.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -237,6 +238,10 @@
 
     .btn-install.visible {
       display: inline-flex;
+    }
+
+    .btn-install:active {
+      transform: scale(0.97);
     }
 
     .theme-switch {
@@ -1607,23 +1612,38 @@
       }
     }
 
-    // Installation PWA
+    // =========================================================================
+    // INSTALLATION PWA (ANDROID CHROME + AIDE IOS / FALLBACK)
+    // =========================================================================
     let deferredPrompt = null;
     const installBtn = document.getElementById('btnInstallPwa');
     const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+    const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+
     if (!isStandalone && installBtn) {
+      if (isMobile) {
+        installBtn.classList.add('visible');
+      }
+
       window.addEventListener('beforeinstallprompt', e => {
         e.preventDefault();
         deferredPrompt = e;
         installBtn.classList.add('visible');
       });
+
       installBtn.addEventListener('click', async () => {
-        if (!deferredPrompt) return;
-        deferredPrompt.prompt();
-        const { outcome } = await deferredPrompt.userChoice;
-        if (outcome === 'accepted') installBtn.classList.remove('visible');
-        deferredPrompt = null;
+        if (deferredPrompt) {
+          deferredPrompt.prompt();
+          const { outcome } = await deferredPrompt.userChoice;
+          if (outcome === 'accepted') installBtn.classList.remove('visible');
+          deferredPrompt = null;
+        } else if (/iPhone|iPad|iPod/i.test(navigator.userAgent)) {
+          alert("Sur iPhone / iPad :\n1. Appuyez sur l'icône Partager (carré avec flèche vers le haut) en bas de Safari.\n2. Sélectionnez « Sur l'écran d'accueil ».");
+        } else {
+          alert("Pour installer l'application sur Android :\n1. Ouvrez le menu ⋮ en haut à droite de Chrome.\n2. Appuyez sur « Ajouter à l'écran d'accueil » puis « Installer ».");
+        }
       });
+
       window.addEventListener('appinstalled', () => {
         deferredPrompt = null;
         installBtn.classList.remove('visible');
