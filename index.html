@@ -979,7 +979,7 @@
     const STORAGE_KEY = 'pci2000_fiches_cache_v1';
     const THEME_KEY = 'i2k_portail_theme_v1';
     const FAV_KEY = 'pci2000_fiches_favs_v1';
-    const CACHE_NAME = 'pci2000-fiches-pwa-v2';
+    const CACHE_NAME = 'pci2000-fiches-pwa-v3';
 
     let CATALOGS = null;
     let SEARCH_INDEX = [];
@@ -1652,7 +1652,7 @@
 
     if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').catch(() => {});
+        navigator.serviceWorker.register('./sw.js').then(reg => reg.update()).catch(() => {});
       });
     }
 
