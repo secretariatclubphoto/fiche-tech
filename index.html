@@ -1,0 +1,1642 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
+  <meta name="theme-color" id="metaThemeColor" content="#090b0f">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Fiches I2K">
+  <title>Fiches Techniques &amp; Mémentos — Photo Club Image 2000</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png">
+  <link rel="apple-touch-icon" href="./icon-512.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-page: #0b0d12;
+      --bg-card: #12141a;
+      --bg-bar: #090b0f;
+      --bg-box: rgba(255, 255, 255, 0.05);
+      --bg-box-hover: rgba(255, 255, 255, 0.08);
+      --bg-field: #0e1015;
+      --accent: #f59e0b;
+      --accent-contrast: #111827;
+      --accent-soft: rgba(245, 158, 11, 0.18);
+      --sharp: #10b981;
+      --sharp-soft: rgba(16, 185, 129, 0.22);
+      --text-main: #f3f4f6;
+      --text-muted: #9ca3af;
+      --border: rgba(255, 255, 255, 0.12);
+      --club-blue: #0055a5;
+      --img-filter: brightness(0.95);
+    }
+
+    body.theme-highkey {
+      --bg-page: #f1f5f9;
+      --bg-card: #f8fafc;
+      --bg-bar: #ffffff;
+      --bg-box: #ffffff;
+      --bg-box-hover: #f1f5f9;
+      --bg-field: #f1f5f9;
+      --accent: #0055a5;
+      --accent-contrast: #ffffff;
+      --accent-soft: rgba(0, 85, 165, 0.12);
+      --sharp: #059669;
+      --sharp-soft: rgba(5, 150, 105, 0.12);
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --border: rgba(15, 23, 42, 0.14);
+      --club-blue: #0055a5;
+      --img-filter: none;
+    }
+
+    body.theme-night {
+      --bg-page: #040000;
+      --bg-card: #0a0202;
+      --bg-bar: #160303;
+      --bg-box: rgba(220, 38, 38, 0.08);
+      --bg-box-hover: rgba(220, 38, 38, 0.14);
+      --bg-field: #070101;
+      --accent: #ef4444;
+      --accent-contrast: #1a0303;
+      --accent-soft: rgba(239, 68, 68, 0.22);
+      --sharp: #f87171;
+      --sharp-soft: rgba(239, 68, 68, 0.25);
+      --text-main: #fca5a5;
+      --text-muted: #b91c1c;
+      --border: rgba(239, 68, 68, 0.28);
+      --club-blue: #ef4444;
+      --img-filter: sepia(100%) hue-rotate(-50deg) saturate(450%) brightness(0.68) contrast(1.1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100dvh;
+      overflow-x: hidden;
+      background: var(--bg-page);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    button, a, select, input {
+      touch-action: manipulation;
+    }
+
+    input, select {
+      font-size: 16px;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 560px;
+      min-height: 100dvh;
+      margin: 0 auto;
+      background: var(--bg-card);
+      display: flex;
+      flex-direction: column;
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+
+    @media (min-width: 561px) {
+      body {
+        padding: 14px;
+      }
+      .app-shell {
+        min-height: calc(100dvh - 28px);
+        border: 1px solid var(--border);
+        border-radius: 18px;
+        overflow: hidden;
+        box-shadow: 0 12px 35px rgba(0, 0, 0, 0.45);
+      }
+    }
+
+    .top-bar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: var(--bg-bar);
+      border-bottom: 1px solid var(--border);
+      padding: calc(10px + env(safe-area-inset-top)) 14px 10px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-badge {
+      background: #0055a5;
+      color: #ffffff;
+      font-family: 'Oswald', sans-serif;
+      font-weight: 700;
+      font-size: 14px;
+      letter-spacing: 0.5px;
+      padding: 5px 9px;
+      border-radius: 8px;
+      flex-shrink: 0;
+    }
+
+    body.theme-night .brand-badge {
+      background: #7f1d1d;
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.4);
+    }
+
+    .brand-titles {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .brand-title {
+      font-family: 'Oswald', sans-serif;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+      line-height: 1.15;
+      text-transform: uppercase;
+      color: var(--text-main);
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .top-tools {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .mini-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      background: var(--bg-box);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      border-radius: 99px;
+      padding: 0 11px;
+      min-height: 36px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .mini-pill:hover {
+      border-color: var(--accent);
+    }
+
+    .mini-pill:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .btn-install {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      background: #0055a5;
+      color: #ffffff;
+      border: none;
+      border-radius: 99px;
+      padding: 0 13px;
+      min-height: 36px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(0, 85, 165, 0.35);
+    }
+
+    .btn-install.visible {
+      display: inline-flex;
+    }
+
+    .theme-switch {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg-field);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 4px;
+    }
+
+    .theme-btn {
+      background: transparent;
+      color: var(--text-muted);
+      border: none;
+      border-radius: 8px;
+      min-height: 38px;
+      padding: 0 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s ease, color 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .theme-btn.active {
+      background: var(--accent);
+      color: var(--accent-contrast);
+    }
+
+    .main-content {
+      flex: 1;
+      padding: 14px 14px 24px 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+    }
+
+    .view-section {
+      display: none;
+      animation: fadeSlideIn 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .view-section.active {
+      display: block;
+    }
+
+    @keyframes fadeSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Barre de recherche */
+    .search-box {
+      position: relative;
+      margin-bottom: 14px;
+    }
+
+    .search-input {
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 40px 10px 14px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--bg-field);
+      color: var(--text-main);
+      outline: none;
+    }
+
+    .search-input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .search-input:focus {
+      border-color: var(--accent);
+    }
+
+    .clear-search {
+      position: absolute;
+      right: 4px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 15px;
+      min-width: 38px;
+      min-height: 38px;
+      cursor: pointer;
+    }
+
+    .search-results {
+      display: none;
+      margin-bottom: 14px;
+      background: var(--bg-box);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: 12px;
+      max-height: 320px;
+      overflow-y: auto;
+    }
+
+    .search-item {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+    }
+
+    .search-item:last-child {
+      border-bottom: none;
+    }
+
+    .search-item:hover {
+      background: var(--bg-box-hover);
+    }
+
+    .search-item-title {
+      font-family: 'Oswald', sans-serif;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .search-item-sub {
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    /* Progression hors-ligne */
+    .offline-bar {
+      display: none;
+      background: var(--bg-box);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 14px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 7px;
+      margin-top: 6px;
+      background: var(--bg-field);
+      border-radius: 99px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      transition: width 0.2s ease;
+    }
+
+    /* LES DEUX GROS BOUTONS CARRÉS POUR LES DEUX THÈMES */
+    .square-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+
+    .square-tile {
+      aspect-ratio: 1 / 1;
+      background: var(--bg-box);
+      border: 1px solid var(--border);
+      border-bottom: 4px solid var(--club-blue);
+      border-radius: 14px;
+      padding: 14px;
+      text-decoration: none;
+      color: var(--text-main);
+      font-family: inherit;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 10px;
+      transition: transform 0.15s ease, background 0.2s ease, border-color 0.2s ease;
+      position: relative;
+    }
+
+    .square-tile:hover {
+      background: var(--bg-box-hover);
+      border-color: var(--accent);
+    }
+
+    .square-tile:active {
+      transform: scale(0.96);
+    }
+
+    .tile-icon {
+      width: 85px;
+      height: 85px;
+      border-radius: 18px;
+      background: var(--accent-soft);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 40px;
+      flex-shrink: 0;
+      overflow: hidden;
+      color: var(--accent);
+    }
+
+    .tile-title {
+      margin: 0;
+      font-family: 'Oswald', sans-serif;
+      font-size: 18px;
+      font-weight: 700;
+      line-height: 1.2;
+      letter-spacing: 0.3px;
+      color: var(--text-main);
+    }
+
+    .tile-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 10px;
+      border-radius: 99px;
+      font-size: 11px;
+      font-weight: 700;
+      background: var(--sharp-soft);
+      color: var(--sharp);
+      border: 1px solid var(--border);
+    }
+
+    /* Section Favoris sous les deux gros boutons */
+    .fav-section {
+      display: none;
+      margin-top: 18px;
+    }
+
+    .subview-heading {
+      margin: 0 0 10px 0;
+      padding-left: 10px;
+      border-left: 4px solid var(--club-blue);
+      font-family: 'Oswald', sans-serif;
+      font-size: 17px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: var(--text-main);
+      line-height: 1.2;
+    }
+
+    .fav-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .fav-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--bg-box);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: 11px;
+      padding: 10px 12px;
+      cursor: pointer;
+    }
+
+    .fav-card:hover {
+      background: var(--bg-box-hover);
+    }
+
+    .fav-card-title {
+      font-family: 'Oswald', sans-serif;
+      font-size: 15.5px;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .fav-card-sub {
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    /* VUE 2 : VISIONNEUSE DE FICHES */
+    .subview-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .nav-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-back {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg-box);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 12px;
+      min-height: 40px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-back:hover {
+      background: var(--bg-box-hover);
+      border-color: var(--accent);
+    }
+
+    .btn-fav-toggle {
+      background: var(--bg-box);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      min-width: 40px;
+      min-height: 40px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    .btn-fav-toggle.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .viewer-card {
+      background: var(--bg-box);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+    }
+
+    @keyframes blinkBanner {
+      0%, 49% { background-color: var(--accent); color: var(--accent-contrast); }
+      50%, 100% { background-color: var(--bg-field); color: var(--accent); }
+    }
+
+    body.theme-night .top-banner {
+      animation: none;
+      background-color: #1a0303;
+      color: #ef4444;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .top-banner {
+      width: 100%;
+      padding: 8px 12px;
+      text-align: center;
+      font-family: 'Oswald', sans-serif;
+      font-weight: 700;
+      font-size: 16px;
+      letter-spacing: 0.5px;
+      border-bottom: 1px solid var(--border);
+      animation: blinkBanner 1.9s infinite;
+    }
+
+    .container {
+      position: relative;
+      display: block;
+      width: 100%;
+      min-height: 200px;
+      background: var(--bg-field);
+      touch-action: pan-y;
+      user-select: none;
+    }
+
+    img#mainImage {
+      width: 100%;
+      max-width: 100%;
+      height: auto;
+      display: block;
+      filter: var(--img-filter);
+      transition: filter 0.2s ease;
+    }
+
+    svg#overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      touch-action: manipulation;
+    }
+
+    .hotspot {
+      fill: rgba(245, 158, 11, 0);
+      stroke: rgba(245, 158, 11, 0);
+      stroke-width: 0.5;
+      vector-effect: non-scaling-stroke;
+      cursor: pointer;
+      transition: fill 0.2s, stroke 0.2s;
+    }
+
+    .hotspot:hover, .hotspot:active {
+      fill: var(--accent-soft);
+      stroke: var(--accent);
+      stroke-width: 1.5;
+    }
+
+    .side-arrow {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 10;
+      background: rgba(9, 11, 15, 0.65);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 12px;
+      padding: 8px 11px;
+      font-size: 24px;
+      font-weight: 700;
+      line-height: 1;
+      cursor: pointer;
+      display: none;
+    }
+
+    .side-arrow:hover, .side-arrow:active {
+      background: var(--accent);
+      color: var(--accent-contrast);
+      border-color: var(--accent);
+    }
+
+    #prevBtn { left: 8px; }
+    #nextBtn { right: 8px; }
+
+    .viewer-footer {
+      padding: 8px 12px;
+      border-top: 1px solid var(--border);
+      background: var(--bg-bar);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .loader-box {
+      margin: auto 0;
+      background: var(--bg-box);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--club-blue);
+      border-radius: 14px;
+      padding: 22px 18px;
+      text-align: center;
+      font-size: 13.5px;
+      color: var(--text-muted);
+    }
+
+    .footer-note {
+      margin-top: auto;
+      padding: 14px;
+      border-top: 1px solid var(--border);
+      background: var(--bg-bar);
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* Modale zoom plein écran */
+    .zoom-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: rgba(5, 8, 15, 0.96);
+      flex-direction: column;
+    }
+
+    body.theme-night .zoom-modal {
+      background: #000000;
+    }
+
+    .zoom-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 10px 14px;
+      background: var(--bg-bar);
+      border-bottom: 1px solid var(--border);
+      z-index: 2;
+    }
+
+    .zoom-title {
+      font-family: 'Oswald', sans-serif;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-main);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 45vw;
+    }
+
+    .zoom-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .zoom-level-badge {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      min-width: 44px;
+      text-align: center;
+    }
+
+    .zoom-viewport {
+      flex: 1;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      touch-action: none;
+      cursor: grab;
+    }
+
+    .zoom-viewport:active { cursor: grabbing; }
+
+    #zoomImage {
+      max-width: 96vw;
+      max-height: 86vh;
+      object-fit: contain;
+      transform-origin: center center;
+      will-change: transform;
+      user-select: none;
+      -webkit-user-drag: none;
+      filter: var(--img-filter);
+    }
+
+    @media (max-width: 640px) {
+      .theme-switch {
+        width: 100%;
+      }
+
+      .theme-btn {
+        flex: 1;
+        min-height: 42px;
+        text-align: center;
+      }
+
+      .square-tile {
+        padding: 12px 10px;
+        gap: 8px;
+      }
+
+      .tile-icon {
+        width: 85px;
+        height: 85px;
+        font-size: 38px;
+      }
+
+      .tile-title {
+        font-size: 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="top-bar">
+      <div class="brand">
+        <span class="brand-badge">I2K</span>
+        <div class="brand-titles">
+          <span class="brand-title">Fiches Techniques</span>
+          <span class="brand-sub">Image 2000 • Base interactive</span>
+        </div>
+      </div>
+
+      <div class="top-tools">
+        <button type="button" id="btnInstallPwa" class="btn-install" aria-label="Installer l'application">
+          📲 Installer
+        </button>
+        <button type="button" id="offlineBtn" class="mini-pill" onclick="preloadAllImagesOffline()" title="Enregistrer les fiches hors-ligne">
+          📥 Hors-ligne
+        </button>
+        <button type="button" id="syncBtn" class="mini-pill" onclick="loadCatalogs(true)" title="Actualiser depuis Google Sheets">
+          ↻ Synchro
+        </button>
+      </div>
+
+      <div class="theme-switch" role="group" aria-label="Choix du thème">
+        <button type="button" class="theme-btn" data-theme="highkey">☀️ Clair</button>
+        <button type="button" class="theme-btn" data-theme="dark">🌑 Sombre</button>
+        <button type="button" class="theme-btn" data-theme="night">🔴 Nuit</button>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <!-- CHARGEMENT INITIAL -->
+      <div id="loaderBox" class="loader-box">
+        Chargement des fiches techniques depuis la base du club...
+      </div>
+
+      <!-- VUE 1 : LES DEUX GROS BOUTONS POUR LES DEUX THÈMES + RECHERCHE + FAVORIS -->
+      <section id="view-home" class="view-section" aria-label="Choix de la catégorie de fiches">
+        <div class="offline-bar" id="offlineBar">
+          <div style="display:flex;justify-content:space-between;">
+            <span id="offlineStatusText">Téléchargement hors-ligne...</span>
+            <span id="offlineCounter">0 / 0</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="offlineProgressFill"></div>
+          </div>
+        </div>
+
+        <div class="search-box">
+          <input
+            type="text"
+            id="searchInput"
+            class="search-input"
+            placeholder="Rechercher une fiche (Halo, Arc-en-ciel, Macro...)"
+            oninput="handleSearch()"
+            autocomplete="off"
+          >
+          <button type="button" class="clear-search" id="clearSearchBtn" style="display:none;" onclick="clearSearch()">✕</button>
+        </div>
+
+        <div class="search-results" id="searchResults"></div>
+
+        <!-- LES DEUX GROS BOUTONS CARRÉS -->
+        <nav class="square-grid" aria-label="Catégories de fiches">
+          <button type="button" class="square-tile" onclick="openCatalog('meteo')">
+            <div class="tile-icon" aria-hidden="true">⛅</div>
+            <h2 class="tile-title">Phénomènes Météo</h2>
+            <span class="tile-badge" id="badge-meteo">Météo &amp; Ciel</span>
+          </button>
+
+          <button type="button" class="square-tile" onclick="openCatalog('mementos')">
+            <div class="tile-icon" aria-hidden="true">📷</div>
+            <h2 class="tile-title">Mémentos Photo</h2>
+            <span class="tile-badge" id="badge-mementos">Fiches Terrain</span>
+          </button>
+        </nav>
+
+        <!-- FAVORIS ÉPINGLÉS -->
+        <div class="fav-section" id="favSection">
+          <h3 class="subview-heading">⭐ Mes fiches favorites</h3>
+          <div class="fav-list" id="favList"></div>
+        </div>
+      </section>
+
+      <!-- VUE 2 : VISIONNEUSE INTERACTIVE -->
+      <section id="view-viewer" class="view-section" aria-label="Visionneuse de fiches techniques">
+        <div class="subview-header">
+          <div class="nav-group">
+            <button type="button" class="btn-back" onclick="returnToHome()">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M19 12H5"/>
+                <path d="M12 19l-7-7 7-7"/>
+              </svg>
+              Accueil
+            </button>
+            <button type="button" id="backBtn" class="btn-back" style="display:none;" onclick="goBack()">← Retour</button>
+          </div>
+
+          <div class="nav-group">
+            <button type="button" id="favToggleBtn" class="btn-fav-toggle" style="display:none;" onclick="toggleCurrentFavorite()" title="Épingler aux favoris">☆</button>
+            <button type="button" class="btn-back" onclick="openZoomModal()">🔍 Zoom</button>
+          </div>
+        </div>
+
+        <h2 class="subview-heading" id="breadcrumb">Fiches Techniques</h2>
+
+        <div class="viewer-card">
+          <div class="top-banner" id="topBanner">CLIQUEZ SUR LES THÈMES</div>
+
+          <div class="container" id="viewerContainer">
+            <button type="button" class="side-arrow" id="prevBtn" onclick="navigateSibling(-1)" title="Fiche précédente">‹</button>
+            <img id="mainImage" src="" alt="Fiche technique - Photo Club Image 2000">
+            <svg id="overlay" viewBox="0 0 100 100" preserveAspectRatio="none"></svg>
+            <button type="button" class="side-arrow" id="nextBtn" onclick="navigateSibling(1)" title="Fiche suivante">›</button>
+          </div>
+
+          <div class="viewer-footer">
+            <span id="swipeHint">Glissez à gauche/droite pour feuilleter</span>
+            <span>Photo Club Image 2000</span>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer-note">
+      <span>Photo Club Image 2000 • Fiches Techniques PWA</span>
+    </footer>
+  </div>
+
+  <!-- MODALE ZOOM PLEIN ÉCRAN -->
+  <div class="zoom-modal" id="zoomModal" role="dialog" aria-modal="true" aria-label="Zoom plein écran">
+    <div class="zoom-toolbar">
+      <span class="zoom-title" id="zoomTitle">Fiche technique</span>
+      <div class="zoom-controls">
+        <button type="button" class="btn-back" onclick="changeZoom(-0.35)">−</button>
+        <span class="zoom-level-badge" id="zoomLevelBadge">100%</span>
+        <button type="button" class="btn-back" onclick="changeZoom(0.35)">+</button>
+        <button type="button" class="btn-back" onclick="resetZoom()">100%</button>
+        <button type="button" class="mini-pill" onclick="closeZoomModal()">✕ Fermer</button>
+      </div>
+    </div>
+    <div class="zoom-viewport" id="zoomViewport">
+      <img id="zoomImage" src="" alt="Fiche technique agrandie">
+    </div>
+  </div>
+
+  <script>
+    const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbyL3W3tSLhq2Qkw51snuP5vCnlpHnng3GgLW4blsFaADnpZ4iUhwPZeMwwmM30Fbphm/exec';
+    const STORAGE_KEY = 'pci2000_fiches_cache_v1';
+    const THEME_KEY = 'i2k_portail_theme_v1';
+    const FAV_KEY = 'pci2000_fiches_favs_v1';
+    const CACHE_NAME = 'pci2000-fiches-pwa-v2';
+
+    let CATALOGS = null;
+    let SEARCH_INDEX = [];
+    let SHEET_DATA = {};
+    let DATA = {};
+    let currentCatalogKey = null;
+    let historyStack = ['root'];
+    let isPreloadingOffline = false;
+
+    // =========================================================================
+    // THÈMES IDENTIQUES AU PORTAIL (SOMBRE, CLAIR, NUIT)
+    // =========================================================================
+    const themeButtons = document.querySelectorAll('.theme-btn');
+    const metaThemeColor = document.getElementById('metaThemeColor');
+    const themeMeta = {
+      dark: { color: '#090b0f' },
+      highkey: { color: '#0055a5' },
+      night: { color: '#160303' }
+    };
+
+    function applyTheme(themeName) {
+      const validTheme = themeMeta[themeName] ? themeName : 'dark';
+      document.body.classList.remove('theme-highkey', 'theme-night');
+      if (validTheme === 'highkey') document.body.classList.add('theme-highkey');
+      else if (validTheme === 'night') document.body.classList.add('theme-night');
+
+      themeButtons.forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.theme === validTheme);
+      });
+      if (metaThemeColor) metaThemeColor.setAttribute('content', themeMeta[validTheme].color);
+      try { localStorage.setItem(THEME_KEY, validTheme); } catch (e) {}
+    }
+
+    let savedTheme = 'dark';
+    try { savedTheme = localStorage.getItem(THEME_KEY) || 'dark'; } catch (e) {}
+    applyTheme(savedTheme);
+
+    themeButtons.forEach(btn => {
+      btn.addEventListener('click', () => applyTheme(btn.dataset.theme));
+    });
+
+    // =========================================================================
+    // NAVIGATION ENTRE VUES
+    // =========================================================================
+    function showSection(sectionId) {
+      document.getElementById('loaderBox').style.display = 'none';
+      document.getElementById('view-home').classList.remove('active');
+      document.getElementById('view-viewer').classList.remove('active');
+      document.getElementById(sectionId).classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function returnToHome() {
+      currentCatalogKey = null;
+      historyStack = ['root'];
+      if (window.location.search) {
+        window.history.replaceState({}, '', window.location.pathname);
+      }
+      renderFavorites();
+      showSection('view-home');
+    }
+
+    // =========================================================================
+    // FAVORIS ÉPINGLÉS
+    // =========================================================================
+    function getFavorites() {
+      try { return JSON.parse(localStorage.getItem(FAV_KEY) || '[]'); } catch (e) { return []; }
+    }
+
+    function saveFavorites(list) {
+      localStorage.setItem(FAV_KEY, JSON.stringify(list));
+      renderFavorites();
+    }
+
+    function getCurrentFavId() {
+      if (!currentCatalogKey || historyStack.length < 2) return null;
+      return currentCatalogKey + '::' + historyStack[historyStack.length - 1];
+    }
+
+    function updateFavoriteButton() {
+      const btn = document.getElementById('favToggleBtn');
+      const favId = getCurrentFavId();
+      if (!favId) {
+        btn.style.display = 'none';
+        return;
+      }
+      btn.style.display = 'inline-block';
+      const exists = getFavorites().some(f => f.id === favId);
+      btn.classList.toggle('active', exists);
+      btn.textContent = exists ? '⭐' : '☆';
+    }
+
+    function toggleCurrentFavorite() {
+      const favId = getCurrentFavId();
+      if (!favId) return;
+      const nodeKey = historyStack[historyStack.length - 1];
+      const node = DATA[nodeKey];
+      if (!node) return;
+
+      let favs = getFavorites();
+      const idx = favs.findIndex(f => f.id === favId);
+      if (idx >= 0) {
+        favs.splice(idx, 1);
+      } else {
+        favs.unshift({
+          id: favId,
+          catalogKey: currentCatalogKey,
+          catalogTitle: CATALOGS[currentCatalogKey].title,
+          title: node.title,
+          stack: historyStack.slice()
+        });
+      }
+      saveFavorites(favs);
+      updateFavoriteButton();
+    }
+
+    function openFavorite(favId) {
+      const fav = getFavorites().find(f => f.id === favId);
+      if (!fav || !CATALOGS || !CATALOGS[fav.catalogKey]) return;
+      currentCatalogKey = fav.catalogKey;
+      SHEET_DATA = CATALOGS[fav.catalogKey].data;
+      DATA = buildAllData();
+      historyStack = fav.stack.slice();
+      showSection('view-viewer');
+      render(historyStack[historyStack.length - 1]);
+    }
+
+    function removeFavorite(event, favId) {
+      event.stopPropagation();
+      saveFavorites(getFavorites().filter(f => f.id !== favId));
+    }
+
+    function renderFavorites() {
+      const sec = document.getElementById('favSection');
+      const list = document.getElementById('favList');
+      const favs = getFavorites();
+      if (!favs.length) {
+        sec.style.display = 'none';
+        list.innerHTML = '';
+        return;
+      }
+      sec.style.display = 'block';
+      list.innerHTML = favs.map(f => `
+        <div class="fav-card" onclick="openFavorite('${escapeHtml(f.id)}')">
+          <div>
+            <div class="fav-card-title">${escapeHtml(f.title)}</div>
+            <div class="fav-card-sub">${escapeHtml(f.catalogTitle || '')}</div>
+          </div>
+          <button type="button" class="mini-pill" onclick="removeFavorite(event, '${escapeHtml(f.id)}')" title="Retirer">✕</button>
+        </div>
+      `).join('');
+    }
+
+    // =========================================================================
+    // RECHERCHE INSTANTANÉE
+    // =========================================================================
+    function normalizeText(str) {
+      return String(str || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function buildSearchIndex() {
+      SEARCH_INDEX = [];
+      if (!CATALOGS) return;
+      Object.keys(CATALOGS).forEach(catKey => {
+        const cat = CATALOGS[catKey];
+        if (!cat || !cat.data) return;
+        const prev = SHEET_DATA;
+        SHEET_DATA = cat.data;
+
+        const themeCodes = getAutoCodesForTheme(0);
+        themeCodes.forEach((themeCode, tIdx) => {
+          const themeIndex = parseInt(themeCode.split('-')[0], 10);
+          const themeKey = 'theme' + (tIdx + 1);
+          const themeTitle = getTitle(themeCode);
+
+          SEARCH_INDEX.push({
+            catalogKey: catKey,
+            title: themeTitle,
+            sub: `Thème • ${cat.title}`,
+            stack: ['root', themeKey],
+            norm: normalizeText(themeTitle + ' ' + cat.title)
+          });
+
+          getAutoCodesForTheme(themeIndex).forEach((ficheCode, fIdx) => {
+            const ficheKey = 't' + themeIndex + '_p' + (fIdx + 1);
+            const ficheTitle = getTitle(ficheCode);
+            SEARCH_INDEX.push({
+              catalogKey: catKey,
+              title: ficheTitle,
+              sub: `${cat.title} › ${themeTitle}`,
+              stack: ['root', themeKey, ficheKey],
+              norm: normalizeText(ficheTitle + ' ' + themeTitle + ' ' + cat.title)
+            });
+          });
+        });
+        SHEET_DATA = prev;
+      });
+    }
+
+    function handleSearch() {
+      const input = document.getElementById('searchInput');
+      const clearBtn = document.getElementById('clearSearchBtn');
+      const box = document.getElementById('searchResults');
+      const q = input.value.trim();
+      clearBtn.style.display = q ? 'inline-block' : 'none';
+
+      if (q.length < 2) {
+        box.style.display = 'none';
+        box.innerHTML = '';
+        return;
+      }
+
+      const terms = normalizeText(q).split(/\s+/).filter(Boolean);
+      const matches = SEARCH_INDEX.filter(it => terms.every(t => it.norm.includes(t)));
+      box.style.display = 'block';
+
+      if (!matches.length) {
+        box.innerHTML = `<div style="padding:14px;text-align:center;font-size:13px;color:var(--text-muted);">Aucun résultat pour « ${escapeHtml(q)} »</div>`;
+        return;
+      }
+
+      box.innerHTML = matches.slice(0, 20).map(item => {
+        const idx = SEARCH_INDEX.indexOf(item);
+        return `
+          <div class="search-item" onclick="openSearchResult(${idx})">
+            <div>
+              <div class="search-item-title">${escapeHtml(item.title)}</div>
+              <div class="search-item-sub">${escapeHtml(item.sub)}</div>
+            </div>
+            <span style="color:var(--accent);font-weight:700;">›</span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openSearchResult(idx) {
+      const item = SEARCH_INDEX[idx];
+      if (!item || !CATALOGS || !CATALOGS[item.catalogKey]) return;
+      currentCatalogKey = item.catalogKey;
+      SHEET_DATA = CATALOGS[item.catalogKey].data;
+      DATA = buildAllData();
+      historyStack = item.stack.slice();
+      document.getElementById('searchResults').style.display = 'none';
+      showSection('view-viewer');
+      render(historyStack[historyStack.length - 1]);
+    }
+
+    function clearSearch() {
+      const input = document.getElementById('searchInput');
+      input.value = '';
+      document.getElementById('clearSearchBtn').style.display = 'none';
+      document.getElementById('searchResults').style.display = 'none';
+      input.focus();
+    }
+
+    // =========================================================================
+    // MOTEUR DE GRILLES & NAVIGATION PAR IMAGE
+    // =========================================================================
+    function openCatalog(catalogKey, keepPosition = false) {
+      if (!CATALOGS || !CATALOGS[catalogKey]) return;
+      currentCatalogKey = catalogKey;
+      SHEET_DATA = CATALOGS[catalogKey].data;
+      DATA = buildAllData();
+      if (!keepPosition) historyStack = ['root'];
+      showSection('view-viewer');
+      render(historyStack[historyStack.length - 1]);
+    }
+
+    function getEntry(code) { return SHEET_DATA[code] || { id: '', title: code, rawName: code }; }
+    function getId(code) { return getEntry(code).id; }
+    function getTitle(code) { return getEntry(code).title; }
+    function driveImg(id) { return 'https://drive.google.com/thumbnail?id=' + id + '&sz=w2000'; }
+
+    const GRID_MARGINS = {
+      margeGauche: 1.5, margeDroite: 1.5,
+      margeHaut: 16.0, margeBas: 92.2,
+      ecartHorizontal: 0.6, ecartVertical: 0.6
+    };
+
+    function getAutoCodesForTheme(themeIndex) {
+      const list = [];
+      Object.keys(SHEET_DATA).forEach(rawKey => {
+        const parts = rawKey.trim().split('-');
+        if (parts.length !== 2) return;
+        const left = parseInt(parts[0], 10), right = parseInt(parts[1], 10);
+        if (isNaN(left) || isNaN(right)) return;
+        if (themeIndex === 0) { if (left > 0 && right === 0) list.push({ order: left, code: rawKey }); }
+        else { if (left === themeIndex && right > 0) list.push({ order: right, code: rawKey }); }
+      });
+      list.sort((a, b) => a.order - b.order);
+      return list.map(item => item.code);
+    }
+
+    function getAutoLayout(count) {
+      if (count <= 3) return { cols: count, rows: 1 };
+      if (count === 4) return { cols: 2, rows: 2 };
+      if (count <= 6) return { cols: 3, rows: 2 };
+      if (count <= 8) return { cols: 4, rows: 2 };
+      if (count <= 10) return { cols: 5, rows: 2 };
+      if (count <= 12) return { cols: 4, rows: 3 };
+      if (count <= 15) return { cols: 5, rows: 3 };
+      return { cols: 6, rows: Math.ceil(count / 6) };
+    }
+
+    function makeAutoGrid(prefix, codes) {
+      const count = codes.length;
+      if (!count) return [];
+      const { cols, rows } = getAutoLayout(count);
+      const usableW = 100 - GRID_MARGINS.margeGauche - GRID_MARGINS.margeDroite - ((cols - 1) * GRID_MARGINS.ecartHorizontal);
+      const usableH = (GRID_MARGINS.margeBas - GRID_MARGINS.margeHaut) - ((rows - 1) * GRID_MARGINS.ecartVertical);
+      const cardW = usableW / cols, cardH = usableH / rows;
+
+      return codes.map((code, i) => {
+        const col = i % cols, row = Math.floor(i / cols);
+        return {
+          id: prefix + (i + 1),
+          code,
+          label: getEntry(code).title,
+          x: GRID_MARGINS.margeGauche + col * (cardW + GRID_MARGINS.ecartHorizontal),
+          y: GRID_MARGINS.margeHaut + row * (cardH + GRID_MARGINS.ecartVertical),
+          w: cardW,
+          h: cardH
+        };
+      });
+    }
+
+    function buildAllData() {
+      const data = {};
+      const themeCodes = getAutoCodesForTheme(0);
+      data.root = {
+        code: '0-0',
+        title: CATALOGS[currentCatalogKey].title,
+        imageId: getId('0-0'),
+        zones: makeAutoGrid('theme', themeCodes)
+      };
+
+      themeCodes.forEach((themeCode, t) => {
+        const themeIndex = parseInt(themeCode.split('-')[0], 10);
+        const themeKey = 'theme' + (t + 1);
+        const ficheCodes = getAutoCodesForTheme(themeIndex);
+        data[themeKey] = {
+          code: themeCode,
+          title: getTitle(themeCode),
+          imageId: getId(themeCode),
+          zones: makeAutoGrid('t' + themeIndex + '_p', ficheCodes)
+        };
+
+        ficheCodes.forEach((ficheCode, f) => {
+          data['t' + themeIndex + '_p' + (f + 1)] = {
+            code: ficheCode,
+            title: getTitle(ficheCode),
+            imageId: getId(ficheCode),
+            zones: []
+          };
+        });
+      });
+      return data;
+    }
+
+    function render(nodeKey) {
+      const node = DATA[nodeKey];
+      if (!node || !node.imageId) {
+        alert('Cette fiche sera ajoutée prochainement (' + nodeKey + ').');
+        historyStack.pop();
+        return;
+      }
+
+      const imgEl = document.getElementById('mainImage');
+      imgEl.onerror = function() {
+        this.onerror = null;
+        this.src = 'https://lh3.googleusercontent.com/d/' + node.imageId + '=w2000';
+      };
+      imgEl.src = driveImg(node.imageId);
+
+      document.getElementById('topBanner').style.display = (nodeKey === 'root') ? 'block' : 'none';
+      const backBtn = document.getElementById('backBtn');
+      if (historyStack.length > 1) {
+        backBtn.style.display = 'inline-flex';
+        document.getElementById('breadcrumb').textContent = node.title;
+      } else {
+        backBtn.style.display = 'none';
+        document.getElementById('breadcrumb').textContent = CATALOGS[currentCatalogKey].title;
+      }
+
+      updateFavoriteButton();
+
+      const isLeaf = historyStack.length === 3 && node.zones.length === 0;
+      document.getElementById('prevBtn').style.display = isLeaf ? 'block' : 'none';
+      document.getElementById('nextBtn').style.display = isLeaf ? 'block' : 'none';
+      document.getElementById('swipeHint').style.visibility = isLeaf ? 'visible' : 'hidden';
+
+      const svg = document.getElementById('overlay');
+      svg.innerHTML = '';
+      node.zones.forEach(zone => {
+        const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+        rect.setAttribute('x', zone.x);
+        rect.setAttribute('y', zone.y);
+        rect.setAttribute('width', zone.w);
+        rect.setAttribute('height', zone.h);
+        rect.setAttribute('rx', '1');
+        rect.setAttribute('class', 'hotspot');
+        const title = document.createElementNS('http://www.w3.org/2000/svg', 'title');
+        title.textContent = zone.label;
+        rect.appendChild(title);
+        rect.onclick = () => { historyStack.push(zone.id); render(zone.id); };
+        svg.appendChild(rect);
+      });
+    }
+
+    function navigateSibling(direction) {
+      if (historyStack.length < 3) return;
+      const parentNode = DATA[historyStack[historyStack.length - 2]];
+      const currentKey = historyStack[historyStack.length - 1];
+      if (!parentNode || !parentNode.zones.length) return;
+      const idx = parentNode.zones.findIndex(s => s.id === currentKey);
+      if (idx === -1) return;
+      const nextKey = parentNode.zones[(idx + direction + parentNode.zones.length) % parentNode.zones.length].id;
+      historyStack[historyStack.length - 1] = nextKey;
+      render(nextKey);
+    }
+
+    function goBack() {
+      if (historyStack.length > 1) {
+        historyStack.pop();
+        render(historyStack[historyStack.length - 1]);
+      }
+    }
+
+    // =========================================================================
+    // SWIPE & ZOOM PLEIN ÉCRAN
+    // =========================================================================
+    (function initSwipe() {
+      const container = document.getElementById('viewerContainer');
+      let sx = 0, sy = 0, multi = false;
+      container.addEventListener('touchstart', e => {
+        if (e.touches.length > 1) { multi = true; return; }
+        multi = false; sx = e.touches[0].clientX; sy = e.touches[0].clientY;
+      }, { passive: true });
+      container.addEventListener('touchend', e => {
+        if (multi || !e.changedTouches.length || historyStack.length !== 3) return;
+        const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
+        if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.4) navigateSibling(dx < 0 ? 1 : -1);
+      }, { passive: true });
+    })();
+
+    let zoomScale = 1, zoomX = 0, zoomY = 0;
+    function updateZoomTransform() {
+      document.getElementById('zoomImage').style.transform = `translate(${zoomX}px, ${zoomY}px) scale(${zoomScale})`;
+      document.getElementById('zoomLevelBadge').textContent = Math.round(zoomScale * 100) + '%';
+    }
+    function openZoomModal() {
+      const mainImg = document.getElementById('mainImage');
+      if (!mainImg || !mainImg.src) return;
+      const node = DATA[historyStack[historyStack.length - 1]];
+      document.getElementById('zoomImage').src = mainImg.src;
+      document.getElementById('zoomTitle').textContent = node ? node.title : 'Fiche technique';
+      resetZoom();
+      document.getElementById('zoomModal').style.display = 'flex';
+      document.body.style.overflow = 'hidden';
+    }
+    function closeZoomModal() {
+      document.getElementById('zoomModal').style.display = 'none';
+      document.body.style.overflow = '';
+    }
+    function changeZoom(delta) {
+      zoomScale = Math.min(4, Math.max(1, +(zoomScale + delta).toFixed(2)));
+      if (zoomScale === 1) { zoomX = 0; zoomY = 0; }
+      updateZoomTransform();
+    }
+    function resetZoom() { zoomScale = 1; zoomX = 0; zoomY = 0; updateZoomTransform(); }
+    (function initZoomGestures() {
+      const vp = document.getElementById('zoomViewport');
+      let drag = false, sx = 0, sy = 0, pDist = 0, pScale = 1, lastTap = 0;
+      vp.addEventListener('dblclick', () => {
+        if (zoomScale > 1) resetZoom(); else { zoomScale = 2; updateZoomTransform(); }
+      });
+      vp.addEventListener('wheel', e => { e.preventDefault(); changeZoom(e.deltaY < 0 ? 0.25 : -0.25); }, { passive: false });
+      vp.addEventListener('mousedown', e => { if (zoomScale > 1) { drag = true; sx = e.clientX - zoomX; sy = e.clientY - zoomY; } });
+      window.addEventListener('mousemove', e => { if (drag) { zoomX = e.clientX - sx; zoomY = e.clientY - sy; updateZoomTransform(); } });
+      window.addEventListener('mouseup', () => drag = false);
+      vp.addEventListener('touchstart', e => {
+        if (e.touches.length === 2) {
+          drag = false;
+          pDist = Math.hypot(e.touches[1].clientX - e.touches[0].clientX, e.touches[1].clientY - e.touches[0].clientY);
+          pScale = zoomScale;
+        } else if (e.touches.length === 1) {
+          const now = Date.now();
+          if (now - lastTap < 280) {
+            if (zoomScale > 1) resetZoom(); else { zoomScale = 2; updateZoomTransform(); }
+            lastTap = 0; return;
+          }
+          lastTap = now;
+          if (zoomScale > 1) { drag = true; sx = e.touches[0].clientX - zoomX; sy = e.touches[0].clientY - zoomY; }
+        }
+      }, { passive: true });
+      vp.addEventListener('touchmove', e => {
+        if (e.touches.length === 2 && pDist > 0) {
+          e.preventDefault();
+          const d = Math.hypot(e.touches[1].clientX - e.touches[0].clientX, e.touches[1].clientY - e.touches[0].clientY);
+          zoomScale = Math.min(4, Math.max(1, +(pScale * (d / pDist)).toFixed(2)));
+          if (zoomScale === 1) { zoomX = 0; zoomY = 0; }
+          updateZoomTransform();
+        } else if (e.touches.length === 1 && drag && zoomScale > 1) {
+          e.preventDefault();
+          zoomX = e.touches[0].clientX - sx;
+          zoomY = e.touches[0].clientY - sy;
+          updateZoomTransform();
+        }
+      }, { passive: false });
+      vp.addEventListener('touchend', () => { drag = false; pDist = 0; });
+      window.addEventListener('keydown', e => { if (e.key === 'Escape') closeZoomModal(); });
+    })();
+
+    // =========================================================================
+    // HORS-LIGNE & CONNEXION JSONP APPS SCRIPT
+    // =========================================================================
+    async function preloadAllImagesOffline() {
+      if (isPreloadingOffline || !CATALOGS) return;
+      const uniqueIds = new Set();
+      Object.values(CATALOGS).forEach(cat => {
+        if (cat && cat.data) Object.values(cat.data).forEach(e => { if (e && e.id) uniqueIds.add(e.id); });
+      });
+      const idList = Array.from(uniqueIds);
+      const total = idList.length;
+      if (!total) return;
+
+      isPreloadingOffline = true;
+      const btn = document.getElementById('offlineBtn');
+      const bar = document.getElementById('offlineBar');
+      const txt = document.getElementById('offlineStatusText');
+      const cnt = document.getElementById('offlineCounter');
+      const fill = document.getElementById('offlineProgressFill');
+
+      btn.disabled = true; btn.textContent = '⏳ Cache...';
+      bar.style.display = 'block'; fill.style.width = '0%';
+      let done = 0;
+      const cache = ('caches' in window) ? await caches.open(CACHE_NAME) : null;
+
+      for (let i = 0; i < idList.length; i += 5) {
+        await Promise.all(idList.slice(i, i + 5).map(async id => {
+          try {
+            const u = driveImg(id);
+            if (cache && !(await cache.match(u))) {
+              const res = await fetch(u, { mode: 'no-cors' });
+              if (res) await cache.put(u, res.clone());
+            }
+          } catch (e) {}
+          done++;
+          const pct = Math.round((done / total) * 100);
+          cnt.textContent = `${done} / ${total} (${pct}%)`;
+          fill.style.width = pct + '%';
+        }));
+      }
+
+      isPreloadingOffline = false;
+      btn.disabled = false; btn.textContent = '✅ Hors-ligne';
+      txt.textContent = `Toutes les fiches (${total}) sont enregistrées hors-ligne !`;
+      setTimeout(() => { bar.style.display = 'none'; }, 4000);
+    }
+
+    function fetchJsonpFromGas(url) {
+      return new Promise((resolve, reject) => {
+        const cb = 'gasJsonpCallback_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
+        const script = document.createElement('script');
+        let done = false;
+        const cleanup = () => {
+          if (script.parentNode) script.parentNode.removeChild(script);
+          try { delete window[cb]; } catch (e) { window[cb] = undefined; }
+        };
+        const timer = setTimeout(() => { if (!done) { done = true; cleanup(); reject(new Error('Timeout')); } }, 15000);
+        window[cb] = data => { if (!done) { done = true; clearTimeout(timer); cleanup(); resolve(data); } };
+        script.onerror = () => { if (!done) { done = true; clearTimeout(timer); cleanup(); reject(new Error('Erreur réseau')); } };
+        script.src = url + (url.includes('?') ? '&' : '?') + 'action=api&callback=' + cb;
+        document.body.appendChild(script);
+      });
+    }
+
+    async function loadCatalogs(forceRefresh = false) {
+      const syncBtn = document.getElementById('syncBtn');
+      syncBtn.textContent = '↻ Synchro...';
+
+      if (!forceRefresh) {
+        const cached = localStorage.getItem(STORAGE_KEY);
+        if (cached) {
+          try { CATALOGS = JSON.parse(cached); onCatalogsReady(); } catch (e) {}
+        }
+      }
+
+      try {
+        const json = await fetchJsonpFromGas(GAS_API_URL);
+        if (json && json.status === 'ok' && json.catalogs) {
+          CATALOGS = json.catalogs;
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(CATALOGS));
+          onCatalogsReady();
+          if (currentCatalogKey) openCatalog(currentCatalogKey, true);
+        }
+      } catch (err) {
+        if (!CATALOGS) {
+          document.getElementById('loaderBox').textContent =
+            'Impossible de joindre Google Sheets. Vérifiez votre connexion Internet.';
+        }
+      } finally {
+        syncBtn.textContent = '↻ Synchro';
+      }
+    }
+
+    function onCatalogsReady() {
+      buildSearchIndex();
+      renderFavorites();
+
+      ['meteo', 'mementos'].forEach(key => {
+        if (CATALOGS[key] && CATALOGS[key].data) {
+          const count = Object.keys(CATALOGS[key].data).filter(k => /^[1-9]\d*-0$/.test(k.trim())).length;
+          const badge = document.getElementById('badge-' + key);
+          if (badge && count > 0) badge.textContent = count + ' Thèmes I2K';
+        }
+      });
+
+      if (!currentCatalogKey) {
+        const p = (new URLSearchParams(window.location.search).get('page') || '').toLowerCase();
+        if (p && CATALOGS[p]) {
+          openCatalog(p);
+          return;
+        }
+        showSection('view-home');
+      }
+    }
+
+    // Installation PWA
+    let deferredPrompt = null;
+    const installBtn = document.getElementById('btnInstallPwa');
+    const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+    if (!isStandalone && installBtn) {
+      window.addEventListener('beforeinstallprompt', e => {
+        e.preventDefault();
+        deferredPrompt = e;
+        installBtn.classList.add('visible');
+      });
+      installBtn.addEventListener('click', async () => {
+        if (!deferredPrompt) return;
+        deferredPrompt.prompt();
+        const { outcome } = await deferredPrompt.userChoice;
+        if (outcome === 'accepted') installBtn.classList.remove('visible');
+        deferredPrompt = null;
+      });
+      window.addEventListener('appinstalled', () => {
+        deferredPrompt = null;
+        installBtn.classList.remove('visible');
+      });
+    }
+
+    if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+
+    loadCatalogs(false);
+  </script>
+</body>
+</html>
