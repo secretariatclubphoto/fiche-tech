@@ -411,7 +411,7 @@
       transition: width 0.2s ease;
     }
 
-    /* LES DEUX GROS BOUTONS CARRÉS POUR LES DEUX THÈMES */
+    /* GRILLE DES CATEGORIES */
     .square-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
@@ -437,6 +437,25 @@
       gap: 10px;
       transition: transform 0.15s ease, background 0.2s ease, border-color 0.2s ease;
       position: relative;
+    }
+
+    .square-tile--wide {
+      grid-column: 1 / -1;
+      aspect-ratio: auto;
+      min-height: 124px;
+      flex-direction: row;
+      justify-content: flex-start;
+      text-align: left;
+      padding: 16px 18px;
+      gap: 16px;
+    }
+
+    .square-tile--wide .tile-body {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 6px;
+      min-width: 0;
     }
 
     .square-tile:hover {
@@ -486,7 +505,7 @@
       border: 1px solid var(--border);
     }
 
-    /* Section Favoris sous les deux gros boutons */
+    /* Section Favoris sous les boutons */
     .fav-section {
       display: none;
       margin-top: 18px;
@@ -667,6 +686,78 @@
       stroke-width: 1.5;
     }
 
+    /* Grille de miniatures pour les thèmes des Guides des poses */
+    .thumbs-grid {
+      display: none;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 10px;
+      padding: 12px;
+      background: var(--bg-field);
+      text-align: left;
+    }
+
+    .thumb-card {
+      background: var(--bg-box);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.2s ease, background 0.2s ease;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .thumb-card:hover, .thumb-card:active {
+      transform: translateY(-2px);
+      background: var(--bg-box-hover);
+      border-color: var(--accent);
+    }
+
+    .thumb-media {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      background: var(--bg-bar);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .thumb-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      filter: var(--img-filter);
+    }
+
+    .thumb-placeholder {
+      color: var(--text-muted);
+      font-size: 11.5px;
+      padding: 8px;
+      text-align: center;
+    }
+
+    .thumb-caption {
+      padding: 7px 9px;
+      font-family: 'Oswald', sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-main);
+      line-height: 1.25;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .empty-fiche-box {
+      padding: 40px 18px;
+      color: var(--text-muted);
+      font-size: 14px;
+      text-align: center;
+      background: var(--bg-field);
+    }
+
     .side-arrow {
       position: absolute;
       top: 50%;
@@ -811,15 +902,15 @@
         text-align: center;
       }
 
-      .square-tile {
+      .square-tile:not(.square-tile--wide) {
         padding: 12px 10px;
         gap: 8px;
       }
 
       .tile-icon {
-        width: 85px;
-        height: 85px;
-        font-size: 38px;
+        width: 76px;
+        height: 76px;
+        font-size: 36px;
       }
 
       .tile-title {
@@ -864,7 +955,7 @@
         Chargement des fiches techniques depuis la base du club...
       </div>
 
-      <!-- VUE 1 : LES DEUX GROS BOUTONS POUR LES DEUX THÈMES + RECHERCHE + FAVORIS -->
+      <!-- VUE 1 : CATÉGORIES + RECHERCHE + FAVORIS -->
       <section id="view-home" class="view-section" aria-label="Choix de la catégorie de fiches">
         <div class="offline-bar" id="offlineBar">
           <div style="display:flex;justify-content:space-between;">
@@ -881,7 +972,7 @@
             type="text"
             id="searchInput"
             class="search-input"
-            placeholder="Rechercher une fiche (Halo, Arc-en-ciel, Macro...)"
+            placeholder="Rechercher une fiche (Halo, Arc-en-ciel, Pose, Profil...)"
             oninput="handleSearch()"
             autocomplete="off"
           >
@@ -890,7 +981,7 @@
 
         <div class="search-results" id="searchResults"></div>
 
-        <!-- LES DEUX GROS BOUTONS CARRÉS -->
+        <!-- CATÉGORIES DE FICHES -->
         <nav class="square-grid" aria-label="Catégories de fiches">
           <button type="button" class="square-tile" onclick="openCatalog('meteo')">
             <div class="tile-icon" aria-hidden="true">⛅</div>
@@ -902,6 +993,14 @@
             <div class="tile-icon" aria-hidden="true">📷</div>
             <h2 class="tile-title">Mémentos Photo</h2>
             <span class="tile-badge" id="badge-mementos">Fiches Terrain</span>
+          </button>
+
+          <button type="button" class="square-tile square-tile--wide" onclick="openCatalog('poses')">
+            <div class="tile-icon" aria-hidden="true">🎭</div>
+            <div class="tile-body">
+              <h2 class="tile-title">Guides des poses</h2>
+              <span class="tile-badge" id="badge-poses">8 Thèmes • 210 Poses</span>
+            </div>
           </button>
         </nav>
 
@@ -928,7 +1027,7 @@
 
           <div class="nav-group">
             <button type="button" id="favToggleBtn" class="btn-fav-toggle" style="display:none;" onclick="toggleCurrentFavorite()" title="Épingler aux favoris">☆</button>
-            <button type="button" class="btn-back" onclick="openZoomModal()">🔍 Zoom</button>
+            <button type="button" id="zoomBtn" class="btn-back" onclick="openZoomModal()">🔍 Zoom</button>
           </div>
         </div>
 
@@ -942,7 +1041,10 @@
             <img id="mainImage" src="" alt="Fiche technique - Photo Club Image 2000">
             <svg id="overlay" viewBox="0 0 100 100" preserveAspectRatio="none"></svg>
             <button type="button" class="side-arrow" id="nextBtn" onclick="navigateSibling(1)" title="Fiche suivante">›</button>
+            <div class="empty-fiche-box" id="emptyFicheBox" style="display:none;"></div>
           </div>
+
+          <div class="thumbs-grid" id="thumbsGrid"></div>
 
           <div class="viewer-footer">
             <span id="swipeHint">Glissez à gauche/droite pour feuilleter</span>
@@ -980,6 +1082,47 @@
     const THEME_KEY = 'i2k_portail_theme_v1';
     const FAV_KEY = 'pci2000_fiches_favs_v1';
     const CACHE_NAME = 'pci2000-fiches-pwa-v3';
+
+    const POSES_FALLBACK_DATA = {
+      '0-0':  { id: '1-TvDnxsHdvmfXhHS9wcNH5Xb8Nh0MHxw', title: 'Choix position' },
+      '1-1':  { id: '1zlmHjYVzpPja3WyZgF7Abe7TVwhz1yge', title: '#001 — De face, poids sur une jambe' },
+      '1-2':  { id: '18U_WUfrH6Zv71XPLKoksIMBrUXmRr_rr', title: '#002 — De trois quarts' },
+      '1-3':  { id: '173PRb2eP5AoT-dPrxH95v0jaWH79tJET', title: '#003 — De profil complet' },
+      '1-4':  { id: '1QJQuNYoDoSCDddRgi3nAGto0bVCOCHBr', title: '#004 — Profil corps, visage de face' },
+      '1-5':  { id: '1Yuk51peLOX07mQBNhVRe_-s3LqAV3J4K', title: '#005 — Dos tourné' },
+      '1-6':  { id: '1Tc1antsdqp_4KP60xWlVGzXu6Hkd1Q8v', title: '#006 — Mains dans les poches arrière' },
+      '1-7':  { id: '1AEOwZGxe4GdxjZK4zrgiVicQRTNQAS8C', title: '#007 — Mains dans les poches avant' },
+      '1-9':  { id: '1fCZ6ZtU4IO3aYNb8_A0hxKIzfqi7t4jC', title: '#009 — Une main sur la hanche' },
+      '1-10': { id: '1UAmd8GFfSSdDoozd_JqsHcoryQBrrYFW', title: '#010 — Deux mains sur les hanches' },
+      '1-11': { id: '1Vy1dWfbpgIvRP1ZJKRvTHJGlXVW93P3k', title: '#011 — Main dans les cheveux' },
+      '1-12': { id: '1TdwBf_URBXjmFFIUKiuSYqyJo6J_3ikh', title: '#012 — Deux mains derrière la nuque' },
+      '1-13': { id: '17X_sEC5saG-eWr1NHJinAGDt8CGz9usd', title: '#013 — Doigts effleurant le menton ou la joue' },
+      '1-14': { id: '1Y_1wRFSPbRk-YcDjdY1PeheWum33ygEL', title: '#014 — Bras le long du corps' },
+      '1-15': { id: '1aBTv7rPDhSGaLr14QOjfy1UgEOuYfzmp', title: '#015 — Une main tenant le revers de la veste' },
+      '1-16': { id: '1mZd5Xmb4_DVTJcYYaCRYkgvG-yTyEhfi', title: '#016 — Ajustement de la montre ou du bouton de manchette' },
+      '1-17': { id: '1GcyH29m0vORX7_yE5hWVdJ1DZT8fduAD', title: '#017 — Ajustement des lunettes' },
+      '1-18': { id: '1_bg4YMe4wKLL87CnA68eXF2QGNxTZKp8', title: '#018 — Tête légèrement inclinée' },
+      '1-19': { id: '1eTmUiGx1BwXd7-mtH3wqqmTKfzvb5Lv3', title: '#019 — Épaules légèrement rentrées' },
+      '2-8':  { id: '1c3f-k7ELSVBauHmNa9U7IKsDl--dDtZY', title: '#028 — Buste tourné à 90°' },
+      '2-9':  { id: '1BX0Lci723QhIc_urHgU8Mqwkn26TM51C', title: '#029 — Main glissée sous le col' }
+    };
+
+    const POSES_THEMES_CONFIG = [
+      { index: 1, start: 1,   end: 20,  label: 'Debout : Classiques & Portrait' },
+      { index: 2, start: 21,  end: 45,  label: 'Debout : Mode & Éditorial' },
+      { index: 3, start: 46,  end: 70,  label: 'Debout : Mouvement & Dynamisme' },
+      { index: 4, start: 71,  end: 110, label: 'Assis : Sur chaise ou tabouret' },
+      { index: 5, start: 111, end: 140, label: 'Assis : Assis au sol' },
+      { index: 6, start: 141, end: 165, label: 'Allongé : Sur le ventre' },
+      { index: 7, start: 166, end: 190, label: 'Allongé : Sur le dos' },
+      { index: 8, start: 191, end: 210, label: 'Allongé : Sur le côté & Fœtale' }
+    ];
+
+    const POSES_ROOT_MARGINS = {
+      margeGauche: 1.6, margeDroite: 1.6,
+      margeHaut: 23.8, margeBas: 93.5,
+      ecartHorizontal: 1.3, ecartVertical: 2.0
+    };
 
     let CATALOGS = null;
     let SEARCH_INDEX = [];
@@ -1100,7 +1243,7 @@
       const fav = getFavorites().find(f => f.id === favId);
       if (!fav || !CATALOGS || !CATALOGS[fav.catalogKey]) return;
       currentCatalogKey = fav.catalogKey;
-      SHEET_DATA = CATALOGS[fav.catalogKey].data;
+      SHEET_DATA = CATALOGS[fav.catalogKey].data || {};
       DATA = buildAllData();
       historyStack = fav.stack.slice();
       showSection('view-viewer');
@@ -1149,36 +1292,61 @@
       if (!CATALOGS) return;
       Object.keys(CATALOGS).forEach(catKey => {
         const cat = CATALOGS[catKey];
-        if (!cat || !cat.data) return;
+        if (!cat) return;
         const prev = SHEET_DATA;
-        SHEET_DATA = cat.data;
+        SHEET_DATA = cat.data || {};
 
-        const themeCodes = getAutoCodesForTheme(0);
-        themeCodes.forEach((themeCode, tIdx) => {
-          const themeIndex = parseInt(themeCode.split('-')[0], 10);
-          const themeKey = 'theme' + (tIdx + 1);
-          const themeTitle = getTitle(themeCode);
-
-          SEARCH_INDEX.push({
-            catalogKey: catKey,
-            title: themeTitle,
-            sub: `Thème • ${cat.title}`,
-            stack: ['root', themeKey],
-            norm: normalizeText(themeTitle + ' ' + cat.title)
-          });
-
-          getAutoCodesForTheme(themeIndex).forEach((ficheCode, fIdx) => {
-            const ficheKey = 't' + themeIndex + '_p' + (fIdx + 1);
-            const ficheTitle = getTitle(ficheCode);
+        if (catKey === 'poses') {
+          const posesData = buildPosesData();
+          POSES_THEMES_CONFIG.forEach(cfg => {
+            const themeKey = 'theme' + cfg.index;
+            const themeNode = posesData[themeKey];
+            if (!themeNode) return;
             SEARCH_INDEX.push({
               catalogKey: catKey,
-              title: ficheTitle,
-              sub: `${cat.title} › ${themeTitle}`,
-              stack: ['root', themeKey, ficheKey],
-              norm: normalizeText(ficheTitle + ' ' + themeTitle + ' ' + cat.title)
+              title: themeNode.title,
+              sub: `Thème • ${cat.title}`,
+              stack: ['root', themeKey],
+              norm: normalizeText(themeNode.title + ' ' + cfg.label + ' ' + cat.title)
+            });
+            (themeNode.fiches || []).forEach(fiche => {
+              SEARCH_INDEX.push({
+                catalogKey: catKey,
+                title: fiche.title,
+                sub: `${cat.title} › ${cfg.label}`,
+                stack: ['root', themeKey, fiche.id],
+                norm: normalizeText(fiche.title + ' ' + cfg.label + ' ' + cat.title)
+              });
             });
           });
-        });
+        } else {
+          const themeCodes = getAutoCodesForTheme(0);
+          themeCodes.forEach((themeCode, tIdx) => {
+            const themeIndex = parseInt(themeCode.split('-')[0], 10);
+            const themeKey = 'theme' + (tIdx + 1);
+            const themeTitle = getTitle(themeCode);
+
+            SEARCH_INDEX.push({
+              catalogKey: catKey,
+              title: themeTitle,
+              sub: `Thème • ${cat.title}`,
+              stack: ['root', themeKey],
+              norm: normalizeText(themeTitle + ' ' + cat.title)
+            });
+
+            getAutoCodesForTheme(themeIndex).forEach((ficheCode, fIdx) => {
+              const ficheKey = 't' + themeIndex + '_p' + (fIdx + 1);
+              const ficheTitle = getTitle(ficheCode);
+              SEARCH_INDEX.push({
+                catalogKey: catKey,
+                title: ficheTitle,
+                sub: `${cat.title} › ${themeTitle}`,
+                stack: ['root', themeKey, ficheKey],
+                norm: normalizeText(ficheTitle + ' ' + themeTitle + ' ' + cat.title)
+              });
+            });
+          });
+        }
         SHEET_DATA = prev;
       });
     }
@@ -1223,7 +1391,7 @@
       const item = SEARCH_INDEX[idx];
       if (!item || !CATALOGS || !CATALOGS[item.catalogKey]) return;
       currentCatalogKey = item.catalogKey;
-      SHEET_DATA = CATALOGS[item.catalogKey].data;
+      SHEET_DATA = CATALOGS[item.catalogKey].data || {};
       DATA = buildAllData();
       historyStack = item.stack.slice();
       document.getElementById('searchResults').style.display = 'none';
@@ -1240,12 +1408,12 @@
     }
 
     // =========================================================================
-    // MOTEUR DE GRILLES & NAVIGATION PAR IMAGE
+    // MOTEUR DE GRILLES & NAVIGATION PAR IMAGE + GUIDES DES POSES
     // =========================================================================
     function openCatalog(catalogKey, keepPosition = false) {
       if (!CATALOGS || !CATALOGS[catalogKey]) return;
       currentCatalogKey = catalogKey;
-      SHEET_DATA = CATALOGS[catalogKey].data;
+      SHEET_DATA = CATALOGS[catalogKey].data || {};
       DATA = buildAllData();
       if (!keepPosition) historyStack = ['root'];
       showSection('view-viewer');
@@ -1255,7 +1423,157 @@
     function getEntry(code) { return SHEET_DATA[code] || { id: '', title: code, rawName: code }; }
     function getId(code) { return getEntry(code).id; }
     function getTitle(code) { return getEntry(code).title; }
-    function driveImg(id) { return 'https://drive.google.com/thumbnail?id=' + id + '&sz=w2000'; }
+    function driveImg(id, sz = 2000) { return 'https://drive.google.com/thumbnail?id=' + id + '&sz=w' + sz; }
+
+    function pad3(num) {
+      const s = String(num);
+      return s.length >= 3 ? s : ('000' + s).slice(-3);
+    }
+
+    function findPoseEntryByCandidates(candidates) {
+      const sources = [SHEET_DATA, POSES_FALLBACK_DATA];
+      for (let s = 0; s < sources.length; s++) {
+        const src = sources[s];
+        if (!src || typeof src !== 'object') continue;
+
+        for (let i = 0; i < candidates.length; i++) {
+          const key = candidates[i];
+          if (src[key] && src[key].id) {
+            return { key, entry: src[key] };
+          }
+        }
+        const keys = Object.keys(src);
+        for (let c = 0; c < candidates.length; c++) {
+          const target = String(candidates[c]).trim().toLowerCase();
+          for (let k = 0; k < keys.length; k++) {
+            if (String(keys[k]).trim().toLowerCase() === target && src[keys[k]] && src[keys[k]].id) {
+              return { key: keys[k], entry: src[keys[k]] };
+            }
+          }
+        }
+      }
+      return null;
+    }
+
+    function getPoseThemeMapping(num) {
+      for (let t = 0; t < POSES_THEMES_CONFIG.length; t++) {
+        const cfg = POSES_THEMES_CONFIG[t];
+        if (num >= cfg.start && num <= cfg.end) {
+          return { themeIndex: cfg.index, posInTheme: num - cfg.start + 1 };
+        }
+      }
+      return null;
+    }
+
+    function getPoseFicheEntry(num) {
+      const p3 = pad3(num);
+      const candidates = [p3, String(num)];
+      const mapping = getPoseThemeMapping(num);
+      if (mapping) {
+        const pad2Theme = (mapping.themeIndex < 10 ? '0' : '') + mapping.themeIndex;
+        candidates.unshift(mapping.themeIndex + '-' + mapping.posInTheme);
+        candidates.push(pad2Theme + '-' + mapping.posInTheme);
+      }
+
+      const found = findPoseEntryByCandidates(candidates);
+      if (found && found.entry) {
+        return {
+          code: p3,
+          id: found.entry.id || '',
+          title: found.entry.title || ('#' + p3 + ' — Fiche ' + p3)
+        };
+      }
+      return {
+        code: p3,
+        id: '',
+        title: '#' + p3 + ' — Fiche ' + p3
+      };
+    }
+
+    function buildPosesRootZones() {
+      const cols = 4, rows = 2;
+      const usableW = 100 - POSES_ROOT_MARGINS.margeGauche - POSES_ROOT_MARGINS.margeDroite - ((cols - 1) * POSES_ROOT_MARGINS.ecartHorizontal);
+      const usableH = (POSES_ROOT_MARGINS.margeBas - POSES_ROOT_MARGINS.margeHaut) - ((rows - 1) * POSES_ROOT_MARGINS.ecartVertical);
+      const cardW = usableW / cols, cardH = usableH / rows;
+
+      return POSES_THEMES_CONFIG.map((cfg, i) => {
+        const col = i % cols, row = Math.floor(i / cols);
+        const pad2 = (cfg.index < 10 ? '0' : '') + cfg.index;
+        return {
+          id: 'theme' + cfg.index,
+          code: cfg.index + '-0',
+          label: '#' + pad2 + ' — ' + cfg.label + ' (' + pad3(cfg.start) + '–' + pad3(cfg.end) + ')',
+          x: POSES_ROOT_MARGINS.margeGauche + col * (cardW + POSES_ROOT_MARGINS.ecartHorizontal),
+          y: POSES_ROOT_MARGINS.margeHaut + row * (cardH + POSES_ROOT_MARGINS.ecartVertical),
+          w: cardW,
+          h: cardH
+        };
+      });
+    }
+
+    function buildPosesData() {
+      const data = {};
+      const rootFound = findPoseEntryByCandidates(['0-0', '000']);
+      const rootId = (rootFound && rootFound.entry && rootFound.entry.id)
+        ? rootFound.entry.id
+        : POSES_FALLBACK_DATA['0-0'].id;
+      const rootTitle = (rootFound && rootFound.entry && rootFound.entry.title)
+        ? rootFound.entry.title
+        : 'Choix position';
+
+      data.root = {
+        type: 'root',
+        code: '0-0',
+        title: CATALOGS.poses.title || rootTitle,
+        imageId: rootId,
+        zones: buildPosesRootZones(),
+        fiches: []
+      };
+
+      POSES_THEMES_CONFIG.forEach(cfg => {
+        const themeKey = 'theme' + cfg.index;
+        const pad2 = (cfg.index < 10 ? '0' : '') + cfg.index;
+        const themeFound = findPoseEntryByCandidates([cfg.index + '-0', pad2 + '-0']);
+        const themeTitle = (themeFound && themeFound.entry && themeFound.entry.title)
+          ? themeFound.entry.title
+          : ('#' + pad2 + ' — ' + cfg.label);
+
+        const ficheList = [];
+        for (let n = cfg.start; n <= cfg.end; n++) {
+          const p3 = pad3(n);
+          const ficheKey = 'fiche_' + p3;
+          const ficheEntry = getPoseFicheEntry(n);
+
+          ficheList.push({
+            id: ficheKey,
+            num: n,
+            code: p3,
+            imageId: ficheEntry.id,
+            title: ficheEntry.title
+          });
+
+          data[ficheKey] = {
+            type: 'fiche',
+            code: p3,
+            title: ficheEntry.title,
+            imageId: ficheEntry.id,
+            zones: [],
+            fiches: []
+          };
+        }
+
+        data[themeKey] = {
+          type: 'theme',
+          code: cfg.index + '-0',
+          title: themeTitle + ' (' + pad3(cfg.start) + ' à ' + pad3(cfg.end) + ')',
+          imageId: '',
+          zones: [],
+          fiches: ficheList
+        };
+      });
+
+      return data;
+    }
 
     const GRID_MARGINS = {
       margeGauche: 1.5, margeDroite: 1.5,
@@ -1311,13 +1629,17 @@
     }
 
     function buildAllData() {
+      if (currentCatalogKey === 'poses') return buildPosesData();
+
       const data = {};
       const themeCodes = getAutoCodesForTheme(0);
       data.root = {
+        type: 'root',
         code: '0-0',
         title: CATALOGS[currentCatalogKey].title,
         imageId: getId('0-0'),
-        zones: makeAutoGrid('theme', themeCodes)
+        zones: makeAutoGrid('theme', themeCodes),
+        fiches: []
       };
 
       themeCodes.forEach((themeCode, t) => {
@@ -1325,40 +1647,77 @@
         const themeKey = 'theme' + (t + 1);
         const ficheCodes = getAutoCodesForTheme(themeIndex);
         data[themeKey] = {
+          type: 'theme',
           code: themeCode,
           title: getTitle(themeCode),
           imageId: getId(themeCode),
-          zones: makeAutoGrid('t' + themeIndex + '_p', ficheCodes)
+          zones: makeAutoGrid('t' + themeIndex + '_p', ficheCodes),
+          fiches: []
         };
 
         ficheCodes.forEach((ficheCode, f) => {
           data['t' + themeIndex + '_p' + (f + 1)] = {
+            type: 'fiche',
             code: ficheCode,
             title: getTitle(ficheCode),
             imageId: getId(ficheCode),
-            zones: []
+            zones: [],
+            fiches: []
           };
         });
       });
       return data;
     }
 
+    function renderThumbsGrid(fiches) {
+      const grid = document.getElementById('thumbsGrid');
+      grid.innerHTML = '';
+
+      fiches.forEach(item => {
+        const card = document.createElement('div');
+        card.className = 'thumb-card';
+        card.title = item.title;
+        card.onclick = () => {
+          historyStack.push(item.id);
+          render(item.id);
+        };
+
+        const media = document.createElement('div');
+        media.className = 'thumb-media';
+
+        if (item.imageId) {
+          const img = document.createElement('img');
+          img.alt = item.title;
+          img.onerror = function() {
+            this.onerror = null;
+            this.src = 'https://lh3.googleusercontent.com/d/' + item.imageId + '=w800';
+          };
+          img.src = driveImg(item.imageId, 800);
+          media.appendChild(img);
+        } else {
+          const ph = document.createElement('div');
+          ph.className = 'thumb-placeholder';
+          ph.textContent = 'Fiche #' + item.code + ' — À ajouter dans le Sheet';
+          media.appendChild(ph);
+        }
+
+        const caption = document.createElement('div');
+        caption.className = 'thumb-caption';
+        caption.textContent = item.title;
+
+        card.appendChild(media);
+        card.appendChild(caption);
+        grid.appendChild(card);
+      });
+    }
+
     function render(nodeKey) {
       const node = DATA[nodeKey];
-      if (!node || !node.imageId) {
-        alert('Cette fiche sera ajoutée prochainement (' + nodeKey + ').');
-        historyStack.pop();
-        return;
-      }
+      if (!node) return;
 
-      const imgEl = document.getElementById('mainImage');
-      imgEl.onerror = function() {
-        this.onerror = null;
-        this.src = 'https://lh3.googleusercontent.com/d/' + node.imageId + '=w2000';
-      };
-      imgEl.src = driveImg(node.imageId);
+      const topBanner = document.getElementById('topBanner');
+      topBanner.style.display = (nodeKey === 'root') ? 'block' : 'none';
 
-      document.getElementById('topBanner').style.display = (nodeKey === 'root') ? 'block' : 'none';
       const backBtn = document.getElementById('backBtn');
       if (historyStack.length > 1) {
         backBtn.style.display = 'inline-flex';
@@ -1370,14 +1729,60 @@
 
       updateFavoriteButton();
 
-      const isLeaf = historyStack.length === 3 && node.zones.length === 0;
+      const viewerContainer = document.getElementById('viewerContainer');
+      const thumbsGrid = document.getElementById('thumbsGrid');
+      const imgEl = document.getElementById('mainImage');
+      const emptyBox = document.getElementById('emptyFicheBox');
+      const svg = document.getElementById('overlay');
+      const zoomBtn = document.getElementById('zoomBtn');
+
+      if (currentCatalogKey === 'poses' && node.type === 'theme') {
+        viewerContainer.style.display = 'none';
+        thumbsGrid.style.display = 'grid';
+        zoomBtn.style.display = 'none';
+        document.getElementById('prevBtn').style.display = 'none';
+        document.getElementById('nextBtn').style.display = 'none';
+        document.getElementById('swipeHint').style.visibility = 'hidden';
+        renderThumbsGrid(node.fiches || []);
+        return;
+      }
+
+      thumbsGrid.style.display = 'none';
+      viewerContainer.style.display = 'block';
+      zoomBtn.style.display = 'inline-flex';
+      svg.innerHTML = '';
+
+      if (!node.imageId) {
+        if (currentCatalogKey === 'poses' && node.type === 'fiche') {
+          imgEl.style.display = 'none';
+          emptyBox.style.display = 'block';
+          emptyBox.textContent = node.title + ' — Miniature non disponible dans le Sheet.';
+          const isPoseLeaf = historyStack.length >= 3;
+          document.getElementById('prevBtn').style.display = isPoseLeaf ? 'block' : 'none';
+          document.getElementById('nextBtn').style.display = isPoseLeaf ? 'block' : 'none';
+          document.getElementById('swipeHint').style.visibility = isPoseLeaf ? 'visible' : 'hidden';
+          return;
+        }
+        alert('Cette fiche sera ajoutée prochainement (' + nodeKey + ').');
+        historyStack.pop();
+        render(historyStack[historyStack.length - 1]);
+        return;
+      }
+
+      emptyBox.style.display = 'none';
+      imgEl.style.display = 'block';
+      imgEl.onerror = function() {
+        this.onerror = null;
+        this.src = 'https://lh3.googleusercontent.com/d/' + node.imageId + '=w2000';
+      };
+      imgEl.src = driveImg(node.imageId, 2000);
+
+      const isLeaf = historyStack.length === 3 && (!node.zones || node.zones.length === 0);
       document.getElementById('prevBtn').style.display = isLeaf ? 'block' : 'none';
       document.getElementById('nextBtn').style.display = isLeaf ? 'block' : 'none';
       document.getElementById('swipeHint').style.visibility = isLeaf ? 'visible' : 'hidden';
 
-      const svg = document.getElementById('overlay');
-      svg.innerHTML = '';
-      node.zones.forEach(zone => {
+      (node.zones || []).forEach(zone => {
         const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
         rect.setAttribute('x', zone.x);
         rect.setAttribute('y', zone.y);
@@ -1397,7 +1802,18 @@
       if (historyStack.length < 3) return;
       const parentNode = DATA[historyStack[historyStack.length - 2]];
       const currentKey = historyStack[historyStack.length - 1];
-      if (!parentNode || !parentNode.zones.length) return;
+      if (!parentNode) return;
+
+      if (currentCatalogKey === 'poses' && Array.isArray(parentNode.fiches) && parentNode.fiches.length) {
+        const idx = parentNode.fiches.findIndex(f => f.id === currentKey);
+        if (idx === -1) return;
+        const nextKey = parentNode.fiches[(idx + direction + parentNode.fiches.length) % parentNode.fiches.length].id;
+        historyStack[historyStack.length - 1] = nextKey;
+        render(nextKey);
+        return;
+      }
+
+      if (!parentNode.zones || !parentNode.zones.length) return;
       const idx = parentNode.zones.findIndex(s => s.id === currentKey);
       if (idx === -1) return;
       const nextKey = parentNode.zones[(idx + direction + parentNode.zones.length) % parentNode.zones.length].id;
@@ -1436,7 +1852,7 @@
     }
     function openZoomModal() {
       const mainImg = document.getElementById('mainImage');
-      if (!mainImg || !mainImg.src) return;
+      if (!mainImg || !mainImg.src || mainImg.style.display === 'none') return;
       const node = DATA[historyStack[historyStack.length - 1]];
       document.getElementById('zoomImage').src = mainImg.src;
       document.getElementById('zoomTitle').textContent = node ? node.title : 'Fiche technique';
@@ -1503,8 +1919,9 @@
     async function preloadAllImagesOffline() {
       if (isPreloadingOffline || !CATALOGS) return;
       const uniqueIds = new Set();
-      Object.values(CATALOGS).forEach(cat => {
+      Object.entries(CATALOGS).forEach(([catKey, cat]) => {
         if (cat && cat.data) Object.values(cat.data).forEach(e => { if (e && e.id) uniqueIds.add(e.id); });
+        if (catKey === 'poses') Object.values(POSES_FALLBACK_DATA).forEach(e => { if (e && e.id) uniqueIds.add(e.id); });
       });
       const idList = Array.from(uniqueIds);
       const total = idList.length;
@@ -1525,7 +1942,7 @@
       for (let i = 0; i < idList.length; i += 5) {
         await Promise.all(idList.slice(i, i + 5).map(async id => {
           try {
-            const u = driveImg(id);
+            const u = driveImg(id, 2000);
             if (cache && !(await cache.match(u))) {
               const res = await fetch(u, { mode: 'no-cors' });
               if (res) await cache.put(u, res.clone());
@@ -1561,6 +1978,18 @@
       });
     }
 
+    function ensurePosesCatalog() {
+      if (!CATALOGS) CATALOGS = {};
+      if (!CATALOGS.poses) {
+        CATALOGS.poses = {
+          title: 'Guides des poses',
+          data: POSES_FALLBACK_DATA
+        };
+      } else if (!CATALOGS.poses.title) {
+        CATALOGS.poses.title = 'Guides des poses';
+      }
+    }
+
     async function loadCatalogs(forceRefresh = false) {
       const syncBtn = document.getElementById('syncBtn');
       syncBtn.textContent = '↻ Synchro...';
@@ -1568,7 +1997,7 @@
       if (!forceRefresh) {
         const cached = localStorage.getItem(STORAGE_KEY);
         if (cached) {
-          try { CATALOGS = JSON.parse(cached); onCatalogsReady(); } catch (e) {}
+          try { CATALOGS = JSON.parse(cached); ensurePosesCatalog(); onCatalogsReady(); } catch (e) {}
         }
       }
 
@@ -1576,14 +2005,15 @@
         const json = await fetchJsonpFromGas(GAS_API_URL);
         if (json && json.status === 'ok' && json.catalogs) {
           CATALOGS = json.catalogs;
+          ensurePosesCatalog();
           localStorage.setItem(STORAGE_KEY, JSON.stringify(CATALOGS));
           onCatalogsReady();
           if (currentCatalogKey) openCatalog(currentCatalogKey, true);
         }
       } catch (err) {
         if (!CATALOGS) {
-          document.getElementById('loaderBox').textContent =
-            'Impossible de joindre Google Sheets. Vérifiez votre connexion Internet.';
+          ensurePosesCatalog();
+          onCatalogsReady();
         }
       } finally {
         syncBtn.textContent = '↻ Synchro';
@@ -1591,6 +2021,7 @@
     }
 
     function onCatalogsReady() {
+      ensurePosesCatalog();
       buildSearchIndex();
       renderFavorites();
 
@@ -1601,6 +2032,11 @@
           if (badge && count > 0) badge.textContent = count + ' Thèmes I2K';
         }
       });
+
+      const posesBadge = document.getElementById('badge-poses');
+      if (posesBadge) {
+        posesBadge.textContent = POSES_THEMES_CONFIG.length + ' Thèmes • 210 Poses';
+      }
 
       if (!currentCatalogKey) {
         const p = (new URLSearchParams(window.location.search).get('page') || '').toLowerCase();
