@@ -1,7 +1,12 @@
-const CACHE_NAME = 'pci2000-fiches-pwa-v3';
+const CACHE_NAME = 'pci2000-fiches-pwa-v4';
 const SHELL_FILES = [
   './',
   './index.html',
+  './pose.html',
+  './mementos.html',
+  './meteo.html',
+  './shared.css',
+  './shared.js',
   './manifest.json',
   './icon-192.png',
   './icon-512.png'
@@ -38,7 +43,7 @@ self.addEventListener('fetch', event => {
     return;
   }
 
-  // Cache-First pour les icônes et fiches images enregistrées hors-ligne
+  // Cache-First pour les icônes, styles, scripts et fiches images enregistrées hors-ligne
   event.respondWith(
     caches.match(req).then(cached => cached || fetch(req).then(res => {
       if (res && (res.status === 200 || res.type === 'opaque')) {
