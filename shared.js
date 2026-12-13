@@ -2,7 +2,7 @@ const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbyL3W3tSLhq2Qkw51sn
     const STORAGE_KEY = 'pci2000_fiches_cache_v1';
     const THEME_KEY = 'i2k_portail_theme_v1';
     const FAV_KEY = 'pci2000_fiches_favs_v1';
-    const CACHE_NAME = 'pci2000-fiches-pwa-v3';
+    const CACHE_NAME = 'pci2000-fiches-pwa-v4';
 
     const POSES_FALLBACK_DATA = {
       '0-0':  { id: '1-TvDnxsHdvmfXhHS9wcNH5Xb8Nh0MHxw', title: 'Choix position' },
@@ -38,6 +38,261 @@ const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbyL3W3tSLhq2Qkw51sn
       { index: 7, start: 166, end: 190, label: 'Allongé : Sur le dos' },
       { index: 8, start: 191, end: 210, label: 'Allongé : Sur le côté & Fœtale' }
     ];
+
+    const SHARED_CREATIVES_THEMES_CONFIG = [
+      {
+        index: 1,
+        code: '001',
+        label: 'Liquides & Fluides',
+        fiches: [
+          "Fiche - 001 - Gouttes d'huile sur l'eau",
+          "Fiche - 002 - Encres et lait (Marbrure)",
+          "Fiche - 003 - Éclaboussure de fruit",
+          "Fiche - 004 - Fumée d'encens colorée",
+          "Fiche - 005 - Bulles de savon iridescentes",
+          "Fiche - 006 - Condensation sur verre froid",
+          "Fiche - 007 - Goutte d'eau en collision",
+          "Fiche - 008 - Café ou thé en mouvement",
+          "Fiche - 009 - Bulles de soda sur un fruit",
+          "Fiche - 010 - Glace et fleurs emprisonnées",
+          "Fiche - 101 - Macro-cinétique : l'encre dans l'eau",
+          "Fiche - 102 - Macrophotographie de « galaxies » de lait",
+          "Fiche - 103 - Gouttelettes d'eau sur verre",
+          "Fiche - 104 - Goutte de glycérine (Effet loupe)",
+          "Fiche - 105 - Fines couches d'huile (Interférence)",
+          "Fiche - 106 - Fluorescence UV",
+          "Fiche - 107 - Lévitation de fumée (Inversion de gravité)"
+        ]
+      },
+      {
+        index: 2,
+        code: '002',
+        label: 'Matières & Surfaces',
+        fiches: [
+          "Fiche - 011 - Paysage d'épices",
+          "Fiche - 012 - Papier froissé coloré",
+          "Fiche - 013 - Cristaux de sucre ou de sel",
+          "Fiche - 014 - Reflets de CD ou DVD",
+          "Fiche - 015 - Grain du bois en lumière rasante",
+          "Fiche - 016 - Tissus et mailles en transparence",
+          "Fiche - 017 - Peinture acrylique qui se mélange",
+          "Fiche - 018 - Métal brossé et étincelles",
+          "Fiche - 019 - Plume d'oiseau et gouttes d'eau",
+          "Fiche - 020 - Mousse de savon en macro",
+          "Fiche - 108 - Photographie de cristaux de glace",
+          "Fiche - 109 - Scanner Photography (Scanner Art)",
+          "Fiche - 110 - Cristaux de vitamine C",
+          "Fiche - 111 - Structure de papier",
+          "Fiche - 112 - Scan-Déformation (Slit-scan manuel)",
+          "Fiche - 113 - Texture de laiton et laine de fer",
+          "Fiche - 114 - Chute de poudre (Farine ou talc)"
+        ]
+      },
+      {
+        index: 3,
+        code: '003',
+        label: 'Composition & Minimalisme',
+        fiches: [
+          "Fiche - 096 - Minimalisme architectural d'un coin de mur",
+          "Fiche - 097 - Color Blocking avec feuilles cartonnées",
+          "Fiche - 098 - Lignes directrices d'un radiateur ou persienne",
+          "Fiche - 099 - Spirale de Fibonacci avec un légume",
+          "Fiche - 100 - Espace négatif extrême"
+        ]
+      },
+      {
+        index: 4,
+        code: '004',
+        label: 'Couleurs & Polarisation',
+        fiches: [
+          "Fiche - 115 - Photo polarisante (Arc-en-ciel sur plastique)",
+          "Fiche - 130 - Extinction de reflets sur vitre ou eau",
+          "Fiche - 131 - Reflet conservé vs reflet supprimé (Diptyque)",
+          "Fiche - 132 - Ciel profond et nuages contrastés",
+          "Fiche - 133 - Feuillage brillant et saturation naturelle",
+          "Fiche - 134 - Collage de ruban adhésif biréfringent",
+          "Fiche - 135 - Contraintes mécaniques en direct (Pince ou flexion)",
+          "Fiche - 136 - Écran LCD : angle d'extinction et moire chromatique",
+          "Fiche - 137 - Eau et bulles sous lumière polarisée",
+          "Fiche - 138 - Matières métalliques vs surfaces non métalliques",
+          "Fiche - 139 - Dégradé de polarisation sur un grand plan"
+        ]
+      },
+      {
+        index: 5,
+        code: '005',
+        label: 'Longue Exposition & Light Painting',
+        fiches: [
+          "Fiche - 031 - Dessin au light painting",
+          "Fiche - 032 - Orbe lumineuse (Light Orb)",
+          "Fiche - 033 - Fantôme en pose longue",
+          "Fiche - 034 - Zoom Burst (Effet vitesse)",
+          "Fiche - 035 - Traînées de bougies en mouvement",
+          "Fiche - 036 - Éclairage sélectif au pinceau lumineux",
+          "Fiche - 037 - Mouvement ICM (Bougé intentionnel)",
+          "Fiche - 038 - Cascade de lumière avec guirlande",
+          "Fiche - 039 - Portrait immobile dans la foule floue",
+          "Fiche - 040 - Éécriture lumineuse à l'envers",
+          "Fiche - 116 - Light Painting avec des objets transparents",
+          "Fiche - 117 - Time-Slice manuel (Tranches de temps)",
+          "Fiche - 118 - Cinemagraph maison (Photo animée)",
+          "Fiche - 119 - Light Painting au pochoir (Stencils)",
+          "Fiche - 120 - Light-Painting avec un ventilateur"
+        ]
+      },
+      {
+        index: 6,
+        code: '006',
+        label: 'Ombres & Silhouettes',
+        fiches: [
+          "Fiche - 021 - Ombres de stores vénitiens",
+          "Fiche - 022 - Ombre projetée par une passoire",
+          "Fiche - 023 - Silhouette à la fenêtre",
+          "Fiche - 024 - Ombres chinoises avec les mains",
+          "Fiche - 025 - Ombre d'un verre d'eau (Caustiques)",
+          "Fiche - 026 - Double ombre colorée",
+          "Fiche - 027 - Rayon de soleil et poussière",
+          "Fiche - 028 - Ombre d'une plante sur un mur",
+          "Fiche - 029 - Portrait à travers une dentelle",
+          "Fiche - 030 - Ombre allongée d'une figurine",
+          "Fiche - 121 - Distorsion thermique (Effet mirage)"
+        ]
+      },
+      {
+        index: 7,
+        code: '007',
+        label: "Illusions d'Optique",
+        fiches: [
+          "Fiche - 061 - Perspective forcée (Géant et miniature)",
+          "Fiche - 062 - Lévitation sur chaise ou tabouret",
+          "Fiche - 063 - Objets en lévitation avec fil de pêche",
+          "Fiche - 064 - Tableau vivant (Cadre vide)",
+          "Fiche - 065 - Scène au sol vue du plafond (Flat Lay humain)",
+          "Fiche - 066 - Fusion avec une pochette de vinyle ou un livre",
+          "Fiche - 067 - Clones multiples dans la même pièce",
+          "Fiche - 068 - Effet Droste (Image dans l'image)",
+          "Fiche - 069 - Tête sans corps (Boîte carton)",
+          "Fiche - 070 - Monde miniature avec figurines"
+        ]
+      },
+      {
+        index: 8,
+        code: '008',
+        label: 'Nature Morte & Objets',
+        fiches: [
+          "Fiche - 071 - Knolling (Organisation géométrique)",
+          "Fiche - 072 - Nature morte clair-obscur (Style hollandais)",
+          "Fiche - 073 - Explosion d'ingrédients (Deconstructed food)",
+          "Fiche - 074 - Cœur de livre sculpté",
+          "Fiche - 075 - Minimalisme monochrome",
+          "Fiche - 076 - Objets anciens et poussière",
+          "Fiche - 077 - Fleurs fanées en studio sombre",
+          "Fiche - 078 - Alignement d'objets du quotidien",
+          "Fiche - 079 - Couverts et reflets graphiques",
+          "Fiche - 080 - Crayon taillé et copeaux en spirale",
+          "Fiche - 122 - Nature morte stylisée (Flat Lay)"
+        ]
+      },
+      {
+        index: 9,
+        code: '009',
+        label: 'Miroirs & Symétries',
+        fiches: [
+          "Fiche - 051 - Miroir brisé ou morceaux de miroir",
+          "Fiche - 052 - Mise en abyme (Miroir infini)",
+          "Fiche - 053 - Reflet dans une flaque d'eau maison",
+          "Fiche - 054 - Reflet dans l'iris de l'œil",
+          "Fiche - 055 - Reflet sur une cuillère en inox",
+          "Fiche - 056 - Miroir posé dans le jardin ou sur un tapis",
+          "Fiche - 057 - Reflet dans des lunettes de soleil",
+          "Fiche - 058 - Symétrie architecturale d'un escalier",
+          "Fiche - 059 - Reflet sur une surface de café noir",
+          "Fiche - 060 - Double portrait miroir de profil",
+          "Fiche - 123 - Effet kaléidoscope artisanal"
+        ]
+      },
+      {
+        index: 10,
+        code: '010',
+        label: 'Réfraction & Transparence',
+        fiches: [
+          "Fiche - 041 - Monde inversé dans une boule de cristal",
+          "Fiche - 042 - Rayures déformées derrière un verre d'eau",
+          "Fiche - 043 - Arc-en-ciel avec un prisme",
+          "Fiche - 044 - Bokeh en forme de cœur",
+          "Fiche - 045 - Filtre plastique devant l'objectif",
+          "Fiche - 046 - Photo à travers un rouleau de papier toilette",
+          "Fiche - 047 - Voile onirique avec vaseline",
+          "Fiche - 048 - Reflet sur écran de smartphone",
+          "Fiche - 049 - Multi-exposition avec prisme ou verre",
+          "Fiche - 050 - Regard à travers une vitre mouillée",
+          "Fiche - 124 - Freelensing (Bascule d'objectif libre)",
+          "Fiche - 125 - Effet Orton (Flou onirique)",
+          "Fiche - 126 - Photo anamorphique avec un cylindre"
+        ]
+      },
+      {
+        index: 11,
+        code: '011',
+        label: 'Autoportraits & Détails',
+        fiches: [
+          "Fiche - 091 - Autoportrait caché derrière un objet",
+          "Fiche - 092 - Autoportrait matinal au lit",
+          "Fiche - 093 - Reflet dans une tasse de café du matin",
+          "Fiche - 094 - Autoportrait en flou de mouvement",
+          "Fiche - 095 - Pieds ou chaussures en perspective basse"
+        ]
+      },
+      {
+        index: 12,
+        code: '012',
+        label: 'Portraits Créatifs',
+        fiches: [
+          "Fiche - 081 - Portrait dans la baignoire lactée",
+          "Fiche - 082 - Portrait éclairé par un écran d'ordinateur",
+          "Fiche - 083 - Portrait derrière une passoire de cuisine",
+          "Fiche - 084 - Cheveux en mouvement (Hair flip)",
+          "Fiche - 085 - Portrait double exposition (Profil et plantes)",
+          "Fiche - 086 - Portrait dans l'embrasure d'une porte",
+          "Fiche - 087 - Portrait en plongée dans les escaliers",
+          "Fiche - 088 - Mains expressives en noir et blanc",
+          "Fiche - 089 - Portrait avec projection de diapositives ou projecteur",
+          "Fiche - 090 - Portrait derrière un verre embué",
+          "Fiche - 127 - Shooting through (À travers des objets)",
+          "Fiche - 128 - Effet vapeur et miroir (Film noir)",
+          "Fiche - 129 - Double regard avec une vitre (Portrait fantôme)"
+        ]
+      }
+    ];
+
+    function buildDefaultCreativesSheetData() {
+      const map = {
+        '0-0': { id: '', dataUrl: '', title: 'Fiche - 000 - Guide Créatives' }
+      };
+      SHARED_CREATIVES_THEMES_CONFIG.forEach(cfg => {
+        const pad2 = (cfg.index < 10 ? '0' : '') + cfg.index;
+        map[cfg.index + '-0'] = {
+          id: '',
+          dataUrl: '',
+          title: '#' + pad2 + ' — ' + cfg.label
+        };
+        cfg.fiches.forEach((ficheName, idx) => {
+          const pos = idx + 1;
+          const match = String(ficheName).match(/Fiche\s*[-—:]?\s*#?(\d{1,3})/i);
+          const num = match ? parseInt(match[1], 10) : pos;
+          const p3 = String(num).padStart(3, '0');
+          const cleanTitle = '#' + p3 + ' — ' + String(ficheName).replace(/^Fiche\s*-\s*\d{3}\s*-\s*/i, '');
+          const entry = { id: '', dataUrl: '', title: cleanTitle };
+          map[cfg.index + '-' + pos] = entry;
+          map[pad2 + '-' + pos] = entry;
+          map[p3] = entry;
+          map[String(num)] = entry;
+        });
+      });
+      return map;
+    }
+
+    const CREATIVES_FALLBACK_DATA = buildDefaultCreativesSheetData();
 
     const POSES_ROOT_MARGINS = {
       margeGauche: 1.6, margeDroite: 1.6,
@@ -106,7 +361,14 @@ const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbyL3W3tSLhq2Qkw51sn
     function getEntry(code) { return SHEET_DATA[code] || { id: '', title: code, rawName: code }; }
     function getId(code) { return getEntry(code).id; }
     function getTitle(code) { return getEntry(code).title; }
-    function driveImg(id, sz = 2000) { return 'https://drive.google.com/thumbnail?id=' + id + '&sz=w' + sz; }
+    function driveImg(id, sz = 2000) {
+      const clean = String(id || '').trim();
+      if (!clean) return '';
+      if (clean.startsWith('data:image/') || clean.startsWith('http://') || clean.startsWith('https://')) {
+        return clean;
+      }
+      return 'https://drive.google.com/thumbnail?id=' + clean + '&sz=w' + sz;
+    }
 
     function pad3(num) {
       const s = String(num);
@@ -291,11 +553,45 @@ const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbyL3W3tSLhq2Qkw51sn
       }
     }
 
+    function ensureCreativesCatalog() {
+      if (!CATALOGS) CATALOGS = {};
+      const rawCat = CATALOGS.creatives;
+      const rawData = (rawCat && typeof rawCat === 'object' && rawCat.data && typeof rawCat.data === 'object')
+        ? rawCat.data
+        : {};
+      const merged = { ...CREATIVES_FALLBACK_DATA };
+      Object.keys(rawData).forEach(k => {
+        const item = rawData[k];
+        if (!item) return;
+        const prev = merged[k] || {};
+        merged[k] = {
+          id: item.id || item.imageId || prev.id || '',
+          dataUrl: item.dataUrl || item.b64 || prev.dataUrl || '',
+          title: item.title || prev.title || k,
+          rawName: item.rawName || prev.rawName || item.title || k
+        };
+      });
+      CATALOGS.creatives = {
+        title: (rawCat && rawCat.title) ? rawCat.title : 'CRÉATIVES',
+        data: merged
+      };
+    }
+
+    function ensureAllCatalogs() {
+      ensurePosesCatalog();
+      ensureCreativesCatalog();
+    }
+
     async function preloadAllImagesOffline() {
       if (isPreloadingOffline || !CATALOGS) return;
       const uniqueIds = new Set();
       Object.entries(CATALOGS).forEach(([catKey, cat]) => {
-        if (cat && cat.data) Object.values(cat.data).forEach(e => { if (e && e.id) uniqueIds.add(e.id); });
+        if (cat && cat.data) {
+          Object.values(cat.data).forEach(e => {
+            const mediaId = e && (e.id || e.dataUrl);
+            if (mediaId) uniqueIds.add(mediaId);
+          });
+        }
         if (catKey === 'poses') Object.values(POSES_FALLBACK_DATA).forEach(e => { if (e && e.id) uniqueIds.add(e.id); });
       });
       const idList = Array.from(uniqueIds);
@@ -319,7 +615,7 @@ const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbyL3W3tSLhq2Qkw51sn
         await Promise.all(idList.slice(i, i + 5).map(async id => {
           try {
             const u = driveImg(id, 2000);
-            if (cache && !(await cache.match(u))) {
+            if (u && u.startsWith('http') && cache && !(await cache.match(u))) {
               const res = await fetch(u, { mode: 'no-cors' });
               if (res) await cache.put(u, res.clone());
             }
