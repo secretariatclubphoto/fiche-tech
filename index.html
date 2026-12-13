@@ -116,7 +116,7 @@
       border-left: 4px solid var(--club-blue);
       border-bottom: 4px solid var(--club-blue);
       border-radius: 12px;
-      padding: 14px;
+      padding: 10px 10px 12px 10px;
       text-decoration: none;
       color: var(--text-main);
       font-family: inherit;
@@ -124,9 +124,9 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: center;
+      justify-content: space-between;
       text-align: center;
-      gap: 10px;
+      gap: 6px;
       transition: transform 0.15s ease, background 0.2s ease, border-color 0.2s ease;
     }
     .square-tile--wide {
@@ -152,16 +152,19 @@
     }
     .square-tile:active { transform: scale(0.96); }
     .tile-icon {
-      width: 85px;
-      height: 85px;
-      border-radius: 18px;
+      width: 82%;
+      max-width: 156px;
+      max-height: 156px;
+      aspect-ratio: 1 / 1;
+      margin: auto;
+      border-radius: 20px;
       background: var(--accent-soft);
       border: 1px solid var(--border);
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 40px;
-      flex-shrink: 0;
+      font-size: 64px;
+      flex-shrink: 1;
       overflow: hidden;
       color: var(--accent);
     }
@@ -178,14 +181,14 @@
       height: 100%;
       align-items: center;
       justify-content: center;
-      font-size: 40px;
+      font-size: 64px;
     }
     .tile-title {
       margin: 0;
       font-family: 'Oswald', sans-serif;
       font-size: 18px;
       font-weight: 700;
-      line-height: 1.2;
+      line-height: 1.15;
       letter-spacing: 0.3px;
       color: var(--text-main);
       text-transform: uppercase;
@@ -235,16 +238,21 @@
       color: var(--text-muted);
     }
     @media (max-width: 640px) {
+      .square-grid {
+        gap: 10px;
+      }
       .square-tile:not(.square-tile--wide) {
-        padding: 12px 10px;
-        gap: 8px;
+        padding: 8px 8px 10px 8px;
+        gap: 4px;
       }
       .tile-icon {
-        width: 76px;
-        height: 76px;
-        font-size: 36px;
+        width: 84%;
+        max-width: 124px;
+        max-height: 124px;
+        border-radius: 18px;
+        font-size: 52px;
       }
-      .tile-icon-fallback { font-size: 36px; }
+      .tile-icon-fallback { font-size: 52px; }
       .tile-title { font-size: 16px; }
     }
   </style>
