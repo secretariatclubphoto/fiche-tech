@@ -1,4 +1,4 @@
-const CACHE_NAME = 'pci2000-fiches-pwa-v5';
+const CACHE_NAME = 'pci2000-fiches-pwa-v6';
 const SHELL_FILES = [
   './',
   './index.html',
@@ -10,7 +10,13 @@ const SHELL_FILES = [
   './shared.js',
   './manifest.json',
   './icon-192.png',
-  './icon-512.png'
+  './icon-512.png',
+  './icon-meteo-512.png',
+  './icon-tech-512.png',
+  './icon-crea-512.png',
+  './icon-pose-512.png',
+  './icon-portrait-512.png',
+  './icon-boudoir-512.png'
 ];
 
 self.addEventListener('install', event => {
