@@ -1,7 +1,8 @@
-const CACHE_NAME = 'pci2000-fiches-pwa-v4';
+const CACHE_NAME = 'pci2000-fiches-pwa-v5';
 const SHELL_FILES = [
   './',
   './index.html',
+  './creative.html',
   './pose.html',
   './mementos.html',
   './meteo.html',
