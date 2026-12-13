@@ -240,7 +240,7 @@
         <span class="brand-badge">I2K</span>
         <div class="brand-titles">
           <span class="brand-title">FICHES TECHNIQUES</span>
-          <span class="brand-sub">Portail multi-pages • Pose, Mémentos, Météo</span>
+          <span class="brand-sub">Portail multi-pages • Créatives, Pose, Mémentos, Météo</span>
         </div>
       </div>
 
@@ -279,7 +279,7 @@
           type="text"
           id="searchInput"
           class="search-input"
-          placeholder="Rechercher une fiche (Halo, Arc-en-ciel, Pose, Profil...)"
+          placeholder="Rechercher une fiche (Halo, Arc-en-ciel, Pose, Créative, Profil...)"
           oninput="handleSearch()"
           autocomplete="off"
         >
@@ -301,12 +301,16 @@
           <span class="tile-badge" id="badge-mementos">Fiches Terrain</span>
         </a>
 
-        <a href="./pose.html" class="square-tile square-tile--wide">
+        <a href="./creative.html" class="square-tile">
+          <div class="tile-icon" aria-hidden="true">✨</div>
+          <h2 class="tile-title">CRÉATIVES</h2>
+          <span class="tile-badge" id="badge-creatives">12 Thèmes • 127 Fiches</span>
+        </a>
+
+        <a href="./pose.html" class="square-tile">
           <div class="tile-icon" aria-hidden="true">🎭</div>
-          <div class="tile-body">
-            <h2 class="tile-title">POSE</h2>
-            <span class="tile-badge" id="badge-poses">8 Thèmes • 210 Poses</span>
-          </div>
+          <h2 class="tile-title">POSE</h2>
+          <span class="tile-badge" id="badge-poses">8 Thèmes • 210 Poses</span>
         </a>
       </nav>
 
@@ -324,10 +328,74 @@
   <script src="./shared.js"></script>
   <script>
     const PAGE_MAP = {
+      creatives: './creative.html',
       poses: './pose.html',
       mementos: './mementos.html',
       meteo: './meteo.html'
     };
+
+    function getCreativeThemesList() {
+      if (typeof SHARED_CREATIVES_THEMES_CONFIG !== 'undefined' && Array.isArray(SHARED_CREATIVES_THEMES_CONFIG)) {
+        return SHARED_CREATIVES_THEMES_CONFIG;
+      }
+      return [];
+    }
+
+    function buildCreativesSearchEntries(catKey, catTitle) {
+      const themesList = getCreativeThemesList();
+      if (!themesList.length) return [];
+      const pad3 = num => {
+        let s = String(num || 0);
+        while (s.length < 3) s = '0' + s;
+        return s;
+      };
+      const extractNum = name => {
+        const m = String(name || '').match(/Fiche\s*[-—:]?\s*#?(\d{1,3})/i);
+        return m ? parseInt(m[1], 10) : 0;
+      };
+
+      const entries = [];
+      themesList.forEach(cfg => {
+        const themeKey = 'theme' + cfg.index;
+        const pad2 = (cfg.index < 10 ? '0' : '') + cfg.index;
+        const themeEntry = SHEET_DATA[cfg.index + '-0'] || SHEET_DATA[pad2 + '-0'];
+        const themeTitle = (themeEntry && themeEntry.title)
+          ? themeEntry.title
+          : ('#' + pad2 + ' — ' + cfg.label + ' (' + cfg.fiches.length + ' fiches)');
+
+        entries.push({
+          catalogKey: catKey,
+          title: themeTitle,
+          sub: `Thème • ${catTitle}`,
+          stack: ['root', themeKey],
+          norm: normalizeText(themeTitle + ' ' + cfg.label + ' ' + catTitle + ' créative')
+        });
+
+        cfg.fiches.forEach((ficheName, idx) => {
+          const pos = idx + 1;
+          const num = extractNum(ficheName);
+          const p3 = pad3(num);
+          const ficheKey = 'fiche_' + p3;
+          const sheetItem = SHEET_DATA[cfg.index + '-' + pos]
+            || SHEET_DATA[pad2 + '-' + pos]
+            || SHEET_DATA[p3]
+            || SHEET_DATA[String(num)];
+          const cleanName = String(ficheName).replace(/^Fiche\s*-\s*\d{3}\s*-\s*/i, '');
+          const ficheTitle = (sheetItem && sheetItem.title)
+            ? sheetItem.title
+            : ('#' + p3 + ' — ' + cleanName);
+
+          entries.push({
+            catalogKey: catKey,
+            title: ficheTitle,
+            sub: `${catTitle} › ${cfg.label}`,
+            stack: ['root', themeKey, ficheKey],
+            norm: normalizeText(ficheTitle + ' ' + ficheName + ' ' + cfg.label + ' ' + catTitle + ' créative')
+          });
+        });
+      });
+      return entries;
+    }
 
     function buildSearchIndex() {
       SEARCH_INDEX = [];
@@ -337,8 +405,11 @@
         if (!cat || !PAGE_MAP[catKey]) return;
         const prev = SHEET_DATA;
         SHEET_DATA = cat.data || {};
+        const catTitle = cat.title || (catKey === 'creatives' ? 'Créatives' : catKey);
 
-        if (catKey === 'poses') {
+        if (catKey === 'creatives') {
+          SEARCH_INDEX.push(...buildCreativesSearchEntries(catKey, catTitle));
+        } else if (catKey === 'poses') {
           const posesData = buildPosesData();
           POSES_THEMES_CONFIG.forEach(cfg => {
             const themeKey = 'theme' + cfg.index;
@@ -347,17 +418,17 @@
             SEARCH_INDEX.push({
               catalogKey: catKey,
               title: themeNode.title,
-              sub: `Thème • ${cat.title || 'Pose'}`,
+              sub: `Thème • ${catTitle}`,
               stack: ['root', themeKey],
-              norm: normalizeText(themeNode.title + ' ' + cfg.label + ' ' + (cat.title || 'Pose'))
+              norm: normalizeText(themeNode.title + ' ' + cfg.label + ' ' + catTitle)
             });
             (themeNode.fiches || []).forEach(fiche => {
               SEARCH_INDEX.push({
                 catalogKey: catKey,
                 title: fiche.title,
-                sub: `${cat.title || 'Pose'} › ${cfg.label}`,
+                sub: `${catTitle} › ${cfg.label}`,
                 stack: ['root', themeKey, fiche.id],
-                norm: normalizeText(fiche.title + ' ' + cfg.label + ' ' + (cat.title || 'Pose'))
+                norm: normalizeText(fiche.title + ' ' + cfg.label + ' ' + catTitle)
               });
             });
           });
@@ -370,9 +441,9 @@
             SEARCH_INDEX.push({
               catalogKey: catKey,
               title: themeTitle,
-              sub: `Thème • ${cat.title || catKey}`,
+              sub: `Thème • ${catTitle}`,
               stack: ['root', themeKey],
-              norm: normalizeText(themeTitle + ' ' + (cat.title || catKey))
+              norm: normalizeText(themeTitle + ' ' + catTitle)
             });
             getAutoCodesForTheme(themeIndex).forEach((ficheCode, fIdx) => {
               const ficheKey = 't' + themeIndex + '_p' + (fIdx + 1);
@@ -380,9 +451,9 @@
               SEARCH_INDEX.push({
                 catalogKey: catKey,
                 title: ficheTitle,
-                sub: `${cat.title || catKey} › ${themeTitle}`,
+                sub: `${catTitle} › ${themeTitle}`,
                 stack: ['root', themeKey, ficheKey],
-                norm: normalizeText(ficheTitle + ' ' + themeTitle + ' ' + (cat.title || catKey))
+                norm: normalizeText(ficheTitle + ' ' + themeTitle + ' ' + catTitle)
               });
             });
           });
@@ -473,32 +544,41 @@
       window.location.href = `${PAGE_MAP[fav.catalogKey]}?stack=${encodeURIComponent(stackStr)}`;
     }
 
+    function ensureCatalogsReady() {
+      if (typeof ensureAllCatalogs === 'function') {
+        ensureAllCatalogs();
+      } else {
+        if (typeof ensurePosesCatalog === 'function') ensurePosesCatalog();
+        if (typeof ensureCreativesCatalog === 'function') ensureCreativesCatalog();
+      }
+    }
+
     async function loadCatalogs(forceRefresh = false) {
       const syncBtn = document.getElementById('syncBtn');
       if (syncBtn) syncBtn.textContent = '↻ Synchro...';
       if (!forceRefresh) {
         const cached = localStorage.getItem(STORAGE_KEY);
         if (cached) {
-          try { CATALOGS = JSON.parse(cached); ensurePosesCatalog(); onHomeReady(); } catch (e) {}
+          try { CATALOGS = JSON.parse(cached); ensureCatalogsReady(); onHomeReady(); } catch (e) {}
         }
       }
       try {
         const json = await fetchJsonpFromGas(GAS_API_URL);
         if (json && json.status === 'ok' && json.catalogs) {
           CATALOGS = json.catalogs;
-          ensurePosesCatalog();
+          ensureCatalogsReady();
           localStorage.setItem(STORAGE_KEY, JSON.stringify(CATALOGS));
           onHomeReady();
         }
       } catch (err) {
-        if (!CATALOGS) { ensurePosesCatalog(); onHomeReady(); }
+        if (!CATALOGS) { ensureCatalogsReady(); onHomeReady(); }
       } finally {
         if (syncBtn) syncBtn.textContent = '↻ Synchro';
       }
     }
 
     function onHomeReady() {
-      ensurePosesCatalog();
+      ensureCatalogsReady();
       buildSearchIndex();
       renderFavorites();
       ['meteo', 'mementos'].forEach(key => {
@@ -508,8 +588,16 @@
           if (badge && count > 0) badge.textContent = count + ' Thèmes I2K';
         }
       });
+      const creativesBadge = document.getElementById('badge-creatives');
+      const creativeThemes = getCreativeThemesList();
+      if (creativesBadge && creativeThemes.length) {
+        const totalFiches = creativeThemes.reduce((acc, t) => acc + (Array.isArray(t.fiches) ? t.fiches.length : 0), 0);
+        creativesBadge.textContent = creativeThemes.length + ' Thèmes • ' + totalFiches + ' Fiches';
+      }
       const posesBadge = document.getElementById('badge-poses');
-      if (posesBadge) posesBadge.textContent = POSES_THEMES_CONFIG.length + ' Thèmes • 210 Poses';
+      if (posesBadge && typeof POSES_THEMES_CONFIG !== 'undefined') {
+        posesBadge.textContent = POSES_THEMES_CONFIG.length + ' Thèmes • 210 Poses';
+      }
     }
 
     setupPwaInstall();
