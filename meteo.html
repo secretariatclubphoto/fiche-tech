@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
+  <meta name="theme-color" id="metaThemeColor" content="#090b0f">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="MÉTÉO — I2K">
+  <title>MÉTÉO — V2</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+  <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png">
+  <link rel="apple-touch-icon" href="./icon-512.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./shared.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="top-bar">
+      <div class="brand">
+        <span class="brand-badge">I2K</span>
+        <div class="brand-titles">
+          <span class="brand-title">FICHES TECHNIQUES — V2</span>
+          <span class="brand-sub">Phénomènes Météo & Ciel</span>
+        </div>
+      </div>
+
+      <div class="top-tools">
+        <button type="button" id="btnInstallPwa" class="btn-install" aria-label="Installer l'application">
+          📲 Installer
+        </button>
+        <button type="button" id="offlineBtn" class="mini-pill" onclick="preloadAllImagesOffline()" title="Enregistrer les fiches hors-ligne">
+          📥 Hors-ligne
+        </button>
+        <button type="button" id="syncBtn" class="mini-pill" onclick="loadCatalogs(true)" title="Actualiser depuis Google Sheets">
+          ↻ Synchro
+        </button>
+      </div>
+
+      <div class="theme-switch" role="group" aria-label="Choix du thème">
+        <button type="button" class="theme-btn" data-theme="highkey">☀️ Clair</button>
+        <button type="button" class="theme-btn" data-theme="dark">🌑 Sombre</button>
+        <button type="button" class="theme-btn" data-theme="night">🔴 Nuit</button>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <div class="subview-header">
+        <div class="nav-group">
+          <a href="./index.html" class="btn-back">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M19 12H5"/>
+              <path d="M12 19l-7-7 7-7"/>
+            </svg>
+            Accueil
+          </a>
+          <button type="button" id="backBtn" class="btn-back" style="display:none;" onclick="goBack()">← Retour</button>
+        </div>
+
+        <div class="nav-group">
+          <button type="button" id="favToggleBtn" class="btn-fav-toggle" style="display:none;" onclick="toggleCurrentFavorite()" title="Épingler aux favoris">☆</button>
+          <button type="button" id="zoomBtn" class="btn-back" onclick="openZoomModal()">🔍 Zoom</button>
+        </div>
+      </div>
+
+      <h1 class="subview-heading" id="breadcrumb">MÉTÉO</h1>
+
+      <div class="viewer-card">
+        <div class="top-banner" id="topBanner">CLIQUEZ SUR LES THÈMES</div>
+
+        <div class="container" id="viewerContainer">
+          <button type="button" class="side-arrow" id="prevBtn" onclick="navigateSibling(-1)" title="Fiche précédente">‹</button>
+          <img id="mainImage" src="" alt="Fiche technique - Photo Club Image 2000">
+          <svg id="overlay" viewBox="0 0 100 100" preserveAspectRatio="none"></svg>
+          <button type="button" class="side-arrow" id="nextBtn" onclick="navigateSibling(1)" title="Fiche suivante">›</button>
+          <div class="empty-fiche-box" id="emptyFicheBox" style="display:none;"></div>
+        </div>
+
+        <div class="thumbs-grid" id="thumbsGrid"></div>
+
+        <div class="viewer-footer">
+          <span id="swipeHint">Glissez à gauche/droite pour feuilleter</span>
+          <span>Photo Club Image 2000</span>
+        </div>
+      </div>
+    </main>
+
+    <footer class="footer-note">
+      <span>Photo Club Image 2000</span>
+    </footer>
+  </div>
+
+  <div class="zoom-modal" id="zoomModal" role="dialog" aria-modal="true" aria-label="Zoom plein écran">
+    <div class="zoom-toolbar">
+      <span class="zoom-title" id="zoomTitle">Fiche technique</span>
+      <div class="zoom-controls">
+        <button type="button" class="btn-back" onclick="changeZoom(-0.35)">−</button>
+        <span class="zoom-level-badge" id="zoomLevelBadge">100%</span>
+        <button type="button" class="btn-back" onclick="changeZoom(0.35)">+</button>
+        <button type="button" class="btn-back" onclick="resetZoom()">100%</button>
+        <button type="button" class="mini-pill" onclick="closeZoomModal()">✕ Fermer</button>
+      </div>
+    </div>
+    <div class="zoom-viewport" id="zoomViewport">
+      <img id="zoomImage" src="" alt="Fiche technique agrandie">
+    </div>
+  </div>
+
+  <script src="./shared.js"></script>
+  <script>
+    const CURRENT_CATALOG_KEY = 'meteo';
+    const DEFAULT_PAGE_TITLE = 'MÉTÉO';
+
+    function buildCatalogData() {
+      if (CURRENT_CATALOG_KEY === 'poses') return buildPosesData();
+      const data = {};
+      const themeCodes = getAutoCodesForTheme(0);
+      data.root = {
+        type: 'root',
+        code: '0-0',
+        title: (CATALOGS && CATALOGS[CURRENT_CATALOG_KEY] && CATALOGS[CURRENT_CATALOG_KEY].title) || DEFAULT_PAGE_TITLE,
+        imageId: getId('0-0'),
+        zones: makeAutoGrid('theme', themeCodes),
+        fiches: []
+      };
+      themeCodes.forEach((themeCode, t) => {
+        const themeIndex = parseInt(themeCode.split('-')[0], 10);
+        const themeKey = 'theme' + (t + 1);
+        const ficheCodes = getAutoCodesForTheme(themeIndex);
+        data[themeKey] = {
+          type: 'theme',
+          code: themeCode,
+          title: getTitle(themeCode),
+          imageId: getId(themeCode),
+          zones: makeAutoGrid('t' + themeIndex + '_p', ficheCodes),
+          fiches: []
+        };
+        ficheCodes.forEach((ficheCode, f) => {
+          data['t' + themeIndex + '_p' + (f + 1)] = {
+            type: 'fiche',
+            code: ficheCode,
+            title: getTitle(ficheCode),
+            imageId: getId(ficheCode),
+            zones: [],
+            fiches: []
+          };
+        });
+      });
+      return data;
+    }
+
+    function getCurrentFavId() {
+      if (historyStack.length < 2) return null;
+      return CURRENT_CATALOG_KEY + '::' + historyStack[historyStack.length - 1];
+    }
+
+    function updateFavoriteButton() {
+      const btn = document.getElementById('favToggleBtn');
+      const favId = getCurrentFavId();
+      if (!favId) { btn.style.display = 'none'; return; }
+      btn.style.display = 'inline-block';
+      const exists = getFavorites().some(f => f.id === favId);
+      btn.classList.toggle('active', exists);
+      btn.textContent = exists ? '⭐' : '☆';
+    }
+
+    function toggleCurrentFavorite() {
+      const favId = getCurrentFavId();
+      if (!favId) return;
+      const nodeKey = historyStack[historyStack.length - 1];
+      const node = DATA[nodeKey];
+      if (!node) return;
+      let favs = getFavorites();
+      const idx = favs.findIndex(f => f.id === favId);
+      if (idx >= 0) {
+        favs.splice(idx, 1);
+      } else {
+        favs.unshift({
+          id: favId,
+          catalogKey: CURRENT_CATALOG_KEY,
+          catalogTitle: (CATALOGS && CATALOGS[CURRENT_CATALOG_KEY] && CATALOGS[CURRENT_CATALOG_KEY].title) || DEFAULT_PAGE_TITLE,
+          title: node.title,
+          stack: historyStack.slice()
+        });
+      }
+      saveFavorites(favs);
+      updateFavoriteButton();
+    }
+
+    function renderThumbsGrid(fiches) {
+      const grid = document.getElementById('thumbsGrid');
+      grid.innerHTML = '';
+      fiches.forEach(item => {
+        const card = document.createElement('div');
+        card.className = 'thumb-card';
+        card.title = item.title;
+        card.onclick = () => { historyStack.push(item.id); render(item.id); };
+        const media = document.createElement('div');
+        media.className = 'thumb-media';
+        if (item.imageId) {
+          const img = document.createElement('img');
+          img.alt = item.title;
+          img.onerror = function() {
+            this.onerror = null;
+            this.src = 'https://lh3.googleusercontent.com/d/' + item.imageId + '=w800';
+          };
+          img.src = driveImg(item.imageId, 800);
+          media.appendChild(img);
+        } else {
+          const ph = document.createElement('div');
+          ph.className = 'thumb-placeholder';
+          ph.textContent = 'Fiche #' + item.code + ' — À ajouter dans le Sheet';
+          media.appendChild(ph);
+        }
+        const caption = document.createElement('div');
+        caption.className = 'thumb-caption';
+        caption.textContent = item.title;
+        card.appendChild(media);
+        card.appendChild(caption);
+        grid.appendChild(card);
+      });
+    }
+
+    function render(nodeKey) {
+      const node = DATA[nodeKey];
+      if (!node) return;
+      const topBanner = document.getElementById('topBanner');
+      topBanner.style.display = (nodeKey === 'root') ? 'block' : 'none';
+
+      const backBtn = document.getElementById('backBtn');
+      if (historyStack.length > 1) {
+        backBtn.style.display = 'inline-flex';
+        document.getElementById('breadcrumb').textContent = node.title;
+      } else {
+        backBtn.style.display = 'none';
+        document.getElementById('breadcrumb').textContent = (CATALOGS && CATALOGS[CURRENT_CATALOG_KEY] && CATALOGS[CURRENT_CATALOG_KEY].title) || DEFAULT_PAGE_TITLE;
+      }
+
+      updateFavoriteButton();
+
+      const viewerContainer = document.getElementById('viewerContainer');
+      const thumbsGrid = document.getElementById('thumbsGrid');
+      const imgEl = document.getElementById('mainImage');
+      const emptyBox = document.getElementById('emptyFicheBox');
+      const svg = document.getElementById('overlay');
+      const zoomBtn = document.getElementById('zoomBtn');
+
+      if (CURRENT_CATALOG_KEY === 'poses' && node.type === 'theme') {
+        viewerContainer.style.display = 'none';
+        thumbsGrid.style.display = 'grid';
+        zoomBtn.style.display = 'none';
+        document.getElementById('prevBtn').style.display = 'none';
+        document.getElementById('nextBtn').style.display = 'none';
+        document.getElementById('swipeHint').style.visibility = 'hidden';
+        renderThumbsGrid(node.fiches || []);
+        return;
+      }
+
+      thumbsGrid.style.display = 'none';
+      viewerContainer.style.display = 'block';
+      zoomBtn.style.display = 'inline-flex';
+      svg.innerHTML = '';
+
+      if (!node.imageId) {
+        if (CURRENT_CATALOG_KEY === 'poses' && node.type === 'fiche') {
+          imgEl.style.display = 'none';
+          emptyBox.style.display = 'block';
+          emptyBox.textContent = node.title + ' — Miniature non disponible dans le Sheet.';
+          const isPoseLeaf = historyStack.length >= 3;
+          document.getElementById('prevBtn').style.display = isPoseLeaf ? 'block' : 'none';
+          document.getElementById('nextBtn').style.display = isPoseLeaf ? 'block' : 'none';
+          document.getElementById('swipeHint').style.visibility = isPoseLeaf ? 'visible' : 'hidden';
+          return;
+        }
+        alert('Cette fiche sera ajoutée prochainement (' + nodeKey + ').');
+        historyStack.pop();
+        render(historyStack[historyStack.length - 1]);
+        return;
+      }
+
+      emptyBox.style.display = 'none';
+      imgEl.style.display = 'block';
+      imgEl.onerror = function() {
+        this.onerror = null;
+        this.src = 'https://lh3.googleusercontent.com/d/' + node.imageId + '=w2000';
+      };
+      imgEl.src = driveImg(node.imageId, 2000);
+
+      const isLeaf = historyStack.length === 3 && (!node.zones || node.zones.length === 0);
+      document.getElementById('prevBtn').style.display = isLeaf ? 'block' : 'none';
+      document.getElementById('nextBtn').style.display = isLeaf ? 'block' : 'none';
+      document.getElementById('swipeHint').style.visibility = isLeaf ? 'visible' : 'hidden';
+
+      (node.zones || []).forEach(zone => {
+        const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+        rect.setAttribute('x', zone.x);
+        rect.setAttribute('y', zone.y);
+        rect.setAttribute('width', zone.w);
+        rect.setAttribute('height', zone.h);
+        rect.setAttribute('rx', '1');
+        rect.setAttribute('class', 'hotspot');
+        const title = document.createElementNS('http://www.w3.org/2000/svg', 'title');
+        title.textContent = zone.label;
+        rect.appendChild(title);
+        rect.onclick = () => { historyStack.push(zone.id); render(zone.id); };
+        svg.appendChild(rect);
+      });
+    }
+
+    function navigateSibling(direction) {
+      if (historyStack.length < 3) return;
+      const parentNode = DATA[historyStack[historyStack.length - 2]];
+      const currentKey = historyStack[historyStack.length - 1];
+      if (!parentNode) return;
+      if (CURRENT_CATALOG_KEY === 'poses' && Array.isArray(parentNode.fiches) && parentNode.fiches.length) {
+        const idx = parentNode.fiches.findIndex(f => f.id === currentKey);
+        if (idx === -1) return;
+        const nextKey = parentNode.fiches[(idx + direction + parentNode.fiches.length) % parentNode.fiches.length].id;
+        historyStack[historyStack.length - 1] = nextKey;
+        render(nextKey);
+        return;
+      }
+      if (!parentNode.zones || !parentNode.zones.length) return;
+      const idx = parentNode.zones.findIndex(s => s.id === currentKey);
+      if (idx === -1) return;
+      const nextKey = parentNode.zones[(idx + direction + parentNode.zones.length) % parentNode.zones.length].id;
+      historyStack[historyStack.length - 1] = nextKey;
+      render(nextKey);
+    }
+
+    function goBack() {
+      if (historyStack.length > 1) {
+        historyStack.pop();
+        render(historyStack[historyStack.length - 1]);
+      }
+    }
+
+    (function initSwipe() {
+      const container = document.getElementById('viewerContainer');
+      let sx = 0, sy = 0, multi = false;
+      container.addEventListener('touchstart', e => {
+        if (e.touches.length > 1) { multi = true; return; }
+        multi = false; sx = e.touches[0].clientX; sy = e.touches[0].clientY;
+      }, { passive: true });
+      container.addEventListener('touchend', e => {
+        if (multi || !e.changedTouches.length || historyStack.length !== 3) return;
+        const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
+        if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.4) navigateSibling(dx < 0 ? 1 : -1);
+      }, { passive: true });
+    })();
+
+    function applyStackFromUrl() {
+      const stackParam = new URLSearchParams(window.location.search).get('stack');
+      if (stackParam) {
+        const parts = stackParam.split(',').map(s => s.trim()).filter(Boolean);
+        if (parts.length && DATA[parts[parts.length - 1]]) {
+          historyStack = parts.filter(k => Boolean(DATA[k]));
+          if (!historyStack.length) historyStack = ['root'];
+        }
+      }
+    }
+
+    async function loadCatalogs(forceRefresh = false) {
+      const syncBtn = document.getElementById('syncBtn');
+      if (syncBtn) syncBtn.textContent = '↻ Synchro...';
+      if (!forceRefresh) {
+        const cached = localStorage.getItem(STORAGE_KEY);
+        if (cached) {
+          try { CATALOGS = JSON.parse(cached); ensurePosesCatalog(); renderCatalog(); } catch (e) {}
+        }
+      }
+      try {
+        const json = await fetchJsonpFromGas(GAS_API_URL);
+        if (json && json.status === 'ok' && json.catalogs) {
+          CATALOGS = json.catalogs;
+          ensurePosesCatalog();
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(CATALOGS));
+          renderCatalog();
+        }
+      } catch (err) {
+        if (!CATALOGS) { ensurePosesCatalog(); renderCatalog(); }
+      } finally {
+        if (syncBtn) syncBtn.textContent = '↻ Synchro';
+      }
+    }
+
+    let urlStackApplied = false;
+    function renderCatalog() {
+      ensurePosesCatalog();
+      const catObj = CATALOGS[CURRENT_CATALOG_KEY] || { title: DEFAULT_PAGE_TITLE, data: CURRENT_CATALOG_KEY === 'poses' ? POSES_FALLBACK_DATA : {} };
+      SHEET_DATA = catObj.data || {};
+      DATA = buildCatalogData();
+      if (!urlStackApplied) {
+        urlStackApplied = true;
+        applyStackFromUrl();
+      }
+      const targetKey = DATA[historyStack[historyStack.length - 1]] ? historyStack[historyStack.length - 1] : 'root';
+      render(targetKey);
+    }
+
+    setupPwaInstall();
+    initZoomGestures();
+    loadCatalogs(false);
+  </script>
+</body>
+</html>
