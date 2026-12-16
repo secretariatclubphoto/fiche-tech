@@ -264,7 +264,7 @@
         <span class="brand-badge">I2K</span>
         <div class="brand-titles">
           <span class="brand-title">FICHES TECHNIQUES</span>
-          <span class="brand-sub">Portail multi-pages • Créatives, Pose, Mémentos, Météo</span>
+          <span class="brand-sub">Portail multi-pages • Portraits, Créatives, Pose, Mémentos, Météo</span>
         </div>
       </div>
 
@@ -303,7 +303,7 @@
           type="text"
           id="searchInput"
           class="search-input"
-          placeholder="Rechercher une fiche (Halo, Arc-en-ciel, Pose, Créative, Profil...)"
+          placeholder="Rechercher une fiche (Portrait, Halo, Arc-en-ciel, Pose, Créative...)"
           oninput="handleSearch()"
           autocomplete="off"
         >
@@ -348,6 +348,19 @@
           <h2 class="tile-title">POSE</h2>
           <span class="tile-badge" id="badge-poses">8 Thèmes • 210 Poses</span>
         </a>
+
+        <a href="./portrait.html" class="square-tile">
+          <div class="tile-icon">
+            <img
+              src="./icon-portrait-512.png"
+              alt="Icône Portraits Studio"
+              onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='./icon-portrait-192.png';}else{this.style.display='none';this.nextElementSibling.style.display='flex';}"
+            >
+            <span class="tile-icon-fallback" aria-hidden="true">🖼️</span>
+          </div>
+          <h2 class="tile-title">PORTRAITS</h2>
+          <span class="tile-badge" id="badge-portraits">5 Catégories • 204 Fiches</span>
+        </a>
       </nav>
 
       <div class="fav-section" id="favSection">
@@ -366,6 +379,8 @@
     const PAGE_MAP = {
       creatives: './creative.html',
       poses: './pose.html',
+      portraits: './portrait.html',
+      portrait: './portrait.html',
       mementos: './mementos.html',
       meteo: './meteo.html'
     };
@@ -433,6 +448,39 @@
       return entries;
     }
 
+    function buildPortraitsSearchEntries(catKey, catTitle, rawData) {
+      const entries = [];
+      const cats = (rawData && Array.isArray(rawData.categories)) ? rawData.categories : [];
+      cats.forEach(cat => {
+        const cIdx = cat.index;
+        const cLabel = cat.label || ('Catégorie ' + cIdx);
+        (cat.themes || []).forEach(theme => {
+          const tIdx = theme.index;
+          const tLabel = theme.label || ('Thème ' + tIdx);
+          const themeTitle = `${tIdx}- ${tLabel}`;
+          entries.push({
+            catalogKey: catKey,
+            title: themeTitle,
+            sub: `Thème • ${cIdx}- ${cLabel} (${catTitle})`,
+            stack: ['cat' + cIdx, 'theme' + cIdx + '_' + tIdx],
+            norm: normalizeText(`${themeTitle} ${cLabel} ${catTitle} portrait studio`)
+          });
+          (theme.fiches || []).forEach(fiche => {
+            const code = String(fiche.code || '').padStart(3, '0');
+            const fTitle = `#${code} — ${fiche.title || ''}`.trim();
+            entries.push({
+              catalogKey: catKey,
+              title: fTitle,
+              sub: `${cIdx}- ${cLabel} › ${themeTitle}`,
+              stack: ['cat' + cIdx, 'theme' + cIdx + '_' + tIdx, 'fiche_' + code],
+              norm: normalizeText(`${fTitle} ${fiche.tip || ''} ${tLabel} ${cLabel} ${catTitle} portrait studio`)
+            });
+          });
+        });
+      });
+      return entries;
+    }
+
     function buildSearchIndex() {
       SEARCH_INDEX = [];
       if (!CATALOGS) return;
@@ -441,10 +489,12 @@
         if (!cat || !PAGE_MAP[catKey]) return;
         const prev = SHEET_DATA;
         SHEET_DATA = cat.data || {};
-        const catTitle = cat.title || (catKey === 'creatives' ? 'Créatives' : catKey);
+        const catTitle = cat.badge || cat.title || (catKey === 'creatives' ? 'Créatives' : (catKey === 'portraits' ? 'Portraits Studio' : catKey));
 
         if (catKey === 'creatives') {
           SEARCH_INDEX.push(...buildCreativesSearchEntries(catKey, catTitle));
+        } else if (catKey === 'portraits' || catKey === 'portrait') {
+          SEARCH_INDEX.push(...buildPortraitsSearchEntries(catKey, catTitle, cat.data || {}));
         } else if (catKey === 'poses') {
           const posesData = buildPosesData();
           POSES_THEMES_CONFIG.forEach(cfg => {
@@ -633,6 +683,19 @@
       const posesBadge = document.getElementById('badge-poses');
       if (posesBadge && typeof POSES_THEMES_CONFIG !== 'undefined') {
         posesBadge.textContent = POSES_THEMES_CONFIG.length + ' Thèmes • 210 Poses';
+      }
+      const portraitsBadge = document.getElementById('badge-portraits');
+      const portraitBlock = CATALOGS.portraits || CATALOGS.portrait;
+      if (portraitsBadge && portraitBlock) {
+        const pData = portraitBlock.data || {};
+        const cats = Array.isArray(pData.categories) ? pData.categories : [];
+        const themeCount = cats.reduce((acc, c) => acc + (Array.isArray(c.themes) ? c.themes.length : 0), 0);
+        const ficheCount = (pData.stats && pData.stats.totalGuideFiches)
+          ? pData.stats.totalGuideFiches
+          : cats.reduce((acc, c) => acc + (c.themes || []).reduce((a2, t) => a2 + ((t.fiches || []).length), 0), 0);
+        if (cats.length > 0 && ficheCount > 0) {
+          portraitsBadge.textContent = cats.length + ' Catégories • ' + (themeCount || 20) + ' Thèmes • ' + ficheCount + ' Portraits';
+        }
       }
     }
 
