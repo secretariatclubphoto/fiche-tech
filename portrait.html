@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -360,3 +359,923 @@
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
       gap: 8px 14px;
+      margin: 8px 0 10px 0;
+    }
+    .calibration-item label {
+      display: flex;
+      justify-content: space-between;
+      color: #cbd5e1;
+      margin-bottom: 2px;
+    }
+    .calibration-item input[type="range"] {
+      width: 100%;
+    }
+    .calibration-output {
+      width: 100%;
+      background: #1e293b;
+      color: #38bdf8;
+      border: 1px solid #334155;
+      border-radius: 6px;
+      padding: 6px 8px;
+      font-family: monospace;
+      font-size: 12px;
+    }
+
+    .club-footer {
+      position: relative;
+      font-size: 12px;
+      color: #94a3b8;
+      padding: 6px 32px 6px 12px;
+      text-align: center;
+      background-color: #0f172a;
+      border-top: 1px solid #1e293b;
+    }
+    .calib-toggle {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: transparent;
+      color: #64748b;
+      border: none;
+      padding: 2px 6px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .calib-toggle:hover {
+      background: rgba(255, 255, 255, 0.08);
+      color: #e2e8f0;
+    }
+
+    @media (max-width: 600px) {
+      .top-banner {
+        font-size: 17px;
+        padding: 6px 8px;
+      }
+      .thumbs-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+        padding: 10px;
+      }
+      .side-arrow {
+        font-size: 28px;
+        padding: 6px 10px;
+      }
+      #prevBtn { left: 4px; }
+      #nextBtn { right: 4px; }
+      button {
+        padding: 6px 11px;
+        font-size: 13px;
+      }
+      #breadcrumb {
+        width: 100%;
+        font-size: 14px;
+        margin-top: 2px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="main-wrapper" id="mainWrapper">
+    <div class="warning-banner" id="warningBanner"></div>
+    <div class="top-banner" id="topBanner">CLIQUEZ SUR UNE CATÉGORIE</div>
+
+    <div class="nav-bar" id="navBar">
+      <button type="button" onclick="goBack()">&#8592; Retour</button>
+      <button type="button" class="btn-secondary" id="homeBtn" onclick="showHome()">Accueil</button>
+      <button type="button" class="btn-outline" id="viewAllCatBtn" onclick="openAllCategoryFiches()">Voir toutes les fiches</button>
+      <span id="breadcrumb"></span>
+      <span id="ficheCounter"></span>
+    </div>
+
+    <div class="container" id="imageContainer">
+      <div class="loading-overlay" id="loadingOverlay">Chargement de l'image…</div>
+      <button type="button" class="side-arrow" id="prevBtn" onclick="navigateSibling(-1)" title="Fiche précédente">&#10094;</button>
+      <img id="mainImage" src="" alt="Navigation Portraits Studio - Photo Club Image 2000">
+      <svg id="overlay" viewBox="0 0 100 100" preserveAspectRatio="none"></svg>
+      <button type="button" class="side-arrow" id="nextBtn" onclick="navigateSibling(1)" title="Fiche suivante">&#10095;</button>
+      <div class="empty-fiche-box" id="emptyFicheBox"></div>
+    </div>
+
+    <div class="fiche-details-bar" id="ficheDetailsBar">
+      <div class="fiche-actions-row">
+        <button type="button" class="btn-outline" id="toggleTipBtn" onclick="toggleTipPanel()">Comment réaliser ce portrait</button>
+        <a class="drive-link-btn" id="openDriveLink" href="#" target="_blank" rel="noopener">Ouvrir la fiche HD dans Drive</a>
+      </div>
+      <div class="tip-panel" id="tipPanel">
+        <strong>Consigne studio</strong>
+        <span id="tipContent"></span>
+      </div>
+    </div>
+
+    <div class="thumbs-grid" id="thumbsGrid"></div>
+
+    <div class="calibration-panel" id="calibrationPanel">
+      <strong>Calibration des zones cliquables (<span id="calibTargetName">Accueil 3×2</span>)</strong>
+      <div class="calibration-grid" id="calibSliders"></div>
+      <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+        <input type="text" class="calibration-output" id="calibOutput" readonly>
+        <button type="button" class="btn-outline" onclick="copyCalibConfig()">Copier</button>
+      </div>
+    </div>
+
+    <div class="club-footer">
+      Photo Club Image 2000
+      <button type="button" class="calib-toggle" id="calibToggleBtn" onclick="toggleCalibration()" title="Calibrer les zones cliquables">&#9881;</button>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * URL du Web App Google Apps Script déployé (ex. https://script.google.com/macros/s/.../exec).
+     * Laisser vide pour utiliser directement la structure par défaut embarquée (PORTRAIT_DATA_FALLBACK).
+     */
+    var GAS_WEB_APP_URL = "";
+
+    var GRID_CONFIG = {
+      home: {
+        top: 16.5,
+        bottom: 92.5,
+        left: 2.5,
+        right: 97.5,
+        cols: 3,
+        rows: 2,
+        gapX: 1.8,
+        gapY: 2.2,
+        disabledCells: [6]
+      },
+      category: {
+        top: 16.5,
+        bottom: 93,
+        left: 2.0,
+        right: 98.0,
+        cols: 2,
+        rows: 2,
+        gapX: 2.2,
+        gapY: 1.8,
+        disabledCells: []
+      }
+    };
+
+    var HOME_PORTRAIT_DRIVE_ID_FALLBACK = "1GNqw1iJ2lK0cGPWqjV23WA4kmPOKpWhJ";
+
+    var PORTRAIT_DATA_FALLBACK = {
+      homeId: "1GNqw1iJ2lK0cGPWqjV23WA4kmPOKpWhJ",
+      homeTitle: "0-  debut",
+      categories: [
+        {
+          index: 1,
+          label: "Classique & Intemporel",
+          driveId: "1KpDvqcLWcOpthO0NmPpzauDrcXR6ojmq",
+          themes: [
+            { index: 1, label: "Expression & Pose", fiches: [] },
+            { index: 2, label: "Éclairage Traditionnel", fiches: [] },
+            { index: 3, label: "Noir & Blanc Studio", fiches: [] },
+            { index: 4, label: "Famille & Duo", fiches: [] }
+          ]
+        },
+        {
+          index: 2,
+          label: "Mode, Beauté & Éditorial",
+          driveId: "1ZooE_3neupvmDMwjHiTB47T_JXRc0qBo",
+          themes: [
+            { index: 1, label: "Beauté & Cosmétique", fiches: [] },
+            { index: 2, label: "Mode & Silhouette", fiches: [] },
+            { index: 3, label: "Éditorial Magazine", fiches: [] },
+            { index: 4, label: "Couleur & Gélatines", fiches: [] }
+          ]
+        },
+        {
+          index: 3,
+          label: "Dramatique & Cinématographique",
+          driveId: "1LfRSuEuCjXk8RPJx-21PDWKbu_Pnwj8Q",
+          themes: [
+            { index: 1, label: "Clair-Obscur & Low-Key", fiches: [] },
+            { index: 2, label: "Ambiance Cinéma", fiches: [] },
+            { index: 3, label: "Ombre & Silhouette", fiches: [] },
+            { index: 4, label: "Effets & Mouvement", fiches: [] }
+          ]
+        },
+        {
+          index: 4,
+          label: "Créatif & Conceptuel",
+          driveId: "1aYtu7I1Hjf5Cpi_xnDE3OBgEKkbB6eHk",
+          themes: [
+            { index: 1, label: "Concept & Métaphore", fiches: [] },
+            { index: 2, label: "Matières & Textures", fiches: [] },
+            { index: 3, label: "Accessoires & Décors", fiches: [] },
+            { index: 4, label: "Expérimentation Optique", fiches: [] }
+          ]
+        },
+        {
+          index: 5,
+          label: "Identité, Métier & Vie",
+          driveId: "1WBqlAz1Kc86-N7uNDqxQSWxPEsMFuweD",
+          themes: [
+            { index: 1, label: "Corporate & LinkedIn", fiches: [] },
+            { index: 2, label: "Artistes & Créateurs", fiches: [] },
+            { index: 3, label: "Sport & Énergie", fiches: [] },
+            { index: 4, label: "Étapes de Vie & Intimité", fiches: [] }
+          ]
+        }
+      ]
+    };
+
+    var PORTRAIT_DATA = JSON.parse(JSON.stringify(PORTRAIT_DATA_FALLBACK));
+    var IMAGE_CACHE = {};
+    var activeRequestId = 0;
+    var debugMode = false;
+    var touchStartX = null;
+
+    var state = {
+      view: "home",
+      catIndex: null,
+      themeIndex: null,
+      ficheList: [],
+      fichePos: -1,
+      returnView: "home"
+    };
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function getCategoryByIndex(idx) {
+      var cats = PORTRAIT_DATA.categories || [];
+      for (var i = 0; i < cats.length; i++) {
+        if (cats[i].index === idx) return cats[i];
+      }
+      return null;
+    }
+
+    function getThemeByIndex(cat, tIdx) {
+      if (!cat || !cat.themes) return null;
+      for (var i = 0; i < cat.themes.length; i++) {
+        if (cat.themes[i].index === tIdx) return cat.themes[i];
+      }
+      return null;
+    }
+
+    function getAllFichesForCategory(cat) {
+      var list = [];
+      if (!cat || !cat.themes) return list;
+      for (var i = 0; i < cat.themes.length; i++) {
+        var fs = cat.themes[i].fiches || [];
+        for (var j = 0; j < fs.length; j++) {
+          list.push(fs[j]);
+        }
+      }
+      list.sort(function(a, b) { return a.num - b.num; });
+      return list;
+    }
+
+    function setBanner(text, isStatic) {
+      var banner = document.getElementById("topBanner");
+      banner.textContent = text;
+      if (isStatic) {
+        banner.classList.add("static-mode");
+      } else {
+        banner.classList.remove("static-mode");
+      }
+    }
+
+    function setLoading(isLoading) {
+      document.getElementById("loadingOverlay").style.display = isLoading ? "flex" : "none";
+    }
+
+    function loadMainImageByDriveId(driveId, altText) {
+      var img = document.getElementById("mainImage");
+      var emptyBox = document.getElementById("emptyFicheBox");
+      var requestId = ++activeRequestId;
+
+      emptyBox.style.display = "none";
+      img.style.display = "block";
+      img.alt = altText || "Photo Club Image 2000";
+
+      if (!driveId) {
+        setLoading(false);
+        img.style.display = "none";
+        emptyBox.style.display = "block";
+        emptyBox.textContent = "Image non encore ajoutée dans Google Drive pour cette fiche.";
+        return;
+      }
+
+      if (IMAGE_CACHE[driveId]) {
+        setLoading(false);
+        img.src = IMAGE_CACHE[driveId];
+        return;
+      }
+
+      setLoading(true);
+
+      var primaryUrl = "https://drive.google.com/thumbnail?id=" + encodeURIComponent(driveId) + "&sz=w1600";
+      var fallbackUrl = "https://lh3.googleusercontent.com/d/" + encodeURIComponent(driveId) + "=w1600";
+      var triedFallback = false;
+
+      var tester = new Image();
+      tester.onload = function() {
+        if (requestId !== activeRequestId) return;
+        IMAGE_CACHE[driveId] = tester.src;
+        img.src = tester.src;
+        setLoading(false);
+      };
+      tester.onerror = function() {
+        if (requestId !== activeRequestId) return;
+        if (!triedFallback) {
+          triedFallback = true;
+          tester.src = fallbackUrl;
+        } else {
+          setLoading(false);
+          img.style.display = "none";
+          emptyBox.style.display = "block";
+          emptyBox.textContent = "Aperçu indisponible : vérifiez le partage du fichier dans Google Drive.";
+        }
+      };
+      tester.src = primaryUrl;
+    }
+
+    function clearOverlay() {
+      var svg = document.getElementById("overlay");
+      while (svg.firstChild) svg.removeChild(svg.firstChild);
+    }
+
+    function computeGridCells(cfg) {
+      var totalW = cfg.right - cfg.left;
+      var totalH = cfg.bottom - cfg.top;
+      var cellW = (totalW - cfg.gapX * (cfg.cols - 1)) / cfg.cols;
+      var cellH = (totalH - cfg.gapY * (cfg.rows - 1)) / cfg.rows;
+      var cells = [];
+
+      for (var r = 0; r < cfg.rows; r++) {
+        for (var c = 0; c < cfg.cols; c++) {
+          var num = r * cfg.cols + c + 1;
+          cells.push({
+            num: num,
+            x: cfg.left + c * (cellW + cfg.gapX),
+            y: cfg.top + r * (cellH + cfg.gapY),
+            w: cellW,
+            h: cellH,
+            disabled: (cfg.disabledCells || []).indexOf(num) !== -1
+          });
+        }
+      }
+      return cells;
+    }
+
+    function renderHotspots(mode, items, onSelect) {
+      clearOverlay();
+      var svg = document.getElementById("overlay");
+      var cfg = GRID_CONFIG[mode];
+      var cells = computeGridCells(cfg);
+      var ns = "http://www.w3.org/2000/svg";
+
+      for (var i = 0; i < cells.length; i++) {
+        var cell = cells[i];
+        var item = items[i] || null;
+        if (cell.disabled || !item) {
+          if (debugMode) {
+            var dbgRect = document.createElementNS(ns, "rect");
+            dbgRect.setAttribute("x", cell.x);
+            dbgRect.setAttribute("y", cell.y);
+            dbgRect.setAttribute("width", cell.w);
+            dbgRect.setAttribute("height", cell.h);
+            dbgRect.setAttribute("fill", "rgba(100,116,139,0.28)");
+            dbgRect.setAttribute("stroke", "#94a3b8");
+            dbgRect.setAttribute("stroke-width", "0.4");
+            svg.appendChild(dbgRect);
+          }
+          continue;
+        }
+
+        var rect = document.createElementNS(ns, "rect");
+        rect.setAttribute("x", cell.x);
+        rect.setAttribute("y", cell.y);
+        rect.setAttribute("width", cell.w);
+        rect.setAttribute("height", cell.h);
+        rect.setAttribute("rx", "1.2");
+        rect.setAttribute("class", "hotspot");
+
+        var titleEl = document.createElementNS(ns, "title");
+        titleEl.textContent = item.label || ("Zone " + cell.num);
+        rect.appendChild(titleEl);
+
+        (function(selectedItem) {
+          rect.addEventListener("click", function() {
+            onSelect(selectedItem);
+          });
+        })(item);
+
+        svg.appendChild(rect);
+
+        if (debugMode) {
+          var txt = document.createElementNS(ns, "text");
+          txt.setAttribute("x", cell.x + cell.w / 2);
+          txt.setAttribute("y", cell.y + cell.h / 2);
+          txt.setAttribute("class", "debug-label");
+          txt.textContent = String(cell.num);
+          svg.appendChild(txt);
+        }
+      }
+    }
+
+    function hideFicheControls() {
+      document.getElementById("prevBtn").style.display = "none";
+      document.getElementById("nextBtn").style.display = "none";
+      document.getElementById("ficheCounter").style.display = "none";
+      document.getElementById("ficheDetailsBar").style.display = "none";
+      document.getElementById("tipPanel").style.display = "none";
+    }
+
+    function showHome() {
+      state.view = "home";
+      state.catIndex = null;
+      state.themeIndex = null;
+      state.ficheList = [];
+      state.fichePos = -1;
+
+      setBanner("CLIQUEZ SUR UNE CATÉGORIE", false);
+      document.getElementById("navBar").style.display = "none";
+      document.getElementById("thumbsGrid").style.display = "none";
+      document.getElementById("imageContainer").style.display = "block";
+      document.getElementById("overlay").style.display = "block";
+      hideFicheControls();
+
+      var homeId = PORTRAIT_DATA.homeId || HOME_PORTRAIT_DRIVE_ID_FALLBACK;
+      if (PORTRAIT_DATA.homeDataUrl && !IMAGE_CACHE[homeId]) {
+        IMAGE_CACHE[homeId] = PORTRAIT_DATA.homeDataUrl;
+      }
+
+      loadMainImageByDriveId(homeId, "Guide des 5 catégories de portrait");
+      renderHotspots("home", PORTRAIT_DATA.categories || [], function(cat) {
+        showCategory(cat.index);
+      });
+      refreshCalibrationUI();
+    }
+
+    function showCategory(catIndex) {
+      var cat = getCategoryByIndex(catIndex);
+      if (!cat) return showHome();
+
+      state.view = "category";
+      state.catIndex = catIndex;
+      state.themeIndex = null;
+
+      setBanner("CLIQUEZ SUR UN THÈME", false);
+      document.getElementById("navBar").style.display = "flex";
+      document.getElementById("homeBtn").style.display = "inline-block";
+      document.getElementById("viewAllCatBtn").style.display = "inline-block";
+      document.getElementById("breadcrumb").textContent = cat.index + "- " + cat.label;
+      document.getElementById("thumbsGrid").style.display = "none";
+      document.getElementById("imageContainer").style.display = "block";
+      document.getElementById("overlay").style.display = "block";
+      hideFicheControls();
+
+      var totalCatFiches = getAllFichesForCategory(cat).length;
+      document.getElementById("viewAllCatBtn").textContent = "Voir les " + totalCatFiches + " fiches";
+
+      loadMainImageByDriveId(cat.driveId, cat.label);
+      renderHotspots("category", cat.themes || [], function(theme) {
+        showThemeThumbs(cat.index, theme.index);
+      });
+      refreshCalibrationUI();
+    }
+
+    function renderThumbsList(fiches, originView) {
+      var grid = document.getElementById("thumbsGrid");
+      grid.innerHTML = "";
+      document.getElementById("imageContainer").style.display = "none";
+      document.getElementById("overlay").style.display = "none";
+      hideFicheControls();
+      clearOverlay();
+      grid.style.display = "grid";
+
+      if (!fiches || fiches.length === 0) {
+        grid.innerHTML = '<div class="empty-fiche-box" style="display:block; grid-column:1 / -1;">Aucune fiche trouvée dans cette sélection pour le moment.</div>';
+        return;
+      }
+
+      for (var i = 0; i < fiches.length; i++) {
+        (function(fiche, idx) {
+          var card = document.createElement("div");
+          card.className = "thumb-card" + (fiche.id ? "" : " is-missing");
+
+          var media = document.createElement("div");
+          media.className = "thumb-media";
+
+          var badge = document.createElement("span");
+          badge.className = "thumb-badge";
+          badge.textContent = "#" + fiche.code;
+          media.appendChild(badge);
+
+          if (fiche.id) {
+            var thumb = document.createElement("img");
+            thumb.loading = "lazy";
+            thumb.alt = fiche.title;
+            var primaryUrl = "https://drive.google.com/thumbnail?id=" + encodeURIComponent(fiche.id) + "&sz=w400";
+            var fallbackUrl = "https://lh3.googleusercontent.com/d/" + encodeURIComponent(fiche.id) + "=w400";
+            var triedFallback = false;
+            thumb.onerror = function() {
+              if (!triedFallback) {
+                triedFallback = true;
+                thumb.src = fallbackUrl;
+              } else {
+                thumb.remove();
+                var ph = document.createElement("div");
+                ph.className = "thumb-placeholder";
+                ph.textContent = "Aperçu indisponible (cliquez pour ouvrir)";
+                media.appendChild(ph);
+              }
+            };
+            thumb.src = primaryUrl;
+            media.appendChild(thumb);
+          } else {
+            var missingPh = document.createElement("div");
+            missingPh.className = "thumb-placeholder";
+            missingPh.textContent = "Image à venir dans Drive";
+            media.appendChild(missingPh);
+          }
+
+          var caption = document.createElement("div");
+          caption.className = "thumb-caption";
+          caption.textContent = fiche.title;
+
+          card.appendChild(media);
+          card.appendChild(caption);
+          card.addEventListener("click", function() {
+            state.ficheList = fiches;
+            state.returnView = originView;
+            showFicheAt(idx);
+          });
+          grid.appendChild(card);
+        })(fiches[i], i);
+      }
+    }
+
+    function showThemeThumbs(catIndex, themeIndex) {
+      var cat = getCategoryByIndex(catIndex);
+      var theme = getThemeByIndex(cat, themeIndex);
+      if (!cat || !theme) return showHome();
+
+      state.view = "theme";
+      state.catIndex = catIndex;
+      state.themeIndex = themeIndex;
+
+      var fiches = theme.fiches || [];
+      setBanner("CLIQUEZ SUR UNE FICHE", false);
+      document.getElementById("navBar").style.display = "flex";
+      document.getElementById("homeBtn").style.display = "inline-block";
+      document.getElementById("viewAllCatBtn").style.display = "none";
+      document.getElementById("breadcrumb").textContent =
+        cat.index + "- " + cat.label + " › " + theme.index + "- " + theme.label + " (" + fiches.length + ")";
+
+      renderThumbsList(fiches, "theme");
+      refreshCalibrationUI();
+    }
+
+    function openAllCategoryFiches() {
+      var cat = getCategoryByIndex(state.catIndex);
+      if (!cat) return;
+      var fiches = getAllFichesForCategory(cat);
+      state.view = "allCategory";
+      state.themeIndex = null;
+
+      setBanner("CLIQUEZ SUR UNE FICHE", false);
+      document.getElementById("navBar").style.display = "flex";
+      document.getElementById("homeBtn").style.display = "inline-block";
+      document.getElementById("viewAllCatBtn").style.display = "none";
+      document.getElementById("breadcrumb").textContent =
+        cat.index + "- " + cat.label + " — Toutes les fiches (" + fiches.length + ")";
+
+      renderThumbsList(fiches, "allCategory");
+      refreshCalibrationUI();
+    }
+
+    function showFicheAt(pos) {
+      var list = state.ficheList || [];
+      if (pos < 0 || pos >= list.length) return;
+
+      var fiche = list[pos];
+      state.view = "fiche";
+      state.fichePos = pos;
+
+      var cat = getCategoryByIndex(state.catIndex);
+      var theme = getThemeByIndex(cat, state.themeIndex);
+      var crumbParts = [];
+      if (cat) crumbParts.push(cat.index + "- " + cat.label);
+      if (theme) crumbParts.push(theme.index + "- " + theme.label);
+      crumbParts.push("#" + fiche.code + " — " + fiche.title);
+
+      setBanner("#" + fiche.code + " — " + fiche.title, true);
+      document.getElementById("navBar").style.display = "flex";
+      document.getElementById("homeBtn").style.display = "inline-block";
+      document.getElementById("viewAllCatBtn").style.display = "none";
+      document.getElementById("breadcrumb").textContent = crumbParts.join(" › ");
+
+      var counter = document.getElementById("ficheCounter");
+      counter.textContent = (pos + 1) + " / " + list.length;
+      counter.style.display = "inline-block";
+
+      document.getElementById("thumbsGrid").style.display = "none";
+      document.getElementById("imageContainer").style.display = "block";
+      document.getElementById("overlay").style.display = "none";
+      clearOverlay();
+
+      var hasMultiple = list.length > 1;
+      document.getElementById("prevBtn").style.display = hasMultiple ? "block" : "none";
+      document.getElementById("nextBtn").style.display = hasMultiple ? "block" : "none";
+
+      var detailsBar = document.getElementById("ficheDetailsBar");
+      var tipBtn = document.getElementById("toggleTipBtn");
+      var tipPanel = document.getElementById("tipPanel");
+      var tipContent = document.getElementById("tipContent");
+      var driveLink = document.getElementById("openDriveLink");
+
+      var hasTip = !!(fiche.tip && fiche.tip.trim());
+      var hasUrl = !!(fiche.url || fiche.id);
+
+      if (hasTip || hasUrl) {
+        detailsBar.style.display = "flex";
+        tipBtn.style.display = hasTip ? "inline-block" : "none";
+        tipContent.textContent = hasTip ? fiche.tip : "";
+        tipBtn.textContent = "Comment réaliser ce portrait";
+        tipPanel.style.display = (!fiche.id && hasTip) ? "block" : "none";
+        if (!fiche.id && hasTip) tipBtn.textContent = "Masquer la consigne";
+
+        if (hasUrl) {
+          driveLink.style.display = "inline-block";
+          driveLink.href = fiche.url || ("https://drive.google.com/file/d/" + encodeURIComponent(fiche.id) + "/view");
+        } else {
+          driveLink.style.display = "none";
+        }
+      } else {
+        detailsBar.style.display = "none";
+      }
+
+      loadMainImageByDriveId(fiche.id, "#" + fiche.code + " — " + fiche.title);
+      refreshCalibrationUI();
+    }
+
+    function toggleTipPanel() {
+      var panel = document.getElementById("tipPanel");
+      var btn = document.getElementById("toggleTipBtn");
+      if (panel.style.display === "block") {
+        panel.style.display = "none";
+        btn.textContent = "Comment réaliser ce portrait";
+      } else {
+        panel.style.display = "block";
+        btn.textContent = "Masquer la consigne";
+      }
+    }
+
+    function navigateSibling(delta) {
+      if (state.view !== "fiche" || !state.ficheList || state.ficheList.length < 2) return;
+      var len = state.ficheList.length;
+      var nextPos = (state.fichePos + delta + len) % len;
+      showFicheAt(nextPos);
+    }
+
+    function goBack() {
+      if (state.view === "fiche") {
+        if (state.returnView === "theme" && state.catIndex && state.themeIndex) {
+          showThemeThumbs(state.catIndex, state.themeIndex);
+        } else if (state.returnView === "allCategory" && state.catIndex) {
+          openAllCategoryFiches();
+        } else {
+          showHome();
+        }
+      } else if (state.view === "theme" || state.view === "allCategory") {
+        showCategory(state.catIndex);
+      } else if (state.view === "category") {
+        showHome();
+      } else {
+        showHome();
+      }
+    }
+
+    function toggleCalibration() {
+      debugMode = !debugMode;
+      var wrapper = document.getElementById("mainWrapper");
+      var panel = document.getElementById("calibrationPanel");
+      if (debugMode) {
+        wrapper.classList.add("debug-hotspots");
+        panel.style.display = "block";
+      } else {
+        wrapper.classList.remove("debug-hotspots");
+        panel.style.display = "none";
+      }
+
+      if (state.view === "home") {
+        renderHotspots("home", PORTRAIT_DATA.categories || [], function(cat) { showCategory(cat.index); });
+      } else if (state.view === "category") {
+        var cat = getCategoryByIndex(state.catIndex);
+        if (cat) {
+          renderHotspots("category", cat.themes || [], function(theme) { showThemeThumbs(cat.index, theme.index); });
+        }
+      }
+      refreshCalibrationUI();
+    }
+
+    function refreshCalibrationUI() {
+      if (!debugMode) return;
+      var targetKey = (state.view === "category") ? "category" : "home";
+      var cfg = GRID_CONFIG[targetKey];
+      document.getElementById("calibTargetName").textContent =
+        (targetKey === "home") ? "Accueil 3×2 (0- debut)" : "Catégorie 2×2 (1- à 5-)";
+
+      var slidersHost = document.getElementById("calibSliders");
+      slidersHost.innerHTML = "";
+      var fields = [
+        { key: "top",    label: "Haut (%)",     min: 0,  max: 45,  step: 0.5 },
+        { key: "bottom", label: "Bas (%)",      min: 55, max: 100, step: 0.5 },
+        { key: "left",   label: "Gauche (%)",   min: 0,  max: 20,  step: 0.5 },
+        { key: "right",  label: "Droite (%)",   min: 80, max: 100, step: 0.5 },
+        { key: "gapX",   label: "Écart X (%)",  min: 0,  max: 10,  step: 0.2 },
+        { key: "gapY",   label: "Écart Y (%)",  min: 0,  max: 10,  step: 0.2 }
+      ];
+
+      for (var i = 0; i < fields.length; i++) {
+        (function(f) {
+          var box = document.createElement("div");
+          box.className = "calibration-item";
+          var lbl = document.createElement("label");
+          var spanVal = document.createElement("span");
+          spanVal.textContent = cfg[f.key];
+          lbl.innerHTML = escapeHtml(f.label);
+          lbl.appendChild(spanVal);
+
+          var input = document.createElement("input");
+          input.type = "range";
+          input.min = f.min;
+          input.max = f.max;
+          input.step = f.step;
+          input.value = cfg[f.key];
+          input.addEventListener("input", function() {
+            cfg[f.key] = parseFloat(input.value);
+            spanVal.textContent = cfg[f.key];
+            updateCalibOutput(targetKey);
+            if (state.view === "home") {
+              renderHotspots("home", PORTRAIT_DATA.categories || [], function(cat) { showCategory(cat.index); });
+            } else if (state.view === "category") {
+              var cat = getCategoryByIndex(state.catIndex);
+              if (cat) {
+                renderHotspots("category", cat.themes || [], function(theme) { showThemeThumbs(cat.index, theme.index); });
+              }
+            }
+          });
+
+          box.appendChild(lbl);
+          box.appendChild(input);
+          slidersHost.appendChild(box);
+        })(fields[i]);
+      }
+      updateCalibOutput(targetKey);
+    }
+
+    function updateCalibOutput(targetKey) {
+      var cfg = GRID_CONFIG[targetKey];
+      document.getElementById("calibOutput").value =
+        targetKey + ": { top: " + cfg.top + ", bottom: " + cfg.bottom +
+        ", left: " + cfg.left + ", right: " + cfg.right +
+        ", cols: " + cfg.cols + ", rows: " + cfg.rows +
+        ", gapX: " + cfg.gapX + ", gapY: " + cfg.gapY +
+        ", disabledCells: " + JSON.stringify(cfg.disabledCells) + " }";
+    }
+
+    function copyCalibConfig() {
+      var out = document.getElementById("calibOutput");
+      out.select();
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(out.value);
+      } else {
+        document.execCommand("copy");
+      }
+    }
+
+    document.addEventListener("keydown", function(e) {
+      if (state.view === "fiche") {
+        if (e.key === "ArrowLeft") navigateSibling(-1);
+        else if (e.key === "ArrowRight") navigateSibling(1);
+        else if (e.key === "Escape") goBack();
+      } else if (e.key === "Escape" && state.view !== "home") {
+        goBack();
+      }
+    });
+
+    var imgContainer = document.getElementById("imageContainer");
+    imgContainer.addEventListener("touchstart", function(e) {
+      if (state.view !== "fiche") return;
+      if (e.touches && e.touches.length === 1) {
+        touchStartX = e.touches[0].clientX;
+      }
+    }, { passive: true });
+    imgContainer.addEventListener("touchend", function(e) {
+      if (state.view !== "fiche" || touchStartX === null) return;
+      if (e.changedTouches && e.changedTouches.length === 1) {
+        var deltaX = e.changedTouches[0].clientX - touchStartX;
+        if (Math.abs(deltaX) > 45) {
+          navigateSibling(deltaX < 0 ? 1 : -1);
+        }
+      }
+      touchStartX = null;
+    }, { passive: true });
+
+    function applyPortraitPayload(payload) {
+      if (!payload || typeof payload !== "object") return;
+      var catalogObj = (payload.catalog && payload.catalog.data)
+        ? payload.catalog.data
+        : (payload.data && payload.data.categories ? payload.data : payload);
+
+      if (catalogObj && Array.isArray(catalogObj.categories) && catalogObj.categories.length > 0) {
+        PORTRAIT_DATA = catalogObj;
+      }
+
+      var warn = document.getElementById("warningBanner");
+      if (PORTRAIT_DATA._error) {
+        warn.style.display = "block";
+        warn.textContent = "Erreur de chargement : " + PORTRAIT_DATA._error;
+        return;
+      }
+      if (PORTRAIT_DATA.guideWarning) {
+        warn.style.display = "block";
+        warn.textContent = "Info : " + PORTRAIT_DATA.guideWarning;
+      } else {
+        warn.style.display = "none";
+      }
+    }
+
+    function loadRemotePortraitData(done) {
+      if (!GAS_WEB_APP_URL) {
+        done();
+        return;
+      }
+      var sep = GAS_WEB_APP_URL.indexOf("?") === -1 ? "?" : "&";
+      var url = GAS_WEB_APP_URL + sep + "action=portrait&_t=" + Date.now();
+
+      fetch(url, { cache: "no-store" })
+        .then(function(resp) {
+          if (!resp.ok) throw new Error("HTTP " + resp.status);
+          return resp.json();
+        })
+        .then(function(data) {
+          applyPortraitPayload(data);
+          done();
+        })
+        .catch(function() {
+          var cbName = "i2kPortraitCb_" + Date.now() + "_" + Math.floor(Math.random() * 10000);
+          var script = document.createElement("script");
+          var finished = false;
+
+          var timer = setTimeout(function() {
+            if (finished) return;
+            finished = true;
+            cleanup();
+            done();
+          }, 8000);
+
+          function cleanup() {
+            clearTimeout(timer);
+            try { delete window[cbName]; } catch (e) { window[cbName] = undefined; }
+            if (script && script.parentNode) script.parentNode.removeChild(script);
+          }
+
+          window[cbName] = function(data) {
+            if (finished) return;
+            finished = true;
+            cleanup();
+            applyPortraitPayload(data);
+            done();
+          };
+
+          script.src = GAS_WEB_APP_URL + sep + "action=portrait&callback=" + encodeURIComponent(cbName);
+          script.onerror = function() {
+            if (finished) return;
+            finished = true;
+            cleanup();
+            done();
+          };
+          document.body.appendChild(script);
+        });
+    }
+
+    (function initPortraitApp() {
+      if (/[?&]debug=1\b/i.test(window.location.search)) {
+        debugMode = true;
+        document.getElementById("mainWrapper").classList.add("debug-hotspots");
+        document.getElementById("calibrationPanel").style.display = "block";
+      }
+      showHome();
+      loadRemotePortraitData(function() {
+        if (state.view === "home") {
+          showHome();
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
