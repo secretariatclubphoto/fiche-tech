@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="MÉMENTOS — I2K">
-  <title>MÉMENTOS — V2</title>
+  <title>MÉMENTOS — V3</title>
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
   <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png">
@@ -17,6 +17,458 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./shared.css">
+  <style>
+    /* Compléments Mémentos V3 alignés sur le GAS & compatibles 3 thèmes */
+    .viewer-card {
+      border-left: 5px solid var(--club-blue, #1a73e8);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    body.theme-night .viewer-card {
+      border-left-color: var(--accent, #ef4444);
+    }
+
+    .warning-banner {
+      display: none;
+      background-color: #fef3c7;
+      color: #92400e;
+      padding: 7px 12px;
+      font-size: 13px;
+      text-align: center;
+      border-bottom: 1px solid #fcd34d;
+    }
+    body.theme-night .warning-banner {
+      background-color: #1a0303;
+      color: #fca5a5;
+      border-bottom-color: rgba(239, 68, 68, 0.35);
+    }
+
+    /* Bandeau clignotant (rouge exclusivement en mode Nuit) */
+    @keyframes blinkBannerMementos {
+      0%, 49% {
+        background-color: #38bdf8;
+        color: #ffffff;
+      }
+      50%, 100% {
+        background-color: #ffffff;
+        color: #0284c7;
+      }
+    }
+    @keyframes blinkBannerMementosNight {
+      0%, 49% {
+        background-color: #7f1d1d;
+        color: #fca5a5;
+      }
+      50%, 100% {
+        background-color: #1a0303;
+        color: #ef4444;
+      }
+    }
+    .top-banner {
+      width: 100%;
+      padding: 8px 12px;
+      text-align: center;
+      font-weight: 600;
+      font-size: 22px;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      border-bottom: 1px solid #bae6fd;
+      animation: blinkBannerMementos 1.8s infinite;
+    }
+    body.theme-night .top-banner {
+      border-bottom-color: rgba(239, 68, 68, 0.28);
+      animation: blinkBannerMementosNight 1.8s infinite;
+    }
+    .top-banner.static-mode {
+      animation: none;
+      background-color: var(--bg-bar, #0f172a);
+      color: #38bdf8;
+      border-bottom: 1px solid var(--border, #1e293b);
+      font-size: 18px;
+    }
+    body.theme-highkey .top-banner.static-mode {
+      color: #0055a5;
+    }
+    body.theme-night .top-banner.static-mode {
+      color: #ef4444;
+      border-bottom-color: rgba(239, 68, 68, 0.28);
+    }
+
+    /* Barre d'actions Mémentos (Thèmes, Toutes les fiches, compteur) */
+    .mementos-nav-strip {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 8px 12px;
+      background-color: var(--bg-bar, #0f172a);
+      border-bottom: 1px solid var(--border, rgba(255, 255, 255, 0.12));
+    }
+    .mementos-btn {
+      padding: 7px 14px;
+      font-family: 'Oswald', sans-serif;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      background-color: #1a73e8;
+      color: #ffffff;
+      border: none;
+      border-radius: 6px;
+      touch-action: manipulation;
+      transition: background-color 0.15s, transform 0.12s;
+      min-height: 36px;
+    }
+    .mementos-btn:hover, .mementos-btn:active {
+      background-color: #1557b0;
+    }
+    .mementos-btn-secondary {
+      background-color: #334155;
+      color: #f8fafc;
+    }
+    .mementos-btn-secondary:hover, .mementos-btn-secondary:active {
+      background-color: #1e293b;
+    }
+    .mementos-btn-outline {
+      background-color: var(--accent-soft, rgba(56, 189, 248, 0.16));
+      color: #38bdf8;
+      border: 1px solid rgba(56, 189, 248, 0.45);
+    }
+    .mementos-btn-outline:hover, .mementos-btn-outline:active {
+      background-color: rgba(56, 189, 248, 0.28);
+    }
+    body.theme-highkey .mementos-btn-outline {
+      background-color: #e0f2fe;
+      color: #0369a1;
+      border-color: #7dd3fc;
+    }
+    body.theme-night .mementos-btn,
+    body.theme-night .mementos-btn-secondary {
+      background-color: #7f1d1d;
+      color: #fca5a5;
+    }
+    body.theme-night .mementos-btn-outline {
+      background-color: rgba(220, 38, 38, 0.12);
+      color: #fca5a5;
+      border-color: rgba(239, 68, 68, 0.4);
+    }
+    #ficheCounter {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-main, #f3f4f6);
+      background: var(--bg-box, rgba(255, 255, 255, 0.08));
+      border: 1px solid var(--border, rgba(255, 255, 255, 0.14));
+      padding: 3px 10px;
+      border-radius: 999px;
+      display: none;
+    }
+
+    /* Overlay chargement & hotspots de calibration */
+    .loading-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.74);
+      color: #f1f5f9;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      letter-spacing: 0.5px;
+      z-index: 15;
+    }
+    body.theme-night .loading-overlay {
+      background: rgba(10, 2, 2, 0.84);
+      color: #fca5a5;
+    }
+    .empty-fiche-box {
+      padding: 48px 20px;
+      color: var(--text-main, #e5e7eb);
+      font-size: 16px;
+      background: var(--bg-card, #111827);
+      text-align: center;
+    }
+    .debug-hotspots .hotspot {
+      fill: rgba(56, 189, 248, 0.28);
+      stroke: #ef4444;
+      stroke-width: 2;
+      stroke-dasharray: 4 2;
+    }
+    .debug-label {
+      fill: #ffffff;
+      font-size: 3.6px;
+      font-weight: 600;
+      text-anchor: middle;
+      dominant-baseline: middle;
+      pointer-events: none;
+      paint-order: stroke;
+      stroke: #000000;
+      stroke-width: 0.8px;
+    }
+
+    /* Barre d'actions & astuce sous la fiche */
+    .fiche-details-bar {
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+      padding: 12px 16px;
+      background-color: var(--bg-card, #1e293b);
+      border-top: 1px solid var(--border, #334155);
+      text-align: left;
+    }
+    .fiche-actions-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .drive-link-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 7px 14px;
+      min-height: 36px;
+      background-color: #0284c7;
+      color: #ffffff;
+      text-decoration: none;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      touch-action: manipulation;
+    }
+    .drive-link-btn:hover, .drive-link-btn:active {
+      background-color: #0369a1;
+    }
+    body.theme-night .drive-link-btn {
+      background-color: #7f1d1d;
+      color: #fca5a5;
+    }
+    .tip-panel {
+      display: none;
+      padding: 12px 14px;
+      background-color: var(--bg-bar, #0f172a);
+      border-left: 4px solid #38bdf8;
+      border-radius: 6px;
+      color: var(--text-main, #e2e8f0);
+      font-size: 14px;
+      line-height: 1.45;
+      letter-spacing: 0.2px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    body.theme-night .tip-panel {
+      border-left-color: #ef4444;
+    }
+    .tip-panel strong {
+      font-family: 'Oswald', sans-serif;
+      color: #38bdf8;
+      display: block;
+      margin-bottom: 4px;
+      text-transform: uppercase;
+      font-size: 13px;
+      letter-spacing: 0.4px;
+    }
+    body.theme-highkey .tip-panel strong {
+      color: #0055a5;
+    }
+    body.theme-night .tip-panel strong {
+      color: #ef4444;
+    }
+
+    /* Grille de miniatures (350px min sur PC, 1 colonne sur mobile) */
+    .thumbs-grid {
+      display: none;
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 350px), 1fr));
+      gap: 18px;
+      padding: 18px;
+      background-color: var(--bg-card, #111827);
+      text-align: left;
+    }
+    .thumbs-empty {
+      grid-column: 1 / -1;
+      padding: 48px 20px;
+      color: var(--text-main, #e5e7eb);
+      font-size: 16px;
+      background: var(--bg-card, #111827);
+      text-align: center;
+    }
+    .thumb-card {
+      background: var(--bg-box, #1f2937);
+      border: 1px solid var(--border, #374151);
+      border-radius: 10px;
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.15s, border-color 0.15s, box-shadow 0.15s;
+      display: flex;
+      flex-direction: column;
+      touch-action: manipulation;
+    }
+    .thumb-card:hover, .thumb-card:active {
+      transform: translateY(-3px);
+      border-color: #38bdf8;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.42);
+    }
+    body.theme-night .thumb-card:hover,
+    body.theme-night .thumb-card:active {
+      border-color: #ef4444;
+    }
+    .thumb-card.is-missing {
+      border-style: dashed;
+      border-color: #64748b;
+    }
+    .thumb-media {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      background: var(--bg-bar, #0f172a);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .thumb-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .thumb-badge {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      z-index: 2;
+      background: rgba(15, 23, 42, 0.88);
+      color: #38bdf8;
+      font-size: 14px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 5px;
+    }
+    body.theme-night .thumb-badge {
+      background: rgba(26, 3, 3, 0.92);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.4);
+    }
+    .thumb-placeholder {
+      color: var(--text-muted, #9ca3af);
+      font-size: 14px;
+      padding: 12px;
+      text-align: center;
+    }
+    .thumb-caption {
+      padding: 10px 12px;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .thumb-title {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text-main, #f3f4f6);
+      line-height: 1.25;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .thumb-theme-label {
+      font-size: 12px;
+      font-weight: 400;
+      color: var(--text-muted, #94a3b8);
+    }
+
+    /* Panneau de calibration des marges (masqué par défaut, accueil 0-0 uniquement) */
+    .calibration-panel {
+      display: none;
+      background-color: var(--bg-bar, #0f172a);
+      border-top: 2px solid #ef4444;
+      padding: 12px 14px;
+      color: var(--text-main, #f1f5f9);
+      text-align: left;
+      font-size: 13px;
+    }
+    .calibration-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 8px 14px;
+      margin: 8px 0 10px 0;
+    }
+    .calibration-item label {
+      display: flex;
+      justify-content: space-between;
+      color: var(--text-muted, #cbd5e1);
+      margin-bottom: 2px;
+    }
+    .calibration-item input[type="range"] {
+      width: 100%;
+    }
+    .calib-hint {
+      color: var(--text-muted, #94a3b8);
+      font-size: 12px;
+      margin-bottom: 6px;
+    }
+    .calibration-output {
+      flex: 1;
+      min-width: 220px;
+      background: var(--bg-card, #1e293b);
+      color: #38bdf8;
+      border: 1px solid var(--border, #334155);
+      border-radius: 6px;
+      padding: 6px 8px;
+      font-family: monospace;
+      font-size: 16px;
+    }
+    body.theme-night .calibration-output {
+      color: #fca5a5;
+    }
+
+    .viewer-footer {
+      position: relative;
+      padding-right: 36px;
+    }
+    .calib-toggle {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: transparent;
+      color: var(--text-muted, #64748b);
+      border: none;
+      padding: 4px 6px;
+      font-size: 14px;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    .calib-toggle:hover {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-main, #e2e8f0);
+      border-radius: 4px;
+    }
+
+    /* Adaptation Smartphone */
+    @media (max-width: 600px) {
+      .top-banner {
+        font-size: 18px;
+        padding: 6px 8px;
+      }
+      .top-banner.static-mode {
+        font-size: 15px;
+      }
+      .thumbs-grid {
+        grid-template-columns: 1fr;
+        gap: 14px;
+        padding: 12px;
+      }
+      .thumb-title {
+        font-size: 15px;
+      }
+      .mementos-btn,
+      .drive-link-btn {
+        padding: 6px 11px;
+        font-size: 13px;
+      }
+    }
+  </style>
 </head>
 <body>
   <div class="app-shell">
@@ -24,7 +476,7 @@
       <div class="brand">
         <span class="brand-badge">I2K</span>
         <div class="brand-titles">
-          <span class="brand-title">FICHES TECHNIQUES — V2</span>
+          <span class="brand-title">FICHES TECHNIQUES — V3</span>
           <span class="brand-sub">Fiches Terrain • Mémentos Photo</span>
         </div>
       </div>
@@ -69,10 +521,18 @@
 
       <h1 class="subview-heading" id="breadcrumb">MÉMENTOS</h1>
 
-      <div class="viewer-card">
+      <div class="viewer-card" id="mainWrapper">
+        <div class="warning-banner" id="warningBanner"></div>
         <div class="top-banner" id="topBanner">CLIQUEZ SUR LES THÈMES</div>
 
+        <div class="mementos-nav-strip" id="mementosNavBar">
+          <button type="button" class="mementos-btn mementos-btn-secondary" id="mementosRootBtn" style="display:none;" onclick="mementosShowHome()">Thèmes Mémentos</button>
+          <button type="button" class="mementos-btn" id="showAllBtn" onclick="mementosOpenAllFichesGrid()">Afficher toutes les fiches</button>
+          <span id="ficheCounter"></span>
+        </div>
+
         <div class="container" id="viewerContainer">
+          <div class="loading-overlay" id="loadingOverlay">Chargement de l'image…</div>
           <button type="button" class="side-arrow" id="prevBtn" onclick="navigateSibling(-1)" title="Fiche précédente">‹</button>
           <img id="mainImage" src="" alt="Fiche technique - Photo Club Image 2000">
           <svg id="overlay" viewBox="0 0 100 100" preserveAspectRatio="none"></svg>
@@ -80,11 +540,33 @@
           <div class="empty-fiche-box" id="emptyFicheBox" style="display:none;"></div>
         </div>
 
+        <div class="fiche-details-bar" id="ficheDetailsBar">
+          <div class="fiche-actions-row">
+            <button type="button" class="mementos-btn mementos-btn-outline" id="toggleTipBtn" onclick="mementosToggleTipPanel()">Voir l'astuce</button>
+            <a class="drive-link-btn" id="openDriveLink" href="#" target="_blank" rel="noopener">Ouvrir la fiche HD dans Drive</a>
+          </div>
+          <div class="tip-panel" id="tipPanel">
+            <strong>Astuce / Commentaire</strong>
+            <span id="tipContent"></span>
+          </div>
+        </div>
+
         <div class="thumbs-grid" id="thumbsGrid"></div>
+
+        <div class="calibration-panel" id="calibrationPanel">
+          <strong>Calibration des zones cliquables (<code>MEMENTOS_HOME_MARGINS</code> — Accueil 0-0)</strong>
+          <div class="calibration-grid" id="calibSliders"></div>
+          <div class="calib-hint">À remplacer dans mementos.html : ligne const MEMENTOS_HOME_MARGINS = ... (équivalent var HOME_MARGINS dans MementosVisu.html)</div>
+          <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+            <input type="text" class="calibration-output" id="calibOutput" readonly>
+            <button type="button" class="mementos-btn mementos-btn-outline" id="calibCopyBtn" onclick="mementosCopyCalibConfig()">Copier</button>
+          </div>
+        </div>
 
         <div class="viewer-footer">
           <span id="swipeHint">Glissez à gauche/droite pour feuilleter</span>
           <span>Photo Club Image 2000</span>
+          <button type="button" class="calib-toggle" id="calibToggleBtn" onclick="mementosToggleCalibration()" title="Calibrer les zones cliquables de l'accueil">⚙</button>
         </div>
       </div>
     </main>
@@ -115,53 +597,257 @@
     const CURRENT_CATALOG_KEY = 'mementos';
     const DEFAULT_PAGE_TITLE = 'MÉMENTOS';
 
+    // Marges spécifiques Mémentos (0-0 uniquement, préfixées pour éviter tout conflit avec shared.js)
+    const MEMENTOS_HOME_MARGINS = {
+      margeGauche:     2.4,
+      margeDroite:     2.4,
+      margeHaut:       15,
+      margeBas:        87.8,
+      ecartHorizontal: 1.2,
+      ecartVertical:   1.4
+    };
+
+    let MEMENTOS_ALL_FICHES = [];
+    const MEMENTOS_IMAGE_CACHE = {};
+    let mementosActiveRequestId = 0;
+    let mementosDebugMode = false;
+    let urlStackApplied = false;
+
+    let mementosMode = 'root';       // root | grid | all | fiche
+    let mementosReturnMode = 'grid'; // grid | all
+    let mementosActiveThemeKey = null;
+    let mementosActiveFicheKey = null;
+
+    // =========================================================================
+    // LECTURE DES DONNÉES & UTILITAIRES (COMPATIBLE FORMAT RICHE ET ANCIEN)
+    // =========================================================================
+    function mementosEscapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function mementosGetEntry(code) {
+      const hasKey = SHEET_DATA && Object.prototype.hasOwnProperty.call(SHEET_DATA, code) && SHEET_DATA[code];
+      const raw = (hasKey && typeof SHEET_DATA[code] === 'object') ? SHEET_DATA[code] : null;
+      const fallbackId = (typeof getId === 'function') ? (getId(code) || '') : '';
+      const fallbackTitle = (typeof getTitle === 'function') ? (getTitle(code) || code) : code;
+      if (!raw) {
+        return {
+          id: fallbackId,
+          title: fallbackTitle,
+          rawName: code,
+          url: '',
+          tip: '',
+          dataUrl: ''
+        };
+      }
+      return {
+        id: raw.id || fallbackId || '',
+        title: raw.title || fallbackTitle || code,
+        rawName: raw.rawName || code,
+        url: raw.url || '',
+        tip: raw.tip || '',
+        dataUrl: raw.dataUrl || ''
+      };
+    }
+
+    function mementosGetId(code) {
+      return mementosGetEntry(code).id || '';
+    }
+
+    function mementosGetTitle(code) {
+      return mementosGetEntry(code).title || code;
+    }
+
+    function mementosGetUrl(code) {
+      const entry = mementosGetEntry(code);
+      if (entry.url) return entry.url;
+      return entry.id ? ('https://drive.google.com/file/d/' + encodeURIComponent(entry.id) + '/view') : '';
+    }
+
+    function mementosGetTip(code) {
+      return mementosGetEntry(code).tip || '';
+    }
+
+    function mementosDriveImgHd(id) {
+      return (typeof driveImg === 'function')
+        ? driveImg(id, 2000)
+        : ('https://drive.google.com/thumbnail?id=' + encodeURIComponent(id) + '&sz=w2000');
+    }
+
+    function mementosDriveThumbImg(id) {
+      return (typeof driveImg === 'function')
+        ? driveImg(id, 1000)
+        : ('https://drive.google.com/thumbnail?id=' + encodeURIComponent(id) + '&sz=w1000');
+    }
+
+    // =========================================================================
+    // DÉTECTION AUTOMATIQUE DES THÈMES ET FICHES (IGNORE LES CLÉS _*)
+    // =========================================================================
+    function mementosGetCodesForTheme(themeIndex) {
+      const list = [];
+      const keys = Object.keys(SHEET_DATA || {});
+
+      for (let i = 0; i < keys.length; i++) {
+        const rawKey = keys[i];
+        if (!rawKey || rawKey.charAt(0) === '_') continue;
+
+        const parts = rawKey.trim().split('-');
+        if (parts.length !== 2) continue;
+
+        const left = parseInt(parts[0], 10);
+        const right = parseInt(parts[1], 10);
+        if (isNaN(left) || isNaN(right)) continue;
+
+        if (themeIndex === 0) {
+          if (left > 0 && right === 0) list.push({ order: left, code: rawKey });
+        } else {
+          if (left === themeIndex && right > 0) list.push({ order: right, code: rawKey });
+        }
+      }
+
+      list.sort((a, b) => a.order - b.order);
+      return list.map(item => item.code);
+    }
+
+    function mementosGetAutoLayout(count) {
+      if (count <= 3)  return { cols: count, rows: 1 };
+      if (count === 4) return { cols: 2,     rows: 2 };
+      if (count <= 6)  return { cols: 3,     rows: 2 };
+      if (count <= 8)  return { cols: 4,     rows: 2 };
+      if (count <= 10) return { cols: 5,     rows: 2 };
+      if (count <= 12) return { cols: 4,     rows: 3 };
+      if (count <= 15) return { cols: 5,     rows: 3 };
+      return                  { cols: 6,     rows: Math.ceil(count / 6) };
+    }
+
+    function mementosMakeHomeGrid(codes, margins) {
+      const count = codes.length;
+      if (count === 0) return [];
+
+      const { cols, rows } = mementosGetAutoLayout(count);
+      const m = margins || MEMENTOS_HOME_MARGINS;
+      const usableW = 100 - m.margeGauche - m.margeDroite - ((cols - 1) * m.ecartHorizontal);
+      const usableH = (m.margeBas - m.margeHaut) - ((rows - 1) * m.ecartVertical);
+      const cardW = usableW / cols;
+      const cardH = usableH / rows;
+
+      const zones = [];
+      for (let i = 0; i < count; i++) {
+        const code = codes[i];
+        const col = i % cols;
+        const row = Math.floor(i / cols);
+        const entry = mementosGetEntry(code);
+        zones.push({
+          id: 'theme' + (i + 1),
+          code: code,
+          label: entry.title || code,
+          imageId: entry.id || '',
+          x: m.margeGauche + col * (cardW + m.ecartHorizontal),
+          y: m.margeHaut + row * (cardH + m.ecartVertical),
+          w: cardW,
+          h: cardH
+        });
+      }
+      return zones;
+    }
+
+    // =========================================================================
+    // CONSTRUCTION DE L'ARBORESCENCE (0-0 -> MINIATURES THÈMES / TOUTES -> FICHES)
+    // =========================================================================
     function buildCatalogData() {
-      if (CURRENT_CATALOG_KEY === 'poses') return buildPosesData();
       const data = {};
-      const themeCodes = getAutoCodesForTheme(0);
+      const allFiches = [];
+      const themeCodes = mementosGetCodesForTheme(0);
+      const homeEntry = mementosGetEntry('0-0');
+      const catalogTitle = (CATALOGS && CATALOGS[CURRENT_CATALOG_KEY] && CATALOGS[CURRENT_CATALOG_KEY].title) || DEFAULT_PAGE_TITLE;
+
+      if (homeEntry.dataUrl && homeEntry.id && !MEMENTOS_IMAGE_CACHE[homeEntry.id]) {
+        MEMENTOS_IMAGE_CACHE[homeEntry.id] = homeEntry.dataUrl;
+      }
+
       data.root = {
         type: 'root',
         code: '0-0',
-        title: (CATALOGS && CATALOGS[CURRENT_CATALOG_KEY] && CATALOGS[CURRENT_CATALOG_KEY].title) || DEFAULT_PAGE_TITLE,
-        imageId: getId('0-0'),
-        zones: makeAutoGrid('theme', themeCodes),
+        title: catalogTitle || homeEntry.title,
+        imageId: homeEntry.id,
+        url: mementosGetUrl('0-0'),
+        tip: mementosGetTip('0-0'),
+        zones: mementosMakeHomeGrid(themeCodes, MEMENTOS_HOME_MARGINS),
         fiches: []
       };
+
       themeCodes.forEach((themeCode, t) => {
-        const themeIndex = parseInt(themeCode.split('-')[0], 10);
+        const themeIndex = parseInt(themeCode.trim().split('-')[0], 10);
         const themeKey = 'theme' + (t + 1);
-        const ficheCodes = getAutoCodesForTheme(themeIndex);
-        data[themeKey] = {
-          type: 'theme',
-          code: themeCode,
-          title: getTitle(themeCode),
-          imageId: getId(themeCode),
-          zones: makeAutoGrid('t' + themeIndex + '_p', ficheCodes),
-          fiches: []
-        };
+        const themeTitle = mementosGetTitle(themeCode);
+        const ficheCodes = mementosGetCodesForTheme(themeIndex);
+        const themeItems = [];
+
         ficheCodes.forEach((ficheCode, f) => {
-          data['t' + themeIndex + '_p' + (f + 1)] = {
+          const ficheKey = 't' + themeIndex + '_p' + (f + 1);
+          const ficheObj = {
+            id: ficheKey,
             type: 'fiche',
             code: ficheCode,
-            title: getTitle(ficheCode),
-            imageId: getId(ficheCode),
+            title: mementosGetTitle(ficheCode),
+            imageId: mementosGetId(ficheCode),
+            url: mementosGetUrl(ficheCode),
+            tip: mementosGetTip(ficheCode),
+            parentThemeKey: themeKey,
+            parentThemeTitle: themeTitle,
             zones: [],
             fiches: []
           };
+          data[ficheKey] = ficheObj;
+          themeItems.push(ficheObj);
+          allFiches.push(ficheObj);
         });
+
+        data[themeKey] = {
+          type: 'theme',
+          code: themeCode,
+          title: themeTitle,
+          imageId: mementosGetId(themeCode),
+          zones: [],
+          items: themeItems,
+          fiches: themeItems
+        };
       });
+
+      MEMENTOS_ALL_FICHES = allFiches;
+
+      data.allFiches = {
+        type: 'allFiches',
+        code: 'all',
+        title: 'Toutes les fiches',
+        imageId: '',
+        zones: [],
+        fiches: []
+      };
+
       return data;
     }
 
+    // =========================================================================
+    // FAVORIS (COMPATIBLE AVEC LE PORTAIL PHOTO CLUB IMAGE 2000)
+    // =========================================================================
     function getCurrentFavId() {
-      if (historyStack.length < 2) return null;
+      if (mementosMode === 'root' || mementosMode === 'all' || historyStack.length < 2) return null;
       return CURRENT_CATALOG_KEY + '::' + historyStack[historyStack.length - 1];
     }
 
     function updateFavoriteButton() {
       const btn = document.getElementById('favToggleBtn');
       const favId = getCurrentFavId();
-      if (!favId) { btn.style.display = 'none'; return; }
+      if (!favId) {
+        btn.style.display = 'none';
+        return;
+      }
       btn.style.display = 'inline-block';
       const exists = getFavorites().some(f => f.id === favId);
       btn.classList.toggle('active', exists);
@@ -174,7 +860,7 @@
       const nodeKey = historyStack[historyStack.length - 1];
       const node = DATA[nodeKey];
       if (!node) return;
-      let favs = getFavorites();
+      const favs = getFavorites();
       const idx = favs.findIndex(f => f.id === favId);
       if (idx >= 0) {
         favs.splice(idx, 1);
@@ -191,177 +877,652 @@
       updateFavoriteButton();
     }
 
-    function renderThumbsGrid(fiches) {
-      const grid = document.getElementById('thumbsGrid');
-      grid.innerHTML = '';
-      fiches.forEach(item => {
-        const card = document.createElement('div');
-        card.className = 'thumb-card';
-        card.title = item.title;
-        card.onclick = () => { historyStack.push(item.id); render(item.id); };
-        const media = document.createElement('div');
-        media.className = 'thumb-media';
-        if (item.imageId) {
-          const img = document.createElement('img');
-          img.alt = item.title;
-          img.onerror = function() {
-            this.onerror = null;
-            this.src = 'https://lh3.googleusercontent.com/d/' + item.imageId + '=w800';
-          };
-          img.src = driveImg(item.imageId, 800);
-          media.appendChild(img);
-        } else {
-          const ph = document.createElement('div');
-          ph.className = 'thumb-placeholder';
-          ph.textContent = 'Fiche #' + item.code + ' — À ajouter dans le Sheet';
-          media.appendChild(ph);
-        }
-        const caption = document.createElement('div');
-        caption.className = 'thumb-caption';
-        caption.textContent = item.title;
-        card.appendChild(media);
-        card.appendChild(caption);
-        grid.appendChild(card);
-      });
+    // =========================================================================
+    // AIDES D'AFFICHAGE & CHARGEMENT D'IMAGE RÉSILIENT
+    // =========================================================================
+    function mementosUpdateWarningBanner() {
+      const warn = document.getElementById('warningBanner');
+      if (SHEET_DATA && SHEET_DATA._error) {
+        warn.style.display = 'block';
+        warn.textContent = 'Erreur de chargement : ' + SHEET_DATA._error;
+      } else {
+        warn.style.display = 'none';
+        warn.textContent = '';
+      }
     }
 
-    function render(nodeKey) {
-      const node = DATA[nodeKey];
-      if (!node) return;
-      const topBanner = document.getElementById('topBanner');
-      topBanner.style.display = (nodeKey === 'root') ? 'block' : 'none';
+    function mementosSetBanner(text, isStatic) {
+      const banner = document.getElementById('topBanner');
+      banner.style.display = 'block';
+      banner.textContent = text;
+      banner.classList.toggle('static-mode', Boolean(isStatic));
+    }
 
-      const backBtn = document.getElementById('backBtn');
-      if (historyStack.length > 1) {
-        backBtn.style.display = 'inline-flex';
-        document.getElementById('breadcrumb').textContent = node.title;
-      } else {
-        backBtn.style.display = 'none';
-        document.getElementById('breadcrumb').textContent = (CATALOGS && CATALOGS[CURRENT_CATALOG_KEY] && CATALOGS[CURRENT_CATALOG_KEY].title) || DEFAULT_PAGE_TITLE;
-      }
+    function mementosSetLoading(isLoading) {
+      document.getElementById('loadingOverlay').style.display = isLoading ? 'flex' : 'none';
+    }
 
-      updateFavoriteButton();
+    function mementosHideFicheControls() {
+      document.getElementById('prevBtn').style.display = 'none';
+      document.getElementById('nextBtn').style.display = 'none';
+      document.getElementById('ficheCounter').style.display = 'none';
+      document.getElementById('ficheDetailsBar').style.display = 'none';
+      document.getElementById('tipPanel').style.display = 'none';
+      document.getElementById('swipeHint').style.visibility = 'hidden';
+    }
 
-      const viewerContainer = document.getElementById('viewerContainer');
-      const thumbsGrid = document.getElementById('thumbsGrid');
-      const imgEl = document.getElementById('mainImage');
-      const emptyBox = document.getElementById('emptyFicheBox');
+    function mementosClearOverlay() {
       const svg = document.getElementById('overlay');
+      while (svg.firstChild) svg.removeChild(svg.firstChild);
+    }
+
+    function mementosUpdateShowAllButtonLabel() {
+      const btn = document.getElementById('showAllBtn');
+      btn.textContent = MEMENTOS_ALL_FICHES.length > 0
+        ? 'Afficher toutes les fiches (' + MEMENTOS_ALL_FICHES.length + ')'
+        : 'Afficher toutes les fiches';
+    }
+
+    function mementosSyncCalibrationVisibility() {
+      const wrapper = document.getElementById('mainWrapper');
+      const panel = document.getElementById('calibrationPanel');
+      const toggleBtn = document.getElementById('calibToggleBtn');
+      const isRoot = (mementosMode === 'root');
+
+      toggleBtn.style.display = isRoot ? 'inline-block' : 'none';
+      if (isRoot && mementosDebugMode) {
+        wrapper.classList.add('debug-hotspots');
+        panel.style.display = 'block';
+        mementosRefreshCalibrationUI();
+      } else {
+        wrapper.classList.remove('debug-hotspots');
+        panel.style.display = 'none';
+      }
+    }
+
+    function mementosLoadMainImageByDriveId(driveId, altText) {
+      const img = document.getElementById('mainImage');
+      const emptyBox = document.getElementById('emptyFicheBox');
       const zoomBtn = document.getElementById('zoomBtn');
-
-      if (CURRENT_CATALOG_KEY === 'poses' && node.type === 'theme') {
-        viewerContainer.style.display = 'none';
-        thumbsGrid.style.display = 'grid';
-        zoomBtn.style.display = 'none';
-        document.getElementById('prevBtn').style.display = 'none';
-        document.getElementById('nextBtn').style.display = 'none';
-        document.getElementById('swipeHint').style.visibility = 'hidden';
-        renderThumbsGrid(node.fiches || []);
-        return;
-      }
-
-      thumbsGrid.style.display = 'none';
-      viewerContainer.style.display = 'block';
-      zoomBtn.style.display = 'inline-flex';
-      svg.innerHTML = '';
-
-      if (!node.imageId) {
-        if (CURRENT_CATALOG_KEY === 'poses' && node.type === 'fiche') {
-          imgEl.style.display = 'none';
-          emptyBox.style.display = 'block';
-          emptyBox.textContent = node.title + ' — Miniature non disponible dans le Sheet.';
-          const isPoseLeaf = historyStack.length >= 3;
-          document.getElementById('prevBtn').style.display = isPoseLeaf ? 'block' : 'none';
-          document.getElementById('nextBtn').style.display = isPoseLeaf ? 'block' : 'none';
-          document.getElementById('swipeHint').style.visibility = isPoseLeaf ? 'visible' : 'hidden';
-          return;
-        }
-        alert('Cette fiche sera ajoutée prochainement (' + nodeKey + ').');
-        historyStack.pop();
-        render(historyStack[historyStack.length - 1]);
-        return;
-      }
+      const requestId = ++mementosActiveRequestId;
 
       emptyBox.style.display = 'none';
-      imgEl.style.display = 'block';
-      imgEl.onerror = function() {
-        this.onerror = null;
-        this.src = 'https://lh3.googleusercontent.com/d/' + node.imageId + '=w2000';
+      img.style.display = 'block';
+      img.alt = altText || 'Fiche technique - Photo Club Image 2000';
+
+      if (!driveId) {
+        mementosSetLoading(false);
+        img.style.display = 'none';
+        img.src = '';
+        zoomBtn.style.display = 'none';
+        emptyBox.style.display = 'block';
+        emptyBox.textContent = 'Cette fiche sera ajoutée très prochainement dans Google Drive.';
+        return;
+      }
+
+      if (MEMENTOS_IMAGE_CACHE[driveId]) {
+        mementosSetLoading(false);
+        img.src = MEMENTOS_IMAGE_CACHE[driveId];
+        zoomBtn.style.display = 'inline-flex';
+        return;
+      }
+
+      mementosSetLoading(true);
+      zoomBtn.style.display = 'inline-flex';
+
+      const primaryUrl = mementosDriveImgHd(driveId);
+      const lh3Url = 'https://lh3.googleusercontent.com/d/' + encodeURIComponent(driveId) + '=w2000';
+
+      const tester = new Image();
+      tester.onload = function() {
+        if (requestId !== mementosActiveRequestId) return;
+        MEMENTOS_IMAGE_CACHE[driveId] = primaryUrl;
+        img.src = primaryUrl;
+        emptyBox.style.display = 'none';
+        img.style.display = 'block';
+        zoomBtn.style.display = 'inline-flex';
+        mementosSetLoading(false);
       };
-      imgEl.src = driveImg(node.imageId, 2000);
+      tester.onerror = function() {
+        if (requestId !== mementosActiveRequestId) return;
+        const testerFallback = new Image();
+        testerFallback.onload = function() {
+          if (requestId !== mementosActiveRequestId) return;
+          MEMENTOS_IMAGE_CACHE[driveId] = lh3Url;
+          img.src = lh3Url;
+          emptyBox.style.display = 'none';
+          img.style.display = 'block';
+          zoomBtn.style.display = 'inline-flex';
+          mementosSetLoading(false);
+        };
+        testerFallback.onerror = function() {
+          if (requestId !== mementosActiveRequestId) return;
+          mementosSetLoading(false);
+          img.style.display = 'none';
+          img.src = '';
+          zoomBtn.style.display = 'none';
+          emptyBox.style.display = 'block';
+          emptyBox.textContent = "Impossible de charger l'image depuis Drive. Vérifiez les droits de partage ou utilisez le lien HD ci-dessous.";
+        };
+        testerFallback.src = lh3Url;
+      };
+      tester.src = primaryUrl;
+    }
 
-      const isLeaf = historyStack.length === 3 && (!node.zones || node.zones.length === 0);
-      document.getElementById('prevBtn').style.display = isLeaf ? 'block' : 'none';
-      document.getElementById('nextBtn').style.display = isLeaf ? 'block' : 'none';
-      document.getElementById('swipeHint').style.visibility = isLeaf ? 'visible' : 'hidden';
+    // =========================================================================
+    // ZONES CLIQUABLES DE L'ACCUEIL (0-0)
+    // =========================================================================
+    function mementosRenderHomeHotspots() {
+      mementosClearOverlay();
+      const svg = document.getElementById('overlay');
+      const zones = (DATA && DATA.root && DATA.root.zones) || [];
+      if (zones.length === 0) {
+        svg.style.display = 'none';
+        return;
+      }
+      svg.style.display = 'block';
 
-      (node.zones || []).forEach(zone => {
-        const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+      const ns = 'http://www.w3.org/2000/svg';
+      zones.forEach((zone, i) => {
+        const rect = document.createElementNS(ns, 'rect');
         rect.setAttribute('x', zone.x);
         rect.setAttribute('y', zone.y);
         rect.setAttribute('width', zone.w);
         rect.setAttribute('height', zone.h);
         rect.setAttribute('rx', '1');
         rect.setAttribute('class', 'hotspot');
-        const title = document.createElementNS('http://www.w3.org/2000/svg', 'title');
+
+        const title = document.createElementNS(ns, 'title');
         title.textContent = zone.label;
         rect.appendChild(title);
-        rect.onclick = () => { historyStack.push(zone.id); render(zone.id); };
+
+        rect.onclick = () => mementosOpenThemeGrid(zone.id);
         svg.appendChild(rect);
+
+        if (mementosDebugMode) {
+          const txt = document.createElementNS(ns, 'text');
+          txt.setAttribute('x', zone.x + zone.w / 2);
+          txt.setAttribute('y', zone.y + zone.h / 2);
+          txt.setAttribute('class', 'debug-label');
+          txt.textContent = String(i + 1);
+          svg.appendChild(txt);
+        }
       });
     }
 
-    function navigateSibling(direction) {
-      if (historyStack.length < 3) return;
-      const parentNode = DATA[historyStack[historyStack.length - 2]];
-      const currentKey = historyStack[historyStack.length - 1];
-      if (!parentNode) return;
-      if (CURRENT_CATALOG_KEY === 'poses' && Array.isArray(parentNode.fiches) && parentNode.fiches.length) {
-        const idx = parentNode.fiches.findIndex(f => f.id === currentKey);
-        if (idx === -1) return;
-        const nextKey = parentNode.fiches[(idx + direction + parentNode.fiches.length) % parentNode.fiches.length].id;
-        historyStack[historyStack.length - 1] = nextKey;
-        render(nextKey);
+    // =========================================================================
+    // MINIATURES (THÈME OU TOUTES LES FICHES)
+    // =========================================================================
+    function mementosAttachThumbImage(mediaEl, imgId, label) {
+      const thumb = document.createElement('img');
+      thumb.loading = 'lazy';
+      thumb.alt = label;
+
+      function showPlaceholder() {
+        if (thumb.parentNode) thumb.remove();
+        const ph = document.createElement('div');
+        ph.className = 'thumb-placeholder';
+        ph.textContent = 'Aperçu indisponible (cliquez pour ouvrir)';
+        mediaEl.appendChild(ph);
+      }
+
+      if (MEMENTOS_IMAGE_CACHE[imgId]) {
+        thumb.onerror = showPlaceholder;
+        thumb.src = MEMENTOS_IMAGE_CACHE[imgId];
+        mediaEl.appendChild(thumb);
         return;
       }
-      if (!parentNode.zones || !parentNode.zones.length) return;
-      const idx = parentNode.zones.findIndex(s => s.id === currentKey);
-      if (idx === -1) return;
-      const nextKey = parentNode.zones[(idx + direction + parentNode.zones.length) % parentNode.zones.length].id;
-      historyStack[historyStack.length - 1] = nextKey;
-      render(nextKey);
+
+      let step = 0;
+      thumb.onerror = function() {
+        if (step === 0) {
+          step = 1;
+          thumb.src = 'https://lh3.googleusercontent.com/d/' + encodeURIComponent(imgId) + '=w1000';
+        } else {
+          thumb.onerror = null;
+          showPlaceholder();
+        }
+      };
+      thumb.src = mementosDriveThumbImg(imgId);
+      mediaEl.appendChild(thumb);
+    }
+
+    function mementosRenderGridCards(items, showThemeLabel, clickSourceMode, emptyText) {
+      const grid = document.getElementById('thumbsGrid');
+      grid.innerHTML = '';
+      grid.style.display = 'grid';
+
+      if (!items || items.length === 0) {
+        const emptyEl = document.createElement('div');
+        emptyEl.className = 'thumbs-empty';
+        emptyEl.textContent = emptyText;
+        grid.appendChild(emptyEl);
+        return;
+      }
+
+      items.forEach(item => {
+        const card = document.createElement('div');
+        card.className = 'thumb-card' + (item.imageId ? '' : ' is-missing');
+        card.title = item.title;
+
+        const media = document.createElement('div');
+        media.className = 'thumb-media';
+
+        const badge = document.createElement('span');
+        badge.className = 'thumb-badge';
+        badge.textContent = item.code;
+        media.appendChild(badge);
+
+        if (item.imageId) {
+          mementosAttachThumbImage(media, item.imageId, item.title);
+        } else {
+          const missingPh = document.createElement('div');
+          missingPh.className = 'thumb-placeholder';
+          missingPh.textContent = 'Image à venir dans Drive';
+          media.appendChild(missingPh);
+        }
+
+        const caption = document.createElement('div');
+        caption.className = 'thumb-caption';
+
+        const titleEl = document.createElement('div');
+        titleEl.className = 'thumb-title';
+        titleEl.textContent = item.title;
+        caption.appendChild(titleEl);
+
+        if (showThemeLabel && item.parentThemeTitle) {
+          const themeEl = document.createElement('div');
+          themeEl.className = 'thumb-theme-label';
+          themeEl.textContent = item.parentThemeTitle;
+          caption.appendChild(themeEl);
+        }
+
+        card.appendChild(media);
+        card.appendChild(caption);
+        card.onclick = () => mementosOpenFiche(item.id, clickSourceMode);
+        grid.appendChild(card);
+      });
+    }
+
+    function mementosOpenThemeGrid(themeKey) {
+      const themeNode = DATA[themeKey];
+      if (!themeNode) return mementosShowHome();
+
+      mementosActiveRequestId++;
+      mementosSetLoading(false);
+
+      mementosMode = 'grid';
+      mementosReturnMode = 'grid';
+      mementosActiveThemeKey = themeKey;
+      mementosActiveFicheKey = null;
+      historyStack = ['root', themeKey];
+
+      mementosSetBanner('CLIQUEZ SUR UNE FICHE', false);
+      document.getElementById('backBtn').style.display = 'inline-flex';
+      document.getElementById('mementosNavBar').style.display = 'flex';
+      document.getElementById('mementosRootBtn').style.display = 'inline-block';
+      document.getElementById('showAllBtn').style.display = 'inline-block';
+      document.getElementById('breadcrumb').textContent =
+        themeNode.title + ' (' + themeNode.items.length + ')';
+
+      document.getElementById('viewerContainer').style.display = 'none';
+      document.getElementById('zoomBtn').style.display = 'none';
+      mementosClearOverlay();
+      mementosHideFicheControls();
+
+      mementosRenderGridCards(
+        themeNode.items,
+        false,
+        'grid',
+        'Aucune fiche disponible dans ce thème pour le moment.'
+      );
+      updateFavoriteButton();
+      mementosSyncCalibrationVisibility();
+    }
+
+    function mementosOpenAllFichesGrid() {
+      mementosActiveRequestId++;
+      mementosSetLoading(false);
+
+      mementosMode = 'all';
+      mementosReturnMode = 'all';
+      mementosActiveThemeKey = null;
+      mementosActiveFicheKey = null;
+      historyStack = ['root', 'allFiches'];
+
+      mementosSetBanner('CLIQUEZ SUR UNE FICHE', false);
+      document.getElementById('backBtn').style.display = 'inline-flex';
+      document.getElementById('mementosNavBar').style.display = 'flex';
+      document.getElementById('mementosRootBtn').style.display = 'inline-block';
+      document.getElementById('showAllBtn').style.display = 'none';
+      document.getElementById('breadcrumb').textContent =
+        'Toutes les fiches (' + MEMENTOS_ALL_FICHES.length + ')';
+
+      document.getElementById('viewerContainer').style.display = 'none';
+      document.getElementById('zoomBtn').style.display = 'none';
+      mementosClearOverlay();
+      mementosHideFicheControls();
+
+      mementosRenderGridCards(
+        MEMENTOS_ALL_FICHES,
+        true,
+        'all',
+        'Aucune fiche disponible pour le moment.'
+      );
+      updateFavoriteButton();
+      mementosSyncCalibrationVisibility();
+    }
+
+    // =========================================================================
+    // ACCUEIL (0-0) & FICHE INDIVIDUELLE
+    // =========================================================================
+    function mementosShowHome() {
+      mementosMode = 'root';
+      mementosReturnMode = 'grid';
+      mementosActiveThemeKey = null;
+      mementosActiveFicheKey = null;
+      historyStack = ['root'];
+
+      document.getElementById('thumbsGrid').style.display = 'none';
+      document.getElementById('viewerContainer').style.display = 'block';
+      mementosHideFicheControls();
+
+      mementosSetBanner('CLIQUEZ SUR LES THÈMES', false);
+      document.getElementById('backBtn').style.display = 'none';
+      document.getElementById('mementosNavBar').style.display = 'flex';
+      document.getElementById('mementosRootBtn').style.display = 'none';
+      document.getElementById('showAllBtn').style.display = 'inline-block';
+      mementosUpdateShowAllButtonLabel();
+      document.getElementById('breadcrumb').textContent =
+        (DATA && DATA.root && DATA.root.title) || DEFAULT_PAGE_TITLE;
+
+      updateFavoriteButton();
+      mementosLoadMainImageByDriveId(
+        DATA && DATA.root ? DATA.root.imageId : '',
+        DATA && DATA.root ? DATA.root.title : DEFAULT_PAGE_TITLE
+      );
+      mementosRenderHomeHotspots();
+      mementosSyncCalibrationVisibility();
+    }
+
+    function mementosGetActiveSiblings() {
+      if (mementosReturnMode === 'all') return MEMENTOS_ALL_FICHES;
+      if (mementosActiveThemeKey && DATA[mementosActiveThemeKey] && DATA[mementosActiveThemeKey].items) {
+        return DATA[mementosActiveThemeKey].items;
+      }
+      return MEMENTOS_ALL_FICHES;
+    }
+
+    function mementosOpenFiche(ficheKey, sourceMode) {
+      const node = DATA[ficheKey];
+      if (!node) return mementosShowHome();
+
+      if (sourceMode === 'all' || sourceMode === 'grid') {
+        mementosReturnMode = sourceMode;
+      }
+      mementosMode = 'fiche';
+      mementosActiveFicheKey = ficheKey;
+      mementosActiveThemeKey = node.parentThemeKey || mementosActiveThemeKey;
+
+      if (mementosReturnMode === 'all') {
+        historyStack = ['root', 'allFiches', ficheKey];
+      } else if (mementosActiveThemeKey) {
+        historyStack = ['root', mementosActiveThemeKey, ficheKey];
+      } else {
+        historyStack = ['root', ficheKey];
+      }
+
+      document.getElementById('thumbsGrid').style.display = 'none';
+      document.getElementById('viewerContainer').style.display = 'block';
+      mementosClearOverlay();
+      document.getElementById('overlay').style.display = 'none';
+      mementosHideFicheControls();
+
+      mementosSetBanner(node.code + ' — ' + node.title, true);
+      document.getElementById('backBtn').style.display = 'inline-flex';
+      document.getElementById('mementosNavBar').style.display = 'flex';
+      document.getElementById('mementosRootBtn').style.display = 'inline-block';
+      document.getElementById('showAllBtn').style.display = 'none';
+
+      const crumb = [];
+      if (node.parentThemeTitle) crumb.push(node.parentThemeTitle);
+      crumb.push(node.code + ' — ' + node.title);
+      document.getElementById('breadcrumb').textContent = crumb.join(' › ');
+
+      const siblings = mementosGetActiveSiblings();
+      const pos = siblings.findIndex(s => s.id === ficheKey);
+      if (pos !== -1) {
+        const counter = document.getElementById('ficheCounter');
+        counter.textContent = (pos + 1) + ' / ' + siblings.length;
+        counter.style.display = 'inline-block';
+      }
+      const hasMultiple = siblings.length > 1;
+      document.getElementById('prevBtn').style.display = hasMultiple ? 'block' : 'none';
+      document.getElementById('nextBtn').style.display = hasMultiple ? 'block' : 'none';
+      document.getElementById('swipeHint').style.visibility = hasMultiple ? 'visible' : 'hidden';
+
+      const detailsBar = document.getElementById('ficheDetailsBar');
+      const tipBtn = document.getElementById('toggleTipBtn');
+      const tipPanel = document.getElementById('tipPanel');
+      const tipContent = document.getElementById('tipContent');
+      const driveLink = document.getElementById('openDriveLink');
+
+      const hasTip = Boolean(node.tip && String(node.tip).trim());
+      const hasUrl = Boolean(node.url || node.imageId);
+
+      if (hasTip || hasUrl) {
+        detailsBar.style.display = 'flex';
+        tipBtn.style.display = hasTip ? 'inline-block' : 'none';
+        tipContent.textContent = hasTip ? node.tip : '';
+        const autoOpen = (!node.imageId && hasTip);
+        tipBtn.textContent = autoOpen ? "Masquer l'astuce" : "Voir l'astuce";
+        tipPanel.style.display = autoOpen ? 'block' : 'none';
+
+        if (hasUrl) {
+          driveLink.style.display = 'inline-flex';
+          driveLink.href = node.url || ('https://drive.google.com/file/d/' + encodeURIComponent(node.imageId) + '/view');
+        } else {
+          driveLink.style.display = 'none';
+        }
+      }
+
+      updateFavoriteButton();
+      mementosLoadMainImageByDriveId(node.imageId, node.title);
+      mementosSyncCalibrationVisibility();
+
+      const wrap = document.getElementById('mainWrapper');
+      if (wrap && wrap.scrollIntoView) {
+        wrap.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+
+    function mementosToggleTipPanel() {
+      const panel = document.getElementById('tipPanel');
+      const btn = document.getElementById('toggleTipBtn');
+      if (panel.style.display === 'block') {
+        panel.style.display = 'none';
+        btn.textContent = "Voir l'astuce";
+      } else {
+        panel.style.display = 'block';
+        btn.textContent = "Masquer l'astuce";
+      }
+    }
+
+    function navigateSibling(direction) {
+      if (mementosMode !== 'fiche' || !mementosActiveFicheKey) return;
+      const siblings = mementosGetActiveSiblings();
+      if (!siblings || siblings.length === 0) return;
+
+      const currentIndex = siblings.findIndex(s => s.id === mementosActiveFicheKey);
+      if (currentIndex === -1) return;
+
+      const nextIndex = (currentIndex + direction + siblings.length) % siblings.length;
+      mementosOpenFiche(siblings[nextIndex].id, mementosReturnMode);
     }
 
     function goBack() {
-      if (historyStack.length > 1) {
-        historyStack.pop();
-        render(historyStack[historyStack.length - 1]);
+      if (mementosMode === 'fiche') {
+        if (mementosReturnMode === 'all') {
+          mementosOpenAllFichesGrid();
+        } else if (mementosActiveThemeKey && DATA[mementosActiveThemeKey]) {
+          mementosOpenThemeGrid(mementosActiveThemeKey);
+        } else {
+          mementosShowHome();
+        }
+      } else if (mementosMode === 'grid' || mementosMode === 'all') {
+        mementosShowHome();
       }
     }
+
+    // =========================================================================
+    // OUTIL DE CALIBRATION DE L'ACCUEIL (MEMENTOS_HOME_MARGINS uniquement)
+    // =========================================================================
+    function mementosToggleCalibration() {
+      if (mementosMode !== 'root') return;
+      mementosDebugMode = !mementosDebugMode;
+      mementosSyncCalibrationVisibility();
+      mementosRenderHomeHotspots();
+    }
+
+    function mementosRefreshCalibrationUI() {
+      const slidersHost = document.getElementById('calibSliders');
+      slidersHost.innerHTML = '';
+
+      const fields = [
+        { key: 'margeGauche',     label: 'Marge gauche (%)', min: 0,  max: 20,  step: 0.2 },
+        { key: 'margeDroite',     label: 'Marge droite (%)', min: 0,  max: 20,  step: 0.2 },
+        { key: 'margeHaut',       label: 'Marge haut (%)',   min: 0,  max: 45,  step: 0.2 },
+        { key: 'margeBas',        label: 'Marge bas (%)',    min: 55, max: 100, step: 0.2 },
+        { key: 'ecartHorizontal', label: 'Écart H (%)',      min: 0,  max: 15,  step: 0.2 },
+        { key: 'ecartVertical',   label: 'Écart V (%)',      min: 0,  max: 15,  step: 0.2 }
+      ];
+
+      fields.forEach(f => {
+        const box = document.createElement('div');
+        box.className = 'calibration-item';
+        const lbl = document.createElement('label');
+        const spanVal = document.createElement('span');
+        spanVal.textContent = MEMENTOS_HOME_MARGINS[f.key];
+        lbl.innerHTML = mementosEscapeHtml(f.label);
+        lbl.appendChild(spanVal);
+
+        const input = document.createElement('input');
+        input.type = 'range';
+        input.min = f.min;
+        input.max = f.max;
+        input.step = f.step;
+        input.value = MEMENTOS_HOME_MARGINS[f.key];
+        input.addEventListener('input', () => {
+          MEMENTOS_HOME_MARGINS[f.key] = parseFloat(input.value);
+          spanVal.textContent = MEMENTOS_HOME_MARGINS[f.key];
+          DATA.root.zones = mementosMakeHomeGrid(mementosGetCodesForTheme(0), MEMENTOS_HOME_MARGINS);
+          mementosUpdateCalibOutput();
+          mementosRenderHomeHotspots();
+        });
+
+        box.appendChild(lbl);
+        box.appendChild(input);
+        slidersHost.appendChild(box);
+      });
+
+      mementosUpdateCalibOutput();
+    }
+
+    function mementosUpdateCalibOutput() {
+      document.getElementById('calibOutput').value =
+        'const MEMENTOS_HOME_MARGINS = { margeGauche: ' + MEMENTOS_HOME_MARGINS.margeGauche +
+        ', margeDroite: ' + MEMENTOS_HOME_MARGINS.margeDroite +
+        ', margeHaut: ' + MEMENTOS_HOME_MARGINS.margeHaut +
+        ', margeBas: ' + MEMENTOS_HOME_MARGINS.margeBas +
+        ', ecartHorizontal: ' + MEMENTOS_HOME_MARGINS.ecartHorizontal +
+        ', ecartVertical: ' + MEMENTOS_HOME_MARGINS.ecartVertical + ' };';
+    }
+
+    function mementosCopyCalibConfig() {
+      const out = document.getElementById('calibOutput');
+      const btn = document.getElementById('calibCopyBtn');
+      out.select();
+
+      function confirmCopied() {
+        const oldText = btn.textContent;
+        btn.textContent = 'Copié !';
+        setTimeout(() => { btn.textContent = oldText; }, 1400);
+      }
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(out.value).then(confirmCopied).catch(() => {
+          document.execCommand('copy');
+          confirmCopied();
+        });
+      } else {
+        document.execCommand('copy');
+        confirmCopied();
+      }
+    }
+
+    // =========================================================================
+    // CLAVIER, SWIPE TACTILE, LIENS PROFONDS (?stack=) & SYNCHRO JSONP
+    // =========================================================================
+    document.addEventListener('keydown', e => {
+      if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+      const zoomModal = document.getElementById('zoomModal');
+      if (zoomModal && window.getComputedStyle(zoomModal).display !== 'none') return;
+      if (mementosMode === 'fiche') {
+        if (e.key === 'ArrowLeft') navigateSibling(-1);
+        else if (e.key === 'ArrowRight') navigateSibling(1);
+        else if (e.key === 'Escape') goBack();
+      } else if (e.key === 'Escape' && mementosMode !== 'root') {
+        goBack();
+      }
+    });
 
     (function initSwipe() {
       const container = document.getElementById('viewerContainer');
       let sx = 0, sy = 0, multi = false;
       container.addEventListener('touchstart', e => {
-        if (e.touches.length > 1) { multi = true; return; }
-        multi = false; sx = e.touches[0].clientX; sy = e.touches[0].clientY;
+        if (mementosMode !== 'fiche' || e.touches.length > 1) { multi = true; return; }
+        multi = false;
+        sx = e.touches[0].clientX;
+        sy = e.touches[0].clientY;
       }, { passive: true });
       container.addEventListener('touchend', e => {
-        if (multi || !e.changedTouches.length || historyStack.length !== 3) return;
-        const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
-        if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.4) navigateSibling(dx < 0 ? 1 : -1);
+        if (mementosMode !== 'fiche' || multi || !e.changedTouches.length) return;
+        const dx = e.changedTouches[0].clientX - sx;
+        const dy = e.changedTouches[0].clientY - sy;
+        if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+          navigateSibling(dx < 0 ? 1 : -1);
+        }
       }, { passive: true });
     })();
+
+    function mementosOpenFromStack(parts) {
+      if (!parts || !parts.length) return mementosShowHome();
+      const targetKey = parts[parts.length - 1];
+      if (targetKey === 'allFiches') return mementosOpenAllFichesGrid();
+      const node = DATA[targetKey];
+      if (!node) return mementosShowHome();
+
+      if (node.type === 'theme') {
+        return mementosOpenThemeGrid(targetKey);
+      }
+      if (node.type === 'fiche') {
+        const useAll = parts.indexOf('allFiches') >= 0;
+        return mementosOpenFiche(targetKey, useAll ? 'all' : 'grid');
+      }
+      mementosShowHome();
+    }
 
     function applyStackFromUrl() {
       const stackParam = new URLSearchParams(window.location.search).get('stack');
       if (stackParam) {
         const parts = stackParam.split(',').map(s => s.trim()).filter(Boolean);
-        if (parts.length && DATA[parts[parts.length - 1]]) {
-          historyStack = parts.filter(k => Boolean(DATA[k]));
-          if (!historyStack.length) historyStack = ['root'];
+        const validParts = parts.filter(k => Boolean(DATA[k]));
+        if (validParts.length) {
+          mementosOpenFromStack(validParts);
+          return true;
         }
       }
+      return false;
     }
 
     async function loadCatalogs(forceRefresh = false) {
@@ -370,7 +1531,11 @@
       if (!forceRefresh) {
         const cached = localStorage.getItem(STORAGE_KEY);
         if (cached) {
-          try { CATALOGS = JSON.parse(cached); ensurePosesCatalog(); renderCatalog(); } catch (e) {}
+          try {
+            CATALOGS = JSON.parse(cached);
+            ensurePosesCatalog();
+            renderCatalog();
+          } catch (e) {}
         }
       }
       try {
@@ -382,24 +1547,49 @@
           renderCatalog();
         }
       } catch (err) {
-        if (!CATALOGS) { ensurePosesCatalog(); renderCatalog(); }
+        if (!CATALOGS) {
+          ensurePosesCatalog();
+          renderCatalog();
+        }
       } finally {
         if (syncBtn) syncBtn.textContent = '↻ Synchro';
       }
     }
 
-    let urlStackApplied = false;
     function renderCatalog() {
       ensurePosesCatalog();
-      const catObj = CATALOGS[CURRENT_CATALOG_KEY] || { title: DEFAULT_PAGE_TITLE, data: CURRENT_CATALOG_KEY === 'poses' ? POSES_FALLBACK_DATA : {} };
+      const prevMode = mementosMode;
+      const prevReturnMode = mementosReturnMode;
+      const prevThemeKey = mementosActiveThemeKey;
+      const prevFicheKey = mementosActiveFicheKey;
+
+      const catObj = CATALOGS[CURRENT_CATALOG_KEY] || { title: DEFAULT_PAGE_TITLE, data: {} };
       SHEET_DATA = catObj.data || {};
+      mementosUpdateWarningBanner();
       DATA = buildCatalogData();
+      mementosUpdateShowAllButtonLabel();
+
       if (!urlStackApplied) {
         urlStackApplied = true;
-        applyStackFromUrl();
+        if (!applyStackFromUrl()) {
+          mementosShowHome();
+        }
+        return;
       }
-      const targetKey = DATA[historyStack[historyStack.length - 1]] ? historyStack[historyStack.length - 1] : 'root';
-      render(targetKey);
+
+      if (prevMode === 'fiche' && prevFicheKey && DATA[prevFicheKey]) {
+        mementosOpenFiche(prevFicheKey, prevReturnMode);
+      } else if (prevMode === 'all') {
+        mementosOpenAllFichesGrid();
+      } else if (prevMode === 'grid' && prevThemeKey && DATA[prevThemeKey]) {
+        mementosOpenThemeGrid(prevThemeKey);
+      } else {
+        mementosShowHome();
+      }
+    }
+
+    if (/[?&]debug=1\b/i.test(window.location.search)) {
+      mementosDebugMode = true;
     }
 
     setupPwaInstall();
