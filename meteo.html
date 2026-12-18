@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="MÉTÉO — I2K">
-  <title>MÉTÉO — V3</title>
+  <title>MÉTÉO — V4</title>
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
   <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png">
@@ -18,7 +18,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./shared.css">
   <style>
-    /* Compléments Météo V3 alignés sur le GAS & compatibles 3 thèmes */
+    /* Compléments Météo V4 alignés sur le GAS & compatibles 3 thèmes */
     .viewer-card {
       border-left: 5px solid var(--club-blue, #1a73e8);
       border-radius: 12px;
@@ -455,7 +455,7 @@
       <div class="brand">
         <span class="brand-badge">I2K</span>
         <div class="brand-titles">
-          <span class="brand-title">FICHES TECHNIQUES — V3</span>
+          <span class="brand-title">FICHES TECHNIQUES — V4</span>
           <span class="brand-sub">Phénomènes Météo &amp; Ciel</span>
         </div>
       </div>
@@ -505,8 +505,8 @@
         <div class="top-banner" id="topBanner">CLIQUEZ SUR LES THÈMES</div>
 
         <div class="meteo-nav-strip" id="meteoNavBar">
-          <button type="button" class="meteo-btn meteo-btn-secondary" id="meteoRootBtn" style="display:none;" onclick="showHome()">Thèmes Météo</button>
-          <button type="button" class="meteo-btn" id="allFichesBtn" style="display:none;" onclick="showAllFiches()">Afficher toutes les fiches</button>
+          <button type="button" class="meteo-btn meteo-btn-secondary" id="meteoRootBtn" style="display:none;" onclick="meteoShowHome()">Thèmes Météo</button>
+          <button type="button" class="meteo-btn" id="allFichesBtn" style="display:none;" onclick="meteoShowAllFiches()">Afficher toutes les fiches</button>
           <span id="ficheCounter"></span>
         </div>
 
@@ -521,7 +521,7 @@
 
         <div class="fiche-details-bar" id="ficheDetailsBar">
           <div class="fiche-actions-row">
-            <button type="button" class="meteo-btn meteo-btn-outline" id="toggleTipBtn" onclick="toggleTipPanel()">Outils &amp; infos pratiques</button>
+            <button type="button" class="meteo-btn meteo-btn-outline" id="toggleTipBtn" onclick="meteoToggleTipPanel()">Outils &amp; infos pratiques</button>
             <a class="drive-link-btn" id="openDriveLink" href="#" target="_blank" rel="noopener">Ouvrir la fiche HD dans Drive</a>
           </div>
           <div class="tip-panel" id="tipPanel">
@@ -539,18 +539,18 @@
         <div class="thumbs-grid" id="thumbsGrid"></div>
 
         <div class="calibration-panel" id="calibrationPanel">
-          <strong>Calibration des marges de l'accueil (<code>GRID_MARGINS</code>)</strong>
+          <strong>Calibration des marges de l'accueil (<code>METEO_GRID_MARGINS</code>)</strong>
           <div class="calibration-grid" id="calibSliders"></div>
           <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
             <input type="text" class="calibration-output" id="calibOutput" readonly>
-            <button type="button" class="meteo-btn meteo-btn-outline" id="copyCalibBtn" onclick="copyCalibConfig()">Copier</button>
+            <button type="button" class="meteo-btn meteo-btn-outline" id="copyCalibBtn" onclick="meteoCopyCalibConfig()">Copier</button>
           </div>
         </div>
 
         <div class="viewer-footer">
           <span id="swipeHint">Glissez à gauche/droite pour feuilleter</span>
           <span>Photo Club Image 2000</span>
-          <button type="button" class="calib-toggle" id="calibToggleBtn" onclick="toggleCalibration()" title="Calibrer les zones cliquables de l'accueil">⚙</button>
+          <button type="button" class="calib-toggle" id="calibToggleBtn" onclick="meteoToggleCalibration()" title="Calibrer les zones cliquables de l'accueil">⚙</button>
         </div>
       </div>
     </main>
@@ -581,8 +581,8 @@
     const CURRENT_CATALOG_KEY = 'meteo';
     const DEFAULT_PAGE_TITLE = 'MÉTÉO';
 
-    // Marges de la grille d'accueil (0-0) synchronisées avec le GAS
-    const GRID_MARGINS = {
+    // Marges spécifiques Météo (préfixées pour ne pas entrer en conflit avec GRID_MARGINS dans shared.js)
+    const METEO_GRID_MARGINS = {
       margeGauche:     1.5,
       margeDroite:     1.5,
       margeHaut:       16.0,
@@ -591,13 +591,13 @@
       ecartVertical:   0.6
     };
 
-    let ALL_FICHES = [];
-    const IMAGE_CACHE = {};
-    let activeRequestId = 0;
-    let debugMode = false;
+    let METEO_ALL_FICHES = [];
+    const METEO_IMAGE_CACHE = {};
+    let meteoActiveRequestId = 0;
+    let meteoDebugMode = false;
     let urlStackApplied = false;
 
-    const state = {
+    const meteoState = {
       view: 'home',       // home | theme | allFiches | fiche
       themeKey: null,
       returnView: 'home', // theme | allFiches | home
@@ -608,7 +608,7 @@
     // =========================================================================
     // LECTURE DES DONNÉES & UTILITAIRES (COMPATIBLE FORMAT RICHE ET ANCIEN)
     // =========================================================================
-    function getEntry(code) {
+    function meteoGetEntry(code) {
       const raw = (SHEET_DATA && SHEET_DATA[code] && typeof SHEET_DATA[code] === 'object')
         ? SHEET_DATA[code]
         : null;
@@ -641,23 +641,23 @@
       };
     }
 
-    function driveImgHd(id) {
+    function meteoDriveImgHd(id) {
       return (typeof driveImg === 'function')
         ? driveImg(id, 2000)
         : ('https://drive.google.com/thumbnail?id=' + encodeURIComponent(id) + '&sz=w2000');
     }
 
-    function driveImgThumb(id) {
+    function meteoDriveImgThumb(id) {
       return (typeof driveImg === 'function')
         ? driveImg(id, 800)
         : ('https://drive.google.com/thumbnail?id=' + encodeURIComponent(id) + '&sz=w800');
     }
 
-    function pad2(num) {
+    function meteoPad2(num) {
       return num < 10 ? ('0' + num) : String(num);
     }
 
-    function escapeHtml(str) {
+    function meteoEscapeHtml(str) {
       return String(str || '')
         .replace(/&/g, '&amp;')
         .replace(/</g, '&lt;')
@@ -711,7 +711,7 @@
       if (count === 0) return [];
 
       const { cols, rows } = getMeteoAutoLayout(count);
-      const { margeGauche, margeDroite, margeHaut, margeBas, ecartHorizontal, ecartVertical } = GRID_MARGINS;
+      const { margeGauche, margeDroite, margeHaut, margeBas, ecartHorizontal, ecartVertical } = METEO_GRID_MARGINS;
       const usableW = 100 - margeGauche - margeDroite - ((cols - 1) * ecartHorizontal);
       const usableH = (margeBas - margeHaut) - ((rows - 1) * ecartVertical);
       const cardW = usableW / cols;
@@ -722,7 +722,7 @@
         const code = codes[i];
         const col = i % cols;
         const row = Math.floor(i / cols);
-        const entry = getEntry(code);
+        const entry = meteoGetEntry(code);
         zones.push({
           id: prefix + (i + 1),
           code: code,
@@ -743,11 +743,11 @@
       const data = {};
       const allList = [];
       const themeCodes = getMeteoCodesForTheme(0);
-      const rootEntry = getEntry('0-0');
+      const rootEntry = meteoGetEntry('0-0');
       const catalogTitle = (CATALOGS && CATALOGS[CURRENT_CATALOG_KEY] && CATALOGS[CURRENT_CATALOG_KEY].title) || DEFAULT_PAGE_TITLE;
 
       if (rootEntry.dataUrl && rootEntry.id) {
-        IMAGE_CACHE[rootEntry.id] = rootEntry.dataUrl;
+        METEO_IMAGE_CACHE[rootEntry.id] = rootEntry.dataUrl;
       }
 
       data.root = {
@@ -762,12 +762,12 @@
       themeCodes.forEach((themeCode, t) => {
         const themeIndex = parseInt(themeCode.trim().split('-')[0], 10);
         const themeKey = 'theme' + (t + 1);
-        const themeEntry = getEntry(themeCode);
+        const themeEntry = meteoGetEntry(themeCode);
         const ficheCodes = getMeteoCodesForTheme(themeIndex);
         const themeFiches = [];
 
         ficheCodes.forEach((ficheCode, f) => {
-          const entry = getEntry(ficheCode);
+          const entry = meteoGetEntry(ficheCode);
           const ficheOrder = parseInt(ficheCode.trim().split('-')[1], 10);
           const ficheKey = 't' + themeIndex + '_p' + (f + 1);
           const ficheObj = {
@@ -810,7 +810,7 @@
         if (a.themeOrder !== b.themeOrder) return a.themeOrder - b.themeOrder;
         return a.ficheOrder - b.ficheOrder;
       });
-      ALL_FICHES = allList;
+      METEO_ALL_FICHES = allList;
 
       data.allFiches = {
         type: 'allFiches',
@@ -818,7 +818,7 @@
         title: 'Toutes les fiches',
         imageId: '',
         zones: [],
-        fiches: [] // évite de dupliquer les imageId dans DATA
+        fiches: []
       };
 
       return data;
@@ -828,7 +828,7 @@
     // FAVORIS (COMPATIBLE AVEC LE PORTAIL PHOTO CLUB IMAGE 2000)
     // =========================================================================
     function getCurrentFavId() {
-      if (state.view === 'home' || state.view === 'allFiches' || historyStack.length < 2) return null;
+      if (meteoState.view === 'home' || meteoState.view === 'allFiches' || historyStack.length < 2) return null;
       return CURRENT_CATALOG_KEY + '::' + historyStack[historyStack.length - 1];
     }
 
@@ -871,7 +871,7 @@
     // =========================================================================
     // AIDES D'AFFICHAGE & CHARGEMENT D'IMAGE RÉSILIENT
     // =========================================================================
-    function updateWarningBanner() {
+    function meteoUpdateWarningBanner() {
       const warn = document.getElementById('warningBanner');
       if (SHEET_DATA && SHEET_DATA._error) {
         warn.style.display = 'block';
@@ -885,25 +885,25 @@
       }
     }
 
-    function setBanner(text, isStatic) {
+    function meteoSetBanner(text, isStatic) {
       const banner = document.getElementById('topBanner');
       banner.style.display = 'block';
       banner.textContent = text;
       banner.classList.toggle('static-mode', Boolean(isStatic));
     }
 
-    function setLoading(isLoading) {
+    function meteoSetLoading(isLoading) {
       document.getElementById('loadingOverlay').style.display = isLoading ? 'flex' : 'none';
     }
 
-    function scrollToTopSmooth() {
+    function meteoScrollToTopSmooth() {
       const wrap = document.getElementById('mainWrapper');
       if (wrap && wrap.scrollIntoView) {
         wrap.scrollIntoView({ behavior: 'smooth', block: 'start' });
       }
     }
 
-    function hideFicheControls() {
+    function meteoHideFicheControls() {
       document.getElementById('prevBtn').style.display = 'none';
       document.getElementById('nextBtn').style.display = 'none';
       document.getElementById('ficheCounter').style.display = 'none';
@@ -912,23 +912,23 @@
       document.getElementById('swipeHint').style.visibility = 'hidden';
     }
 
-    function clearOverlay() {
+    function meteoClearOverlay() {
       const svg = document.getElementById('overlay');
       while (svg.firstChild) svg.removeChild(svg.firstChild);
     }
 
-    function loadMainImageByDriveId(driveId, altText) {
+    function meteoLoadMainImageByDriveId(driveId, altText) {
       const img = document.getElementById('mainImage');
       const emptyBox = document.getElementById('emptyFicheBox');
       const zoomBtn = document.getElementById('zoomBtn');
-      const requestId = ++activeRequestId;
+      const requestId = ++meteoActiveRequestId;
 
       emptyBox.style.display = 'none';
       img.style.display = 'block';
       img.alt = altText || 'Photo Club Image 2000';
 
       if (!driveId) {
-        setLoading(false);
+        meteoSetLoading(false);
         img.style.display = 'none';
         img.src = '';
         zoomBtn.style.display = 'none';
@@ -937,37 +937,37 @@
         return;
       }
 
-      if (IMAGE_CACHE[driveId]) {
-        setLoading(false);
-        img.src = IMAGE_CACHE[driveId];
+      if (METEO_IMAGE_CACHE[driveId]) {
+        meteoSetLoading(false);
+        img.src = METEO_IMAGE_CACHE[driveId];
         zoomBtn.style.display = 'inline-flex';
         return;
       }
 
-      setLoading(true);
+      meteoSetLoading(true);
       zoomBtn.style.display = 'inline-flex';
 
-      const primaryUrl = driveImgHd(driveId);
+      const primaryUrl = meteoDriveImgHd(driveId);
       const fallbackUrl = 'https://lh3.googleusercontent.com/d/' + encodeURIComponent(driveId) + '=w2000';
       const tester = new Image();
       let triedLh3 = false;
 
       tester.onload = function() {
-        if (requestId !== activeRequestId) return;
-        IMAGE_CACHE[driveId] = tester.src;
+        if (requestId !== meteoActiveRequestId) return;
+        METEO_IMAGE_CACHE[driveId] = tester.src;
         img.src = tester.src;
         emptyBox.style.display = 'none';
         img.style.display = 'block';
         zoomBtn.style.display = 'inline-flex';
-        setLoading(false);
+        meteoSetLoading(false);
       };
       tester.onerror = function() {
-        if (requestId !== activeRequestId) return;
+        if (requestId !== meteoActiveRequestId) return;
         if (!triedLh3) {
           triedLh3 = true;
           tester.src = fallbackUrl;
         } else {
-          setLoading(false);
+          meteoSetLoading(false);
           img.style.display = 'none';
           img.src = '';
           zoomBtn.style.display = 'none';
@@ -978,8 +978,8 @@
       tester.src = primaryUrl;
     }
 
-    function drawHomeHotspots() {
-      clearOverlay();
+    function meteoDrawHomeHotspots() {
+      meteoClearOverlay();
       const svg = document.getElementById('overlay');
       const rootNode = DATA && DATA.root;
       if (!rootNode || !rootNode.zones || rootNode.zones.length === 0) {
@@ -1002,10 +1002,10 @@
         title.textContent = zone.label;
         rect.appendChild(title);
 
-        rect.addEventListener('click', () => showThemeThumbs(zone.id));
+        rect.addEventListener('click', () => meteoShowThemeThumbs(zone.id));
         svg.appendChild(rect);
 
-        if (debugMode) {
+        if (meteoDebugMode) {
           const txt = document.createElementNS(ns, 'text');
           txt.setAttribute('x', zone.x + zone.w / 2);
           txt.setAttribute('y', zone.y + zone.h / 2);
@@ -1016,7 +1016,7 @@
       });
     }
 
-    function updateFicheDetailsBar(fiche) {
+    function meteoUpdateFicheDetailsBar(fiche) {
       const detailsBar = document.getElementById('ficheDetailsBar');
       const tipBtn = document.getElementById('toggleTipBtn');
       const tipPanel = document.getElementById('tipPanel');
@@ -1056,7 +1056,7 @@
       }
     }
 
-    function toggleTipPanel() {
+    function meteoToggleTipPanel() {
       const panel = document.getElementById('tipPanel');
       const btn = document.getElementById('toggleTipBtn');
       if (panel.style.display === 'block') {
@@ -1071,15 +1071,15 @@
     // =========================================================================
     // VUES : ACCUEIL (0-0) -> MINIATURES (THÈME OU TOUTES) -> FICHE HD
     // =========================================================================
-    function showHome() {
-      state.view = 'home';
-      state.themeKey = null;
-      state.returnView = 'home';
-      state.ficheList = [];
-      state.fichePos = -1;
+    function meteoShowHome() {
+      meteoState.view = 'home';
+      meteoState.themeKey = null;
+      meteoState.returnView = 'home';
+      meteoState.ficheList = [];
+      meteoState.fichePos = -1;
       historyStack = ['root'];
 
-      setBanner('CLIQUEZ SUR LES THÈMES', false);
+      meteoSetBanner('CLIQUEZ SUR LES THÈMES', false);
       document.getElementById('backBtn').style.display = 'none';
       document.getElementById('breadcrumb').textContent = (DATA && DATA.root && DATA.root.title) || DEFAULT_PAGE_TITLE;
 
@@ -1088,10 +1088,10 @@
       const allBtn = document.getElementById('allFichesBtn');
       rootBtn.style.display = 'none';
 
-      if (ALL_FICHES.length > 0) {
+      if (METEO_ALL_FICHES.length > 0) {
         navBar.style.display = 'flex';
         allBtn.style.display = 'inline-block';
-        allBtn.textContent = 'Afficher toutes les fiches (' + ALL_FICHES.length + ')';
+        allBtn.textContent = 'Afficher toutes les fiches (' + METEO_ALL_FICHES.length + ')';
       } else {
         navBar.style.display = 'none';
         allBtn.style.display = 'none';
@@ -1099,12 +1099,12 @@
 
       document.getElementById('thumbsGrid').style.display = 'none';
       document.getElementById('viewerContainer').style.display = 'block';
-      hideFicheControls();
+      meteoHideFicheControls();
       updateFavoriteButton();
 
-      loadMainImageByDriveId(DATA.root ? DATA.root.imageId : '', DATA.root ? DATA.root.title : DEFAULT_PAGE_TITLE);
-      drawHomeHotspots();
-      refreshCalibrationUI();
+      meteoLoadMainImageByDriveId(DATA.root ? DATA.root.imageId : '', DATA.root ? DATA.root.title : DEFAULT_PAGE_TITLE);
+      meteoDrawHomeHotspots();
+      meteoRefreshCalibrationUI();
     }
 
     function renderThumbsGrid(fiches, returnView) {
@@ -1112,8 +1112,8 @@
       grid.innerHTML = '';
       document.getElementById('viewerContainer').style.display = 'none';
       document.getElementById('zoomBtn').style.display = 'none';
-      hideFicheControls();
-      clearOverlay();
+      meteoHideFicheControls();
+      meteoClearOverlay();
       grid.style.display = 'grid';
 
       if (!fiches || fiches.length === 0) {
@@ -1132,7 +1132,7 @@
         const badge = document.createElement('span');
         badge.className = 'thumb-badge';
         badge.textContent = (fiche.phenomNum !== null && !isNaN(fiche.phenomNum))
-          ? ('#' + pad2(fiche.phenomNum))
+          ? ('#' + meteoPad2(fiche.phenomNum))
           : fiche.code;
         media.appendChild(badge);
 
@@ -1140,7 +1140,7 @@
           const thumb = document.createElement('img');
           thumb.loading = 'lazy';
           thumb.alt = fiche.title;
-          const primaryUrl = driveImgThumb(fiche.imageId);
+          const primaryUrl = meteoDriveImgThumb(fiche.imageId);
           const fallbackUrl = 'https://lh3.googleusercontent.com/d/' + encodeURIComponent(fiche.imageId) + '=w800';
           let triedFallback = false;
           thumb.onerror = function() {
@@ -1171,25 +1171,25 @@
         card.appendChild(media);
         card.appendChild(caption);
         card.addEventListener('click', () => {
-          state.returnView = returnView;
-          state.ficheList = fiches;
-          showFicheAt(idx);
+          meteoState.returnView = returnView;
+          meteoState.ficheList = fiches;
+          meteoShowFicheAt(idx);
         });
         grid.appendChild(card);
       });
     }
 
-    function showThemeThumbs(themeKey) {
+    function meteoShowThemeThumbs(themeKey) {
       const themeNode = DATA[themeKey];
-      if (!themeNode) return showHome();
+      if (!themeNode) return meteoShowHome();
 
-      state.view = 'theme';
-      state.themeKey = themeKey;
-      state.returnView = 'theme';
+      meteoState.view = 'theme';
+      meteoState.themeKey = themeKey;
+      meteoState.returnView = 'theme';
       historyStack = ['root', themeKey];
 
       const fiches = themeNode.fiches || [];
-      setBanner('CLIQUEZ SUR UNE FICHE', false);
+      meteoSetBanner('CLIQUEZ SUR UNE FICHE', false);
       document.getElementById('backBtn').style.display = 'inline-flex';
       document.getElementById('meteoNavBar').style.display = 'flex';
       document.getElementById('meteoRootBtn').style.display = 'inline-block';
@@ -1198,45 +1198,45 @@
 
       renderThumbsGrid(fiches, 'theme');
       updateFavoriteButton();
-      refreshCalibrationUI();
+      meteoRefreshCalibrationUI();
     }
 
-    function showAllFiches() {
-      state.view = 'allFiches';
-      state.themeKey = null;
-      state.returnView = 'allFiches';
+    function meteoShowAllFiches() {
+      meteoState.view = 'allFiches';
+      meteoState.themeKey = null;
+      meteoState.returnView = 'allFiches';
       historyStack = ['root', 'allFiches'];
 
-      setBanner('CLIQUEZ SUR UNE FICHE', false);
+      meteoSetBanner('CLIQUEZ SUR UNE FICHE', false);
       document.getElementById('backBtn').style.display = 'inline-flex';
       document.getElementById('meteoNavBar').style.display = 'flex';
       document.getElementById('meteoRootBtn').style.display = 'inline-block';
       document.getElementById('allFichesBtn').style.display = 'none';
-      document.getElementById('breadcrumb').textContent = 'Toutes les fiches (' + ALL_FICHES.length + ')';
+      document.getElementById('breadcrumb').textContent = 'Toutes les fiches (' + METEO_ALL_FICHES.length + ')';
 
-      renderThumbsGrid(ALL_FICHES, 'allFiches');
+      renderThumbsGrid(METEO_ALL_FICHES, 'allFiches');
       updateFavoriteButton();
-      refreshCalibrationUI();
+      meteoRefreshCalibrationUI();
     }
 
-    function showFicheAt(pos) {
-      const list = state.ficheList || [];
+    function meteoShowFicheAt(pos) {
+      const list = meteoState.ficheList || [];
       if (pos < 0 || pos >= list.length) return;
 
       const fiche = list[pos];
-      state.view = 'fiche';
-      state.fichePos = pos;
+      meteoState.view = 'fiche';
+      meteoState.fichePos = pos;
 
-      if (state.returnView === 'allFiches') {
+      if (meteoState.returnView === 'allFiches') {
         historyStack = ['root', 'allFiches', fiche.id];
-      } else if (state.returnView === 'theme' && fiche.themeKey) {
-        state.themeKey = fiche.themeKey;
+      } else if (meteoState.returnView === 'theme' && fiche.themeKey) {
+        meteoState.themeKey = fiche.themeKey;
         historyStack = ['root', fiche.themeKey, fiche.id];
       } else {
         historyStack = ['root', fiche.id];
       }
 
-      setBanner(fiche.title, true);
+      meteoSetBanner(fiche.title, true);
       document.getElementById('backBtn').style.display = 'inline-flex';
       document.getElementById('meteoNavBar').style.display = 'flex';
       document.getElementById('meteoRootBtn').style.display = 'inline-block';
@@ -1252,58 +1252,58 @@
       document.getElementById('thumbsGrid').style.display = 'none';
       document.getElementById('viewerContainer').style.display = 'block';
       document.getElementById('overlay').style.display = 'none';
-      clearOverlay();
+      meteoClearOverlay();
 
       const hasMultiple = list.length > 1;
       document.getElementById('prevBtn').style.display = hasMultiple ? 'block' : 'none';
       document.getElementById('nextBtn').style.display = hasMultiple ? 'block' : 'none';
       document.getElementById('swipeHint').style.visibility = hasMultiple ? 'visible' : 'hidden';
 
-      updateFicheDetailsBar(fiche);
+      meteoUpdateFicheDetailsBar(fiche);
       updateFavoriteButton();
-      loadMainImageByDriveId(fiche.imageId, fiche.title);
-      refreshCalibrationUI();
-      scrollToTopSmooth();
+      meteoLoadMainImageByDriveId(fiche.imageId, fiche.title);
+      meteoRefreshCalibrationUI();
+      meteoScrollToTopSmooth();
     }
 
     function navigateSibling(direction) {
-      if (state.view !== 'fiche' || !state.ficheList || state.ficheList.length < 2) return;
-      const len = state.ficheList.length;
-      const nextPos = (state.fichePos + direction + len) % len;
-      showFicheAt(nextPos);
+      if (meteoState.view !== 'fiche' || !meteoState.ficheList || meteoState.ficheList.length < 2) return;
+      const len = meteoState.ficheList.length;
+      const nextPos = (meteoState.fichePos + direction + len) % len;
+      meteoShowFicheAt(nextPos);
     }
 
     function goBack() {
-      if (state.view === 'fiche') {
-        if (state.returnView === 'allFiches') {
-          showAllFiches();
-        } else if (state.returnView === 'theme' && state.themeKey) {
-          showThemeThumbs(state.themeKey);
+      if (meteoState.view === 'fiche') {
+        if (meteoState.returnView === 'allFiches') {
+          meteoShowAllFiches();
+        } else if (meteoState.returnView === 'theme' && meteoState.themeKey) {
+          meteoShowThemeThumbs(meteoState.themeKey);
         } else {
-          showHome();
+          meteoShowHome();
         }
       } else {
-        showHome();
+        meteoShowHome();
       }
     }
 
     // =========================================================================
-    // CALIBRATION DES MARGES DE L'ACCUEIL (GRID_MARGINS)
+    // CALIBRATION DES MARGES DE L'ACCUEIL (METEO_GRID_MARGINS)
     // =========================================================================
-    function toggleCalibration() {
-      debugMode = !debugMode;
+    function meteoToggleCalibration() {
+      meteoDebugMode = !meteoDebugMode;
       const wrapper = document.getElementById('mainWrapper');
       const panel = document.getElementById('calibrationPanel');
-      wrapper.classList.toggle('debug-hotspots', debugMode);
-      panel.style.display = debugMode ? 'block' : 'none';
-      if (state.view === 'home') {
-        drawHomeHotspots();
+      wrapper.classList.toggle('debug-hotspots', meteoDebugMode);
+      panel.style.display = meteoDebugMode ? 'block' : 'none';
+      if (meteoState.view === 'home') {
+        meteoDrawHomeHotspots();
       }
-      refreshCalibrationUI();
+      meteoRefreshCalibrationUI();
     }
 
-    function refreshCalibrationUI() {
-      if (!debugMode) return;
+    function meteoRefreshCalibrationUI() {
+      if (!meteoDebugMode) return;
       const slidersHost = document.getElementById('calibSliders');
       slidersHost.innerHTML = '';
       const fields = [
@@ -1320,8 +1320,8 @@
         box.className = 'calibration-item';
         const lbl = document.createElement('label');
         const spanVal = document.createElement('span');
-        spanVal.textContent = GRID_MARGINS[f.key];
-        lbl.innerHTML = escapeHtml(f.label);
+        spanVal.textContent = METEO_GRID_MARGINS[f.key];
+        lbl.innerHTML = meteoEscapeHtml(f.label);
         lbl.appendChild(spanVal);
 
         const input = document.createElement('input');
@@ -1329,35 +1329,35 @@
         input.min = f.min;
         input.max = f.max;
         input.step = f.step;
-        input.value = GRID_MARGINS[f.key];
+        input.value = METEO_GRID_MARGINS[f.key];
         input.addEventListener('input', () => {
-          GRID_MARGINS[f.key] = parseFloat(input.value);
-          spanVal.textContent = GRID_MARGINS[f.key];
+          METEO_GRID_MARGINS[f.key] = parseFloat(input.value);
+          spanVal.textContent = METEO_GRID_MARGINS[f.key];
           DATA = buildCatalogData();
-          if (state.view === 'home') {
-            drawHomeHotspots();
+          if (meteoState.view === 'home') {
+            meteoDrawHomeHotspots();
           }
-          updateCalibOutput();
+          meteoUpdateCalibOutput();
         });
 
         box.appendChild(lbl);
         box.appendChild(input);
         slidersHost.appendChild(box);
       });
-      updateCalibOutput();
+      meteoUpdateCalibOutput();
     }
 
-    function updateCalibOutput() {
+    function meteoUpdateCalibOutput() {
       document.getElementById('calibOutput').value =
-        'const GRID_MARGINS = { margeGauche: ' + GRID_MARGINS.margeGauche +
-        ', margeDroite: ' + GRID_MARGINS.margeDroite +
-        ', margeHaut: ' + GRID_MARGINS.margeHaut +
-        ', margeBas: ' + GRID_MARGINS.margeBas +
-        ', ecartHorizontal: ' + GRID_MARGINS.ecartHorizontal +
-        ', ecartVertical: ' + GRID_MARGINS.ecartVertical + ' };';
+        'const METEO_GRID_MARGINS = { margeGauche: ' + METEO_GRID_MARGINS.margeGauche +
+        ', margeDroite: ' + METEO_GRID_MARGINS.margeDroite +
+        ', margeHaut: ' + METEO_GRID_MARGINS.margeHaut +
+        ', margeBas: ' + METEO_GRID_MARGINS.margeBas +
+        ', ecartHorizontal: ' + METEO_GRID_MARGINS.ecartHorizontal +
+        ', ecartVertical: ' + METEO_GRID_MARGINS.ecartVertical + ' };';
     }
 
-    function copyCalibConfig() {
+    function meteoCopyCalibConfig() {
       const out = document.getElementById('calibOutput');
       const btn = document.getElementById('copyCalibBtn');
       out.select();
@@ -1381,11 +1381,11 @@
     // =========================================================================
     document.addEventListener('keydown', e => {
       if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
-      if (state.view === 'fiche') {
+      if (meteoState.view === 'fiche') {
         if (e.key === 'ArrowLeft') navigateSibling(-1);
         else if (e.key === 'ArrowRight') navigateSibling(1);
         else if (e.key === 'Escape') goBack();
-      } else if (e.key === 'Escape' && state.view !== 'home') {
+      } else if (e.key === 'Escape' && meteoState.view !== 'home') {
         goBack();
       }
     });
@@ -1394,13 +1394,13 @@
       const container = document.getElementById('viewerContainer');
       let sx = 0, sy = 0, multi = false;
       container.addEventListener('touchstart', e => {
-        if (state.view !== 'fiche' || e.touches.length > 1) { multi = true; return; }
+        if (meteoState.view !== 'fiche' || e.touches.length > 1) { multi = true; return; }
         multi = false;
         sx = e.touches[0].clientX;
         sy = e.touches[0].clientY;
       }, { passive: true });
       container.addEventListener('touchend', e => {
-        if (state.view !== 'fiche' || multi || !e.changedTouches.length) return;
+        if (meteoState.view !== 'fiche' || multi || !e.changedTouches.length) return;
         const dx = e.changedTouches[0].clientX - sx;
         const dy = e.changedTouches[0].clientY - sy;
         if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.4) {
@@ -1409,29 +1409,29 @@
       }, { passive: true });
     })();
 
-    function openFromStack(parts) {
-      if (!parts || !parts.length) return showHome();
+    function meteoOpenFromStack(parts) {
+      if (!parts || !parts.length) return meteoShowHome();
       const targetKey = parts[parts.length - 1];
-      if (targetKey === 'allFiches') return showAllFiches();
+      if (targetKey === 'allFiches') return meteoShowAllFiches();
       const node = DATA[targetKey];
-      if (!node) return showHome();
+      if (!node) return meteoShowHome();
 
       if (node.type === 'theme') {
-        return showThemeThumbs(targetKey);
+        return meteoShowThemeThumbs(targetKey);
       }
       if (node.type === 'fiche') {
         const useAll = parts.indexOf('allFiches') >= 0;
         const list = useAll
-          ? ALL_FICHES
-          : ((DATA[node.themeKey] && DATA[node.themeKey].fiches) || ALL_FICHES);
+          ? METEO_ALL_FICHES
+          : ((DATA[node.themeKey] && DATA[node.themeKey].fiches) || METEO_ALL_FICHES);
         const idx = list.findIndex(f => f.id === targetKey);
         if (idx >= 0) {
-          state.returnView = useAll ? 'allFiches' : 'theme';
-          state.ficheList = list;
-          return showFicheAt(idx);
+          meteoState.returnView = useAll ? 'allFiches' : 'theme';
+          meteoState.ficheList = list;
+          return meteoShowFicheAt(idx);
         }
       }
-      showHome();
+      meteoShowHome();
     }
 
     function applyStackFromUrl() {
@@ -1440,7 +1440,7 @@
         const parts = stackParam.split(',').map(s => s.trim()).filter(Boolean);
         const validParts = parts.filter(k => Boolean(DATA[k]));
         if (validParts.length) {
-          openFromStack(validParts);
+          meteoOpenFromStack(validParts);
           return true;
         }
       }
@@ -1480,49 +1480,49 @@
 
     function renderCatalog() {
       ensurePosesCatalog();
-      const prevView = state.view;
-      const prevThemeKey = state.themeKey;
-      const prevReturnView = state.returnView;
-      const prevFicheKey = (state.ficheList && state.ficheList[state.fichePos])
-        ? state.ficheList[state.fichePos].id
+      const prevView = meteoState.view;
+      const prevThemeKey = meteoState.themeKey;
+      const prevReturnView = meteoState.returnView;
+      const prevFicheKey = (meteoState.ficheList && meteoState.ficheList[meteoState.fichePos])
+        ? meteoState.ficheList[meteoState.fichePos].id
         : null;
 
       const catObj = CATALOGS[CURRENT_CATALOG_KEY] || { title: DEFAULT_PAGE_TITLE, data: {} };
       SHEET_DATA = catObj.data || {};
-      updateWarningBanner();
+      meteoUpdateWarningBanner();
       DATA = buildCatalogData();
 
       if (!urlStackApplied) {
         urlStackApplied = true;
         if (!applyStackFromUrl()) {
-          showHome();
+          meteoShowHome();
         }
         return;
       }
 
       if (prevView === 'fiche' && prevFicheKey && DATA[prevFicheKey]) {
         const list = (prevReturnView === 'allFiches')
-          ? ALL_FICHES
-          : ((DATA[DATA[prevFicheKey].themeKey] && DATA[DATA[prevFicheKey].themeKey].fiches) || ALL_FICHES);
+          ? METEO_ALL_FICHES
+          : ((DATA[DATA[prevFicheKey].themeKey] && DATA[DATA[prevFicheKey].themeKey].fiches) || METEO_ALL_FICHES);
         const idx = list.findIndex(f => f.id === prevFicheKey);
         if (idx >= 0) {
-          state.returnView = prevReturnView;
-          state.ficheList = list;
-          showFicheAt(idx);
+          meteoState.returnView = prevReturnView;
+          meteoState.ficheList = list;
+          meteoShowFicheAt(idx);
           return;
         }
       }
       if (prevView === 'allFiches') {
-        showAllFiches();
+        meteoShowAllFiches();
       } else if (prevView === 'theme' && prevThemeKey && DATA[prevThemeKey]) {
-        showThemeThumbs(prevThemeKey);
+        meteoShowThemeThumbs(prevThemeKey);
       } else {
-        showHome();
+        meteoShowHome();
       }
     }
 
     if (/[?&]debug=1\b/i.test(window.location.search)) {
-      debugMode = true;
+      meteoDebugMode = true;
       document.getElementById('mainWrapper').classList.add('debug-hotspots');
       document.getElementById('calibrationPanel').style.display = 'block';
     }
