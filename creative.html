@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="CRÉATIVES — I2K">
-  <title>GUIDE CRÉATIVES</title>
+  <title>GUIDE CRÉATIVES — V11</title>
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
   <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png">
@@ -17,6 +17,453 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./shared.css">
+  <style>
+    /* Compléments Créatives Photo V11 alignés sur CreativeVisu.html & compatibles 3 thèmes */
+    .viewer-card {
+      border-left: 5px solid var(--club-blue, #1a73e8);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    body.theme-night .viewer-card {
+      border-left-color: var(--accent, #ef4444);
+    }
+
+    .warning-banner {
+      display: none;
+      background-color: #fef3c7;
+      color: #92400e;
+      padding: 7px 12px;
+      font-size: 13px;
+      text-align: center;
+      border-bottom: 1px solid #fcd34d;
+    }
+    body.theme-night .warning-banner {
+      background-color: #1a0303;
+      color: #fca5a5;
+      border-bottom-color: rgba(239, 68, 68, 0.35);
+    }
+
+    /* Bandeau clignotant (rouge exclusivement en mode Nuit) */
+    @keyframes blinkBannerCreative {
+      0%, 49% {
+        background-color: #38bdf8;
+        color: #ffffff;
+      }
+      50%, 100% {
+        background-color: #ffffff;
+        color: #0284c7;
+      }
+    }
+    @keyframes blinkBannerCreativeNight {
+      0%, 49% {
+        background-color: #7f1d1d;
+        color: #fca5a5;
+      }
+      50%, 100% {
+        background-color: #1a0303;
+        color: #ef4444;
+      }
+    }
+    .top-banner {
+      width: 100%;
+      padding: 8px 12px;
+      text-align: center;
+      font-weight: 600;
+      font-size: 22px;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      border-bottom: 1px solid #bae6fd;
+      animation: blinkBannerCreative 1.8s infinite;
+    }
+    body.theme-night .top-banner {
+      border-bottom-color: rgba(239, 68, 68, 0.28);
+      animation: blinkBannerCreativeNight 1.8s infinite;
+    }
+    .top-banner.static-mode {
+      animation: none;
+      background-color: var(--bg-bar, #0f172a);
+      color: #38bdf8;
+      border-bottom: 1px solid var(--border, #1e293b);
+      font-size: 18px;
+    }
+    body.theme-highkey .top-banner.static-mode {
+      color: #0055a5;
+    }
+    body.theme-night .top-banner.static-mode {
+      color: #ef4444;
+      border-bottom-color: rgba(239, 68, 68, 0.28);
+    }
+
+    /* Barre interne (retour aux 12 thèmes + compteur 1 / N) */
+    .creative-nav-strip {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 8px 12px;
+      background-color: var(--bg-bar, #0f172a);
+      border-bottom: 1px solid var(--border, rgba(255, 255, 255, 0.12));
+    }
+    .creative-btn {
+      padding: 7px 14px;
+      font-family: 'Oswald', sans-serif;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      background-color: #1a73e8;
+      color: #ffffff;
+      border: none;
+      border-radius: 6px;
+      touch-action: manipulation;
+      transition: background-color 0.15s, transform 0.12s;
+      min-height: 36px;
+    }
+    .creative-btn:hover, .creative-btn:active {
+      background-color: #1557b0;
+    }
+    .creative-btn-secondary {
+      background-color: #334155;
+      color: #f8fafc;
+    }
+    .creative-btn-secondary:hover, .creative-btn-secondary:active {
+      background-color: #1e293b;
+    }
+    .creative-btn-outline {
+      background-color: var(--accent-soft, rgba(56, 189, 248, 0.16));
+      color: #38bdf8;
+      border: 1px solid rgba(56, 189, 248, 0.45);
+    }
+    .creative-btn-outline:hover, .creative-btn-outline:active {
+      background-color: rgba(56, 189, 248, 0.28);
+    }
+    body.theme-highkey .creative-btn-outline {
+      background-color: #e0f2fe;
+      color: #0369a1;
+      border-color: #7dd3fc;
+    }
+    body.theme-night .creative-btn,
+    body.theme-night .creative-btn-secondary {
+      background-color: #7f1d1d;
+      color: #fca5a5;
+    }
+    body.theme-night .creative-btn-outline {
+      background-color: rgba(220, 38, 38, 0.12);
+      color: #fca5a5;
+      border-color: rgba(239, 68, 68, 0.4);
+    }
+    #ficheCounter {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-main, #f3f4f6);
+      background: var(--bg-box, rgba(255, 255, 255, 0.08));
+      border: 1px solid var(--border, rgba(255, 255, 255, 0.14));
+      padding: 3px 10px;
+      border-radius: 999px;
+      display: none;
+    }
+
+    /* Overlay de chargement & zones cliquables en mode calibration */
+    .loading-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.74);
+      color: #f1f5f9;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      letter-spacing: 0.5px;
+      z-index: 15;
+    }
+    body.theme-night .loading-overlay {
+      background: rgba(10, 2, 2, 0.84);
+      color: #fca5a5;
+    }
+    .empty-fiche-box {
+      padding: 48px 20px;
+      color: var(--text-main, #e5e7eb);
+      font-size: 16px;
+      background: var(--bg-card, #111827);
+      text-align: center;
+    }
+    body.theme-night .hotspot:hover,
+    body.theme-night .hotspot:active {
+      fill: rgba(239, 68, 68, 0.24);
+      stroke: #ef4444;
+    }
+    .debug-hotspots .hotspot {
+      fill: rgba(56, 189, 248, 0.28);
+      stroke: #ef4444;
+      stroke-width: 2;
+      stroke-dasharray: 4 2;
+    }
+    .debug-label {
+      fill: #ffffff;
+      font-size: 3.6px;
+      font-weight: 600;
+      text-anchor: middle;
+      dominant-baseline: middle;
+      pointer-events: none;
+      paint-order: stroke;
+      stroke: #000000;
+      stroke-width: 0.8px;
+    }
+
+    /* Encadré pédagogique "Explication détaillée" + bouton HD Drive sous la fiche */
+    .fiche-details-bar {
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+      padding: 12px 16px;
+      background-color: var(--bg-card, #1e293b);
+      border-top: 1px solid var(--border, #334155);
+      text-align: left;
+    }
+    .fiche-actions-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .drive-link-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 7px 14px;
+      min-height: 36px;
+      background-color: #0284c7;
+      color: #ffffff;
+      text-decoration: none;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      touch-action: manipulation;
+    }
+    .drive-link-btn:hover, .drive-link-btn:active {
+      background-color: #0369a1;
+    }
+    body.theme-night .drive-link-btn {
+      background-color: #7f1d1d;
+      color: #fca5a5;
+    }
+    .tip-panel {
+      display: none;
+      padding: 12px 14px;
+      background-color: var(--bg-bar, #0f172a);
+      border-left: 4px solid #38bdf8;
+      border-radius: 6px;
+      color: var(--text-main, #e2e8f0);
+      font-size: 14px;
+      line-height: 1.45;
+      letter-spacing: 0.2px;
+      white-space: pre-line;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    body.theme-night .tip-panel {
+      border-left-color: #ef4444;
+    }
+    .tip-panel strong {
+      font-family: 'Oswald', sans-serif;
+      color: #38bdf8;
+      display: block;
+      margin-bottom: 4px;
+      text-transform: uppercase;
+      font-size: 13px;
+      letter-spacing: 0.4px;
+    }
+    body.theme-highkey .tip-panel strong {
+      color: #0055a5;
+    }
+    body.theme-night .tip-panel strong {
+      color: #ef4444;
+    }
+
+    /* Grille de miniatures (350px min sur PC, 1 colonne sur mobile) */
+    .thumbs-grid {
+      display: none;
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 350px), 1fr));
+      gap: 18px;
+      padding: 18px;
+      background-color: var(--bg-card, #111827);
+      text-align: left;
+    }
+    .thumbs-empty {
+      grid-column: 1 / -1;
+      padding: 48px 20px;
+      color: var(--text-main, #e5e7eb);
+      font-size: 16px;
+      background: var(--bg-card, #111827);
+      text-align: center;
+    }
+    .thumb-card {
+      background: var(--bg-box, #1f2937);
+      border: 1px solid var(--border, #374151);
+      border-radius: 10px;
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.15s, border-color 0.15s, box-shadow 0.15s;
+      display: flex;
+      flex-direction: column;
+      touch-action: manipulation;
+    }
+    .thumb-card:hover, .thumb-card:active {
+      transform: translateY(-3px);
+      border-color: #38bdf8;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.42);
+    }
+    body.theme-night .thumb-card:hover,
+    body.theme-night .thumb-card:active {
+      border-color: #ef4444;
+    }
+    .thumb-card.is-missing {
+      border-style: dashed;
+      border-color: #64748b;
+    }
+    .thumb-media {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      background: var(--bg-bar, #0f172a);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .thumb-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .thumb-badge {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      z-index: 2;
+      background: rgba(15, 23, 42, 0.88);
+      color: #38bdf8;
+      font-size: 14px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 5px;
+    }
+    body.theme-night .thumb-badge {
+      background: rgba(26, 3, 3, 0.92);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.4);
+    }
+    .thumb-placeholder {
+      color: var(--text-muted, #9ca3af);
+      font-size: 14px;
+      padding: 12px;
+      text-align: center;
+    }
+    .thumb-caption {
+      padding: 10px 12px;
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text-main, #f3f4f6);
+      line-height: 1.25;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    /* Panneau de calibration des marges de la grille 4x3 (masqué par défaut) */
+    .calibration-panel {
+      display: none;
+      background-color: var(--bg-bar, #0f172a);
+      border-top: 2px solid #ef4444;
+      padding: 12px 14px;
+      color: var(--text-main, #f1f5f9);
+      text-align: left;
+      font-size: 13px;
+    }
+    .calibration-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 8px 14px;
+      margin: 8px 0 10px 0;
+    }
+    .calibration-item label {
+      display: flex;
+      justify-content: space-between;
+      color: var(--text-muted, #cbd5e1);
+      margin-bottom: 2px;
+    }
+    .calibration-item input[type="range"] {
+      width: 100%;
+    }
+    .calib-hint {
+      color: var(--text-muted, #94a3b8);
+      font-size: 12px;
+      margin-bottom: 6px;
+    }
+    .calibration-output {
+      flex: 1;
+      min-width: 220px;
+      background: var(--bg-card, #1e293b);
+      color: #38bdf8;
+      border: 1px solid var(--border, #334155);
+      border-radius: 6px;
+      padding: 6px 8px;
+      font-family: monospace;
+      font-size: 16px;
+    }
+    body.theme-night .calibration-output {
+      color: #fca5a5;
+    }
+
+    .viewer-footer {
+      position: relative;
+      padding-right: 36px;
+    }
+    .calib-toggle {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: transparent;
+      color: var(--text-muted, #64748b);
+      border: none;
+      padding: 4px 6px;
+      font-size: 14px;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    .calib-toggle:hover {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-main, #e2e8f0);
+      border-radius: 4px;
+    }
+
+    /* Adaptation Smartphone */
+    @media (max-width: 600px) {
+      .top-banner {
+        font-size: 18px;
+        padding: 6px 8px;
+      }
+      .top-banner.static-mode {
+        font-size: 15px;
+      }
+      .thumbs-grid {
+        grid-template-columns: 1fr;
+        gap: 14px;
+        padding: 12px;
+      }
+      .thumb-caption {
+        font-size: 15px;
+      }
+      .creative-btn,
+      .drive-link-btn {
+        padding: 6px 11px;
+        font-size: 13px;
+      }
+    }
+  </style>
 </head>
 <body>
   <div class="app-shell">
@@ -24,8 +471,8 @@
       <div class="brand">
         <span class="brand-badge">I2K</span>
         <div class="brand-titles">
-          <span class="brand-title">FICHES CRÉATIVES</span>
-          <span class="brand-sub">12 Thèmes • 127 Fiches</span>
+          <span class="brand-title">FICHES CRÉATIVES — V11</span>
+          <span class="brand-sub">12 Thèmes • 139 Fiches</span>
         </div>
       </div>
 
@@ -69,10 +516,17 @@
 
       <h1 class="subview-heading" id="breadcrumb">CRÉATIVES</h1>
 
-      <div class="viewer-card">
+      <div class="viewer-card" id="mainWrapper">
+        <div class="warning-banner" id="warningBanner"></div>
         <div class="top-banner" id="topBanner">CLIQUEZ SUR LES THÈMES</div>
 
+        <div class="creative-nav-strip" id="creativeNavBar">
+          <button type="button" class="creative-btn creative-btn-secondary" id="creativeRootBtn" onclick="creativeShowHome()">Thèmes Créatives</button>
+          <span id="ficheCounter"></span>
+        </div>
+
         <div class="container" id="viewerContainer">
+          <div class="loading-overlay" id="loadingOverlay">Chargement de l'image…</div>
           <button type="button" class="side-arrow" id="prevBtn" onclick="navigateSibling(-1)" title="Fiche précédente">‹</button>
           <img id="mainImage" src="" alt="Fiche créative - Photo Club Image 2000">
           <svg id="overlay" viewBox="0 0 100 100" preserveAspectRatio="none"></svg>
@@ -80,11 +534,34 @@
           <div class="empty-fiche-box" id="emptyFicheBox" style="display:none;"></div>
         </div>
 
+        <div class="fiche-details-bar" id="ficheDetailsBar">
+          <div class="fiche-actions-row">
+            <button type="button" class="creative-btn creative-btn-outline" id="toggleTipBtn" onclick="creativeToggleTipPanel()">Comment réaliser cette fiche</button>
+            <a class="drive-link-btn" id="openDriveLink" href="#" target="_blank" rel="noopener">Ouvrir la fiche HD dans Drive</a>
+          </div>
+          <div class="tip-panel" id="tipPanel">
+            <strong>Explication détaillée</strong>
+            <span id="tipContent"></span>
+          </div>
+        </div>
+
         <div class="thumbs-grid" id="thumbsGrid"></div>
+
+        <div class="calibration-panel" id="calibrationPanel">
+          <strong>Calibration des zones cliquables (Accueil 4×3 — Fiche - 000 - Guide)</strong>
+          <div class="calibration-grid" id="calibSliders"></div>
+          <div class="calib-hint">À remplacer dans ce fichier HTML : ligne const CREATIVE_ROOT_MARGINS = ... (équivalent var ROOT_MARGINS dans CreativeVisu.html)</div>
+          <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+            <input type="text" class="calibration-output" id="calibOutput" readonly>
+            <button type="button" class="creative-btn creative-btn-outline" id="copyCalibBtn" onclick="creativeCopyCalibConfig()">Copier</button>
+            <button type="button" class="creative-btn creative-btn-secondary" id="goHomeCalibBtn" onclick="creativeShowHome()" style="display:none;">Voir l'accueil</button>
+          </div>
+        </div>
 
         <div class="viewer-footer">
           <span id="swipeHint">Glissez à gauche/droite pour feuilleter</span>
           <span>Photo Club Image 2000</span>
+          <button type="button" class="calib-toggle" id="calibToggleBtn" onclick="creativeToggleCalibration()" title="Calibrer les zones cliquables">⚙</button>
         </div>
       </div>
     </main>
@@ -114,6 +591,9 @@
   <script>
     const CURRENT_CATALOG_KEY = 'creatives';
     const DEFAULT_PAGE_TITLE = 'CRÉATIVES';
+
+    // Secours d'accueil aligné sur CreativeVisu.html V11 (préfixé pour éviter tout conflit avec shared.js)
+    const CREATIVE_HOME_DRIVE_ID = '1T8O6NVptPq86TSVqhiyJd5ham3puItpi';
 
     const CREATIVE_THEMES_CONFIG = [
       {
@@ -208,7 +688,7 @@
           "Fiche - 037 - Mouvement ICM (Bougé intentionnel)",
           "Fiche - 038 - Cascade de lumière avec guirlande",
           "Fiche - 039 - Portrait immobile dans la foule floue",
-          "Fiche - 040 - Éécriture lumineuse à l'envers",
+          "Fiche - 040 - Écriture lumineuse à l'envers",
           "Fiche - 116 - Light Painting avec des objets transparents",
           "Fiche - 117 - Time-Slice manuel (Tranches de temps)",
           "Fiche - 118 - Cinemagraph maison (Photo animée)",
@@ -341,33 +821,76 @@
       }
     ];
 
+    // Coordonnées calibrées (en %) de la grille cliquable d'accueil 4×3 (alignées sur V11)
     const CREATIVE_ROOT_MARGINS = {
       margeGauche:     3.2,
       margeDroite:     3.2,
-      margeHaut:       20,
-      margeBas:        92.5,
+      margeHaut:       19.5,
+      margeBas:        92,
       ecartHorizontal: 1.3,
       ecartVertical:   2.0
     };
 
-    function pad3Creative(num) {
+    const CREATIVE_IMAGE_CACHE = {};
+    let creativeActiveRequestId = 0;
+    let creativeDebugMode = false;
+    let urlStackApplied = false;
+
+    // =========================================================================
+    // UTILITAIRES & RECHERCHE DE DONNÉES (IGNORE LES CLÉS _*, SUPPORTE _tips)
+    // =========================================================================
+    function creativeEscapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function creativePad2(num) {
+      return (num < 10 ? '0' : '') + num;
+    }
+
+    function creativePad3(num) {
       let s = String(num);
       while (s.length < 3) s = '0' + s;
       return s;
     }
 
-    function extractCreativeFicheNum(ficheName) {
-      const m = String(ficheName || '').match(/Fiche\s*[-—:]?\s*#?(\d{1,3})/i);
+    function creativeExtractFicheNum(ficheName) {
+      const m = String(ficheName || '').match(/Fiche\s*[-–—:]?\s*#?(\d{1,3})/i);
       return m ? parseInt(m[1], 10) : 0;
     }
 
-    function findCreativeSheetEntry(candidates) {
+    function creativeStripPrefix(ficheName) {
+      return String(ficheName || '').replace(/^Fiche\s*[-–—]\s*\d{3}\s*[-–—]\s*/i, '');
+    }
+
+    function creativeIsSafeHttpUrl(url) {
+      return typeof url === 'string' && /^https?:\/\//i.test(url.trim());
+    }
+
+    function creativeDriveThumb(id, sizePx) {
+      const sz = sizePx || 800;
+      return (typeof driveImg === 'function')
+        ? driveImg(id, sz)
+        : ('https://drive.google.com/thumbnail?id=' + encodeURIComponent(id) + '&sz=w' + sz);
+    }
+
+    function creativeFindSheetEntry(candidates, allowEmptyMedia) {
       if (!SHEET_DATA || typeof SHEET_DATA !== 'object') return null;
 
       for (let i = 0; i < candidates.length; i++) {
         const key = candidates[i];
-        if (SHEET_DATA[key] && (SHEET_DATA[key].id || SHEET_DATA[key].dataUrl)) {
-          return { key: key, entry: SHEET_DATA[key] };
+        if (!key || key.charAt(0) === '_') continue;
+        const entry = SHEET_DATA[key];
+        if (
+          entry &&
+          typeof entry === 'object' &&
+          (entry.id || entry.dataUrl || (allowEmptyMedia && (entry.tip || entry.url || entry.title)))
+        ) {
+          return { key: key, entry: entry };
         }
       }
 
@@ -375,45 +898,59 @@
       for (let c = 0; c < candidates.length; c++) {
         const target = String(candidates[c]).trim().toLowerCase();
         for (let k = 0; k < keys.length; k++) {
-          const item = SHEET_DATA[keys[k]];
-          if (String(keys[k]).trim().toLowerCase() === target && item && (item.id || item.dataUrl)) {
-            return { key: keys[k], entry: item };
+          const rawKey = keys[k];
+          if (!rawKey || rawKey.charAt(0) === '_') continue;
+          const item = SHEET_DATA[rawKey];
+          if (
+            String(rawKey).trim().toLowerCase() === target &&
+            item &&
+            typeof item === 'object' &&
+            (item.id || item.dataUrl || (allowEmptyMedia && (item.tip || item.url || item.title)))
+          ) {
+            return { key: rawKey, entry: item };
           }
         }
       }
       return null;
     }
 
-    function getCreativeFicheEntry(themeIndex, posInTheme, ficheName) {
-      const num = extractCreativeFicheNum(ficheName);
-      const p3 = pad3Creative(num);
+    function creativeGetFicheEntry(themeIndex, posInTheme, ficheName) {
+      const num = creativeExtractFicheNum(ficheName);
+      const p3 = creativePad3(num);
+      const tipsMap = (SHEET_DATA && SHEET_DATA._tips && typeof SHEET_DATA._tips === 'object')
+        ? SHEET_DATA._tips
+        : {};
+      const tipText = tipsMap[p3] || '';
       const candidates = [
         themeIndex + '-' + posInTheme,
-        (themeIndex < 10 ? '0' : '') + themeIndex + '-' + posInTheme,
+        creativePad2(themeIndex) + '-' + posInTheme,
         p3,
         String(num),
         ficheName
       ];
 
-      const found = findCreativeSheetEntry(candidates);
-      if (found && found.entry) {
-        return {
-          code: p3,
-          id: found.entry.id || '',
-          dataUrl: found.entry.dataUrl || '',
-          title: found.entry.title || ('#' + p3 + ' — ' + ficheName.replace(/^Fiche\s*-\s*\d{3}\s*-\s*/i, ''))
-        };
-      }
+      const found = creativeFindSheetEntry(candidates, false);
+      const metaFound = creativeFindSheetEntry(candidates, true);
+
+      const mediaEntry = (found && found.entry) ? found.entry : null;
+      const metaEntry = (metaFound && metaFound.entry) ? metaFound.entry : null;
+      const defaultTitle = '#' + p3 + ' — ' + creativeStripPrefix(ficheName);
 
       return {
         code: p3,
-        id: '',
-        dataUrl: '',
-        title: '#' + p3 + ' — ' + ficheName.replace(/^Fiche\s*-\s*\d{3}\s*-\s*/i, '')
+        id: mediaEntry ? (mediaEntry.id || '') : '',
+        url: (mediaEntry && mediaEntry.url) ? mediaEntry.url : ((metaEntry && metaEntry.url) ? metaEntry.url : ''),
+        dataUrl: mediaEntry ? (mediaEntry.dataUrl || '') : '',
+        tip: (mediaEntry && mediaEntry.tip)
+          ? mediaEntry.tip
+          : ((metaEntry && metaEntry.tip) ? metaEntry.tip : tipText),
+        title: (mediaEntry && mediaEntry.title)
+          ? mediaEntry.title
+          : ((metaEntry && metaEntry.title) ? metaEntry.title : defaultTitle)
       };
     }
 
-    function buildCreativeRootZones() {
+    function creativeBuildRootZones() {
       const cols = 4;
       const rows = 3;
       const usableW = 100 - CREATIVE_ROOT_MARGINS.margeGauche - CREATIVE_ROOT_MARGINS.margeDroite - ((cols - 1) * CREATIVE_ROOT_MARGINS.ecartHorizontal);
@@ -424,10 +961,11 @@
       return CREATIVE_THEMES_CONFIG.map((cfg, i) => {
         const col = i % cols;
         const row = Math.floor(i / cols);
-        const pad2 = (cfg.index < 10 ? '0' : '') + cfg.index;
+        const pad2 = creativePad2(cfg.index);
 
         return {
           id: 'theme' + cfg.index,
+          num: cfg.index,
           code: cfg.index + '-0',
           label: '#' + pad2 + ' — ' + cfg.label + ' (' + cfg.fiches.length + ' fiches)',
           x: CREATIVE_ROOT_MARGINS.margeGauche + col * (cardW + CREATIVE_ROOT_MARGINS.ecartHorizontal),
@@ -438,57 +976,73 @@
       });
     }
 
+    // =========================================================================
+    // CONSTRUCTION DE L'ARBORESCENCE (0-0 -> 12 THÈMES -> 139 FICHES)
+    // =========================================================================
     function buildCreativesData() {
       const data = {};
-      const rootFound = findCreativeSheetEntry(['0-0', '000', 'Fiche - 000 - Guide']);
-      const rootId = (rootFound && rootFound.entry && rootFound.entry.id) ? rootFound.entry.id : '';
-      const rootDataUrl = (rootFound && rootFound.entry && rootFound.entry.dataUrl) ? rootFound.entry.dataUrl : '';
+      const rootFound = creativeFindSheetEntry(['0-0', '000', 'Fiche - 000 - Guide'], false);
+      const rootId = (rootFound && rootFound.entry && rootFound.entry.id)
+        ? rootFound.entry.id
+        : CREATIVE_HOME_DRIVE_ID;
+      const rootDataUrl = (rootFound && rootFound.entry && rootFound.entry.dataUrl)
+        ? rootFound.entry.dataUrl
+        : '';
+      const rootUrl = (rootFound && rootFound.entry && rootFound.entry.url)
+        ? rootFound.entry.url
+        : (rootId ? ('https://drive.google.com/file/d/' + encodeURIComponent(rootId) + '/view') : '');
       const rootTitle = (rootFound && rootFound.entry && rootFound.entry.title)
         ? rootFound.entry.title
         : ((CATALOGS && CATALOGS[CURRENT_CATALOG_KEY] && CATALOGS[CURRENT_CATALOG_KEY].title) || DEFAULT_PAGE_TITLE);
+
+      if (rootDataUrl && rootId && !CREATIVE_IMAGE_CACHE[rootId]) {
+        CREATIVE_IMAGE_CACHE[rootId] = rootDataUrl;
+      }
 
       data.root = {
         type: 'root',
         code: '0-0',
         title: rootTitle,
         imageId: rootId,
+        url: rootUrl,
         dataUrl: rootDataUrl,
-        zones: buildCreativeRootZones(),
+        tip: '',
+        zones: creativeBuildRootZones(),
         fiches: []
       };
 
       CREATIVE_THEMES_CONFIG.forEach(cfg => {
         const themeKey = 'theme' + cfg.index;
-        const pad2 = (cfg.index < 10 ? '0' : '') + cfg.index;
-        const themeFound = findCreativeSheetEntry([cfg.index + '-0', pad2 + '-0']);
+        const pad2 = creativePad2(cfg.index);
+        const themeFound = creativeFindSheetEntry([cfg.index + '-0', pad2 + '-0'], true);
         const themeTitle = (themeFound && themeFound.entry && themeFound.entry.title)
           ? themeFound.entry.title
           : ('#' + pad2 + ' — ' + cfg.label);
 
         const ficheList = cfg.fiches.map((ficheName, f) => {
-          const num = extractCreativeFicheNum(ficheName);
-          const p3 = pad3Creative(num);
+          const num = creativeExtractFicheNum(ficheName);
+          const p3 = creativePad3(num);
           const ficheKey = 'fiche_' + p3;
-          const ficheEntry = getCreativeFicheEntry(cfg.index, f + 1, ficheName);
+          const ficheEntry = creativeGetFicheEntry(cfg.index, f + 1, ficheName);
 
-          data[ficheKey] = {
+          const ficheObj = {
+            id: ficheKey,
             type: 'fiche',
+            num: num,
             code: p3,
-            title: ficheEntry.title,
             imageId: ficheEntry.id,
+            url: ficheEntry.url,
             dataUrl: ficheEntry.dataUrl || '',
+            tip: ficheEntry.tip || '',
+            title: ficheEntry.title,
+            parentThemeKey: themeKey,
+            parentThemeTitle: themeTitle,
             zones: [],
             fiches: []
           };
 
-          return {
-            id: ficheKey,
-            num: num,
-            code: p3,
-            imageId: ficheEntry.id,
-            dataUrl: ficheEntry.dataUrl || '',
-            title: ficheEntry.title
-          };
+          data[ficheKey] = ficheObj;
+          return ficheObj;
         });
 
         data[themeKey] = {
@@ -496,7 +1050,9 @@
           code: cfg.index + '-0',
           title: themeTitle + ' (' + ficheList.length + ' fiches)',
           imageId: '',
+          url: '',
           dataUrl: '',
+          tip: '',
           zones: [],
           fiches: ficheList
         };
@@ -544,6 +1100,9 @@
       return data;
     }
 
+    // =========================================================================
+    // FAVORIS (COMPATIBLE AVEC LE PORTAIL PHOTO CLUB IMAGE 2000)
+    // =========================================================================
     function getCurrentFavId() {
       if (historyStack.length < 2) return null;
       return CURRENT_CATALOG_KEY + '::' + historyStack[historyStack.length - 1];
@@ -552,7 +1111,10 @@
     function updateFavoriteButton() {
       const btn = document.getElementById('favToggleBtn');
       const favId = getCurrentFavId();
-      if (!favId) { btn.style.display = 'none'; return; }
+      if (!favId) {
+        btn.style.display = 'none';
+        return;
+      }
       btn.style.display = 'inline-block';
       const exists = getFavorites().some(f => f.id === favId);
       btn.classList.toggle('active', exists);
@@ -565,7 +1127,7 @@
       const nodeKey = historyStack[historyStack.length - 1];
       const node = DATA[nodeKey];
       if (!node) return;
-      let favs = getFavorites();
+      const favs = getFavorites();
       const idx = favs.findIndex(f => f.id === favId);
       if (idx >= 0) {
         favs.splice(idx, 1);
@@ -582,211 +1144,605 @@
       updateFavoriteButton();
     }
 
-    function resolveCreativeNodeSrc(nodeOrItem, sizePx) {
-      if (nodeOrItem && nodeOrItem.dataUrl && String(nodeOrItem.dataUrl).trim() !== '') {
-        return nodeOrItem.dataUrl;
+    // =========================================================================
+    // AIDES D'AFFICHAGE & CHARGEMENT D'IMAGE RÉSILIENT
+    // =========================================================================
+    function creativeUpdateWarningBanner() {
+      const warn = document.getElementById('warningBanner');
+      if (SHEET_DATA && SHEET_DATA._error) {
+        warn.style.display = 'block';
+        warn.textContent = 'Erreur de chargement (mode secours actif) : ' + SHEET_DATA._error;
+      } else if (SHEET_DATA && SHEET_DATA._meta && SHEET_DATA._meta.guideWarning) {
+        warn.style.display = 'block';
+        warn.textContent = 'Info : ' + SHEET_DATA._meta.guideWarning;
+      } else {
+        warn.style.display = 'none';
+        warn.textContent = '';
       }
-      if (nodeOrItem && nodeOrItem.imageId) {
-        return driveImg(nodeOrItem.imageId, sizePx || 2000);
+    }
+
+    function creativeSetBanner(text, isStatic) {
+      const banner = document.getElementById('topBanner');
+      banner.style.display = 'block';
+      banner.textContent = text;
+      banner.classList.toggle('static-mode', Boolean(isStatic));
+    }
+
+    function creativeSetLoading(isLoading) {
+      document.getElementById('loadingOverlay').style.display = isLoading ? 'flex' : 'none';
+    }
+
+    function creativeHideFicheDetails() {
+      document.getElementById('prevBtn').style.display = 'none';
+      document.getElementById('nextBtn').style.display = 'none';
+      document.getElementById('ficheDetailsBar').style.display = 'none';
+      document.getElementById('tipPanel').style.display = 'none';
+      document.getElementById('ficheCounter').style.display = 'none';
+      document.getElementById('swipeHint').style.visibility = 'hidden';
+    }
+
+    function creativeClearOverlay() {
+      const svg = document.getElementById('overlay');
+      while (svg.firstChild) svg.removeChild(svg.firstChild);
+    }
+
+    function creativeLoadMainImage(driveId, altText, preloadedDataUrl, isRoot) {
+      const img = document.getElementById('mainImage');
+      const emptyBox = document.getElementById('emptyFicheBox');
+      const zoomBtn = document.getElementById('zoomBtn');
+      const requestId = ++creativeActiveRequestId;
+
+      emptyBox.style.display = 'none';
+      img.style.display = 'block';
+      img.onerror = null;
+      img.alt = altText || 'Fiche créative - Photo Club Image 2000';
+
+      const cleanDataUrl = (preloadedDataUrl && String(preloadedDataUrl).trim()) ? String(preloadedDataUrl).trim() : '';
+      if (cleanDataUrl) {
+        if (driveId && !CREATIVE_IMAGE_CACHE[driveId]) {
+          CREATIVE_IMAGE_CACHE[driveId] = cleanDataUrl;
+        }
+        creativeSetLoading(false);
+        img.src = cleanDataUrl;
+        zoomBtn.style.display = 'inline-flex';
+        return;
       }
-      return '';
+
+      if (!driveId) {
+        creativeSetLoading(false);
+        img.style.display = 'none';
+        img.src = '';
+        zoomBtn.style.display = 'none';
+        emptyBox.style.display = 'block';
+        emptyBox.textContent = isRoot
+          ? "Visuel d'accueil introuvable dans le Sheet (ligne 000 / 0-0)."
+          : 'Image non encore ajoutée dans Google Drive pour cette fiche.';
+        return;
+      }
+
+      if (CREATIVE_IMAGE_CACHE[driveId]) {
+        creativeSetLoading(false);
+        img.src = CREATIVE_IMAGE_CACHE[driveId];
+        zoomBtn.style.display = 'inline-flex';
+        return;
+      }
+
+      creativeSetLoading(true);
+      zoomBtn.style.display = 'inline-flex';
+
+      const primaryUrl = creativeDriveThumb(driveId, 2000);
+      const lh3Url = 'https://lh3.googleusercontent.com/d/' + encodeURIComponent(driveId) + '=w2000';
+
+      const tester = new Image();
+      tester.onload = function() {
+        if (requestId !== creativeActiveRequestId) return;
+        CREATIVE_IMAGE_CACHE[driveId] = primaryUrl;
+        img.src = primaryUrl;
+        emptyBox.style.display = 'none';
+        img.style.display = 'block';
+        zoomBtn.style.display = 'inline-flex';
+        creativeSetLoading(false);
+      };
+      tester.onerror = function() {
+        if (requestId !== creativeActiveRequestId) return;
+        const testerFallback = new Image();
+        testerFallback.onload = function() {
+          if (requestId !== creativeActiveRequestId) return;
+          CREATIVE_IMAGE_CACHE[driveId] = lh3Url;
+          img.src = lh3Url;
+          emptyBox.style.display = 'none';
+          img.style.display = 'block';
+          zoomBtn.style.display = 'inline-flex';
+          creativeSetLoading(false);
+        };
+        testerFallback.onerror = function() {
+          if (requestId !== creativeActiveRequestId) return;
+          creativeSetLoading(false);
+          img.style.display = 'none';
+          img.src = '';
+          zoomBtn.style.display = 'none';
+          emptyBox.style.display = 'block';
+          emptyBox.textContent = "Impossible de charger l'image depuis Drive. Vérifiez les droits de partage ou utilisez le lien HD ci-dessous.";
+        };
+        testerFallback.src = lh3Url;
+      };
+      tester.src = primaryUrl;
+    }
+
+    // =========================================================================
+    // ZONES CLIQUABLES DE L'ACCUEIL 4×3 & MINIATURES
+    // =========================================================================
+    function creativeDrawZones(zones) {
+      creativeClearOverlay();
+      if (!zones || zones.length === 0) return;
+      const svg = document.getElementById('overlay');
+      const ns = 'http://www.w3.org/2000/svg';
+
+      zones.forEach(zone => {
+        const rect = document.createElementNS(ns, 'rect');
+        rect.setAttribute('x', zone.x);
+        rect.setAttribute('y', zone.y);
+        rect.setAttribute('width', zone.w);
+        rect.setAttribute('height', zone.h);
+        rect.setAttribute('rx', '1.6');
+        rect.setAttribute('class', 'hotspot');
+
+        const title = document.createElementNS(ns, 'title');
+        title.textContent = zone.label;
+        rect.appendChild(title);
+
+        rect.onclick = () => {
+          historyStack = ['root', zone.id];
+          render(zone.id, false);
+        };
+        svg.appendChild(rect);
+
+        if (creativeDebugMode) {
+          const txt = document.createElementNS(ns, 'text');
+          txt.setAttribute('x', zone.x + zone.w / 2);
+          txt.setAttribute('y', zone.y + zone.h / 2);
+          txt.setAttribute('class', 'debug-label');
+          txt.textContent = String(zone.num || '');
+          svg.appendChild(txt);
+        }
+      });
+    }
+
+    function creativeAttachThumbImage(mediaEl, item) {
+      const thumb = document.createElement('img');
+      thumb.loading = 'lazy';
+      thumb.alt = item.title;
+
+      function showPlaceholder() {
+        if (thumb.parentNode) thumb.remove();
+        const ph = document.createElement('div');
+        ph.className = 'thumb-placeholder';
+        ph.textContent = 'Aperçu indisponible (cliquez pour ouvrir)';
+        mediaEl.appendChild(ph);
+      }
+
+      if (item.dataUrl && String(item.dataUrl).trim() !== '') {
+        thumb.onerror = showPlaceholder;
+        thumb.src = item.dataUrl;
+        mediaEl.appendChild(thumb);
+        return;
+      }
+
+      if (item.imageId && CREATIVE_IMAGE_CACHE[item.imageId]) {
+        thumb.onerror = showPlaceholder;
+        thumb.src = CREATIVE_IMAGE_CACHE[item.imageId];
+        mediaEl.appendChild(thumb);
+        return;
+      }
+
+      let step = 0;
+      thumb.onerror = function() {
+        if (step === 0) {
+          step = 1;
+          thumb.src = 'https://lh3.googleusercontent.com/d/' + encodeURIComponent(item.imageId) + '=w800';
+        } else {
+          thumb.onerror = null;
+          showPlaceholder();
+        }
+      };
+      thumb.src = creativeDriveThumb(item.imageId, 800);
+      mediaEl.appendChild(thumb);
     }
 
     function renderThumbsGrid(fiches) {
       const grid = document.getElementById('thumbsGrid');
       grid.innerHTML = '';
+
+      if (!fiches || fiches.length === 0) {
+        const emptyEl = document.createElement('div');
+        emptyEl.className = 'thumbs-empty';
+        emptyEl.textContent = 'Aucune fiche trouvée dans ce thème pour le moment.';
+        grid.appendChild(emptyEl);
+        return;
+      }
+
       fiches.forEach(item => {
+        const hasMedia = Boolean(item.imageId || (item.dataUrl && String(item.dataUrl).trim() !== ''));
         const card = document.createElement('div');
-        card.className = 'thumb-card';
+        card.className = 'thumb-card' + (hasMedia ? '' : ' is-missing');
         card.title = item.title;
-        card.onclick = () => { historyStack.push(item.id); render(item.id); };
+        card.onclick = () => {
+          const parentThemeKey = (historyStack.length >= 2 && DATA[historyStack[1]] && DATA[historyStack[1]].type === 'theme')
+            ? historyStack[1]
+            : item.parentThemeKey;
+          historyStack = parentThemeKey ? ['root', parentThemeKey, item.id] : ['root', item.id];
+          render(item.id, true);
+        };
+
         const media = document.createElement('div');
         media.className = 'thumb-media';
-        const resolvedSrc = resolveCreativeNodeSrc(item, 800);
-        if (resolvedSrc) {
-          const img = document.createElement('img');
-          img.alt = item.title;
-          img.onerror = function() {
-            this.onerror = null;
-            if (item.imageId && (!item.dataUrl || this.src !== 'https://lh3.googleusercontent.com/d/' + item.imageId + '=w800')) {
-              this.src = 'https://lh3.googleusercontent.com/d/' + item.imageId + '=w800';
-            } else {
-              this.style.display = 'none';
-              const ph = document.createElement('div');
-              ph.className = 'thumb-placeholder';
-              ph.textContent = 'Fiche #' + item.code + ' — Aperçu indisponible';
-              media.appendChild(ph);
-            }
-          };
-          img.src = resolvedSrc;
-          media.appendChild(img);
+
+        const badge = document.createElement('span');
+        badge.className = 'thumb-badge';
+        badge.textContent = '#' + item.code;
+        media.appendChild(badge);
+
+        if (hasMedia) {
+          creativeAttachThumbImage(media, item);
         } else {
-          const ph = document.createElement('div');
-          ph.className = 'thumb-placeholder';
-          ph.textContent = 'Fiche #' + item.code + ' — À ajouter dans le Sheet';
-          media.appendChild(ph);
+          const missingPh = document.createElement('div');
+          missingPh.className = 'thumb-placeholder';
+          missingPh.textContent = 'Image à venir dans Drive';
+          media.appendChild(missingPh);
         }
+
         const caption = document.createElement('div');
         caption.className = 'thumb-caption';
         caption.textContent = item.title;
+
         card.appendChild(media);
         card.appendChild(caption);
         grid.appendChild(card);
       });
     }
 
-    function render(nodeKey) {
+    // =========================================================================
+    // RENDU PRINCIPAL (ACCUEIL 0-0 / GRILLE THÈME / FICHE HD)
+    // =========================================================================
+    function render(nodeKey, shouldScroll) {
       const node = DATA[nodeKey];
       if (!node) return;
-      const topBanner = document.getElementById('topBanner');
-      topBanner.style.display = (nodeKey === 'root') ? 'block' : 'none';
 
+      const rootPageLabel = (CATALOGS && CATALOGS[CURRENT_CATALOG_KEY] && CATALOGS[CURRENT_CATALOG_KEY].title) || DEFAULT_PAGE_TITLE;
       const backBtn = document.getElementById('backBtn');
+      const creativeNavBar = document.getElementById('creativeNavBar');
+      const creativeRootBtn = document.getElementById('creativeRootBtn');
+      const viewerContainer = document.getElementById('viewerContainer');
+      const thumbsGrid = document.getElementById('thumbsGrid');
+      const svg = document.getElementById('overlay');
+      const zoomBtn = document.getElementById('zoomBtn');
+
       if (historyStack.length > 1) {
         backBtn.style.display = 'inline-flex';
-        document.getElementById('breadcrumb').textContent = node.title;
+        const trail = historyStack.map((k, idx) => {
+          if (idx === 0) return rootPageLabel;
+          return DATA[k] ? DATA[k].title : k;
+        });
+        document.getElementById('breadcrumb').textContent = trail.join(' › ');
       } else {
         backBtn.style.display = 'none';
-        document.getElementById('breadcrumb').textContent = (CATALOGS && CATALOGS[CURRENT_CATALOG_KEY] && CATALOGS[CURRENT_CATALOG_KEY].title) || DEFAULT_PAGE_TITLE;
+        document.getElementById('breadcrumb').textContent = rootPageLabel;
       }
 
       updateFavoriteButton();
 
-      const viewerContainer = document.getElementById('viewerContainer');
-      const thumbsGrid = document.getElementById('thumbsGrid');
-      const imgEl = document.getElementById('mainImage');
-      const emptyBox = document.getElementById('emptyFicheBox');
-      const svg = document.getElementById('overlay');
-      const zoomBtn = document.getElementById('zoomBtn');
-
-      if ((CURRENT_CATALOG_KEY === 'poses' || CURRENT_CATALOG_KEY === 'creatives') && node.type === 'theme') {
+      if (node.type === 'theme') {
+        creativeActiveRequestId++;
+        creativeSetLoading(false);
+        creativeSetBanner('CLIQUEZ SUR UNE FICHE', false);
+        creativeNavBar.style.display = 'flex';
+        creativeRootBtn.style.display = 'inline-block';
         viewerContainer.style.display = 'none';
-        thumbsGrid.style.display = 'grid';
+        svg.style.display = 'none';
         zoomBtn.style.display = 'none';
-        document.getElementById('prevBtn').style.display = 'none';
-        document.getElementById('nextBtn').style.display = 'none';
-        document.getElementById('swipeHint').style.visibility = 'hidden';
+        thumbsGrid.style.display = 'grid';
+        creativeHideFicheDetails();
+        creativeClearOverlay();
         renderThumbsGrid(node.fiches || []);
+        creativeRefreshCalibrationUI();
         return;
       }
 
       thumbsGrid.style.display = 'none';
       viewerContainer.style.display = 'block';
-      zoomBtn.style.display = 'inline-flex';
-      svg.innerHTML = '';
+      const isRoot = (nodeKey === 'root');
+      svg.style.display = isRoot ? 'block' : 'none';
+      creativeDrawZones(node.zones);
+      creativeHideFicheDetails();
 
-      const resolvedMainSrc = resolveCreativeNodeSrc(node, 2000);
-      if (!resolvedMainSrc) {
-        if ((CURRENT_CATALOG_KEY === 'poses' || CURRENT_CATALOG_KEY === 'creatives') && node.type === 'fiche') {
-          imgEl.style.display = 'none';
-          emptyBox.style.display = 'block';
-          emptyBox.textContent = node.title + ' — Miniature non disponible dans le Sheet.';
-          const isCreativeLeaf = historyStack.length >= 3;
-          document.getElementById('prevBtn').style.display = isCreativeLeaf ? 'block' : 'none';
-          document.getElementById('nextBtn').style.display = isCreativeLeaf ? 'block' : 'none';
-          document.getElementById('swipeHint').style.visibility = isCreativeLeaf ? 'visible' : 'hidden';
-          return;
-        }
-        if (nodeKey === 'root') {
-          imgEl.style.display = 'none';
-          emptyBox.style.display = 'block';
-          emptyBox.textContent = "Visuel d'accueil introuvable dans le Sheet (ligne 000 / 0-0).";
-          document.getElementById('prevBtn').style.display = 'none';
-          document.getElementById('nextBtn').style.display = 'none';
-          document.getElementById('swipeHint').style.visibility = 'hidden';
+      if (isRoot) {
+        creativeSetBanner('CLIQUEZ SUR LES THÈMES', false);
+        creativeNavBar.style.display = 'none';
+        creativeRootBtn.style.display = 'none';
+      } else if (node.type === 'fiche') {
+        creativeSetBanner(node.title, true);
+        creativeNavBar.style.display = 'flex';
+        creativeRootBtn.style.display = 'inline-block';
+
+        const parentThemeKey = (historyStack.length >= 2 && DATA[historyStack[historyStack.length - 2]])
+          ? historyStack[historyStack.length - 2]
+          : node.parentThemeKey;
+        const parentNode = parentThemeKey ? DATA[parentThemeKey] : null;
+        const siblings = (parentNode && Array.isArray(parentNode.fiches)) ? parentNode.fiches : [];
+        const hasMultiple = siblings.length > 1;
+        document.getElementById('prevBtn').style.display = hasMultiple ? 'block' : 'none';
+        document.getElementById('nextBtn').style.display = hasMultiple ? 'block' : 'none';
+        document.getElementById('swipeHint').style.visibility = hasMultiple ? 'visible' : 'hidden';
+
+        const counter = document.getElementById('ficheCounter');
+        const currentIndex = siblings.findIndex(s => s.id === nodeKey);
+        if (currentIndex !== -1 && siblings.length > 0) {
+          counter.textContent = (currentIndex + 1) + ' / ' + siblings.length;
+          counter.style.display = 'inline-block';
         } else {
-          alert('Cette fiche sera ajoutée prochainement (' + nodeKey + ').');
-          historyStack.pop();
-          render(historyStack[historyStack.length - 1]);
-          return;
+          counter.style.display = 'none';
         }
-      } else {
-        emptyBox.style.display = 'none';
-        imgEl.style.display = 'block';
-        imgEl.onerror = function() {
-          this.onerror = null;
-          if (node.imageId && (!node.dataUrl || this.src !== 'https://lh3.googleusercontent.com/d/' + node.imageId + '=w2000')) {
-            this.src = 'https://lh3.googleusercontent.com/d/' + node.imageId + '=w2000';
+
+        // Barre d'informations (explication détaillée + lien HD Drive)
+        const detailsBar = document.getElementById('ficheDetailsBar');
+        const tipBtn = document.getElementById('toggleTipBtn');
+        const tipPanel = document.getElementById('tipPanel');
+        const tipContent = document.getElementById('tipContent');
+        const driveLink = document.getElementById('openDriveLink');
+
+        const hasTip = Boolean(node.tip && String(node.tip).trim());
+        const hasMedia = Boolean(node.imageId || (node.dataUrl && String(node.dataUrl).trim() !== ''));
+        const driveUrl = creativeIsSafeHttpUrl(node.url)
+          ? node.url.trim()
+          : (node.imageId ? ('https://drive.google.com/file/d/' + encodeURIComponent(node.imageId) + '/view') : '');
+        const hasUrl = Boolean(driveUrl);
+
+        if (hasTip || hasUrl) {
+          detailsBar.style.display = 'flex';
+          tipBtn.style.display = hasTip ? 'inline-block' : 'none';
+          tipContent.textContent = hasTip ? node.tip : '';
+
+          const autoOpen = (!hasMedia && hasTip);
+          tipPanel.style.display = autoOpen ? 'block' : 'none';
+          tipBtn.textContent = autoOpen ? "Masquer l'explication" : 'Comment réaliser cette fiche';
+
+          if (hasUrl) {
+            driveLink.style.display = 'inline-flex';
+            driveLink.href = driveUrl;
           } else {
-            this.style.display = 'none';
-            emptyBox.style.display = 'block';
-            emptyBox.textContent = node.title + " — Impossible de charger l'image.";
+            driveLink.style.display = 'none';
           }
-        };
-        imgEl.src = resolvedMainSrc;
+        }
       }
 
-      const isLeaf = historyStack.length === 3 && (!node.zones || node.zones.length === 0);
-      document.getElementById('prevBtn').style.display = isLeaf ? 'block' : 'none';
-      document.getElementById('nextBtn').style.display = isLeaf ? 'block' : 'none';
-      document.getElementById('swipeHint').style.visibility = isLeaf ? 'visible' : 'hidden';
+      creativeLoadMainImage(node.imageId, node.title, node.dataUrl, isRoot);
+      creativeRefreshCalibrationUI();
 
-      (node.zones || []).forEach(zone => {
-        const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
-        rect.setAttribute('x', zone.x);
-        rect.setAttribute('y', zone.y);
-        rect.setAttribute('width', zone.w);
-        rect.setAttribute('height', zone.h);
-        rect.setAttribute('rx', '1');
-        rect.setAttribute('class', 'hotspot');
-        const title = document.createElementNS('http://www.w3.org/2000/svg', 'title');
-        title.textContent = zone.label;
-        rect.appendChild(title);
-        rect.onclick = () => { historyStack.push(zone.id); render(zone.id); };
-        svg.appendChild(rect);
-      });
+      if (shouldScroll) {
+        const wrap = document.getElementById('mainWrapper');
+        if (wrap && wrap.scrollIntoView) {
+          wrap.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      }
+    }
+
+    function creativeToggleTipPanel() {
+      const panel = document.getElementById('tipPanel');
+      const btn = document.getElementById('toggleTipBtn');
+      if (panel.style.display === 'block') {
+        panel.style.display = 'none';
+        btn.textContent = 'Comment réaliser cette fiche';
+      } else {
+        panel.style.display = 'block';
+        btn.textContent = "Masquer l'explication";
+      }
+    }
+
+    function creativeShowHome() {
+      historyStack = ['root'];
+      render('root', false);
     }
 
     function navigateSibling(direction) {
       if (historyStack.length < 3) return;
-      const parentNode = DATA[historyStack[historyStack.length - 2]];
-      const currentKey = historyStack[historyStack.length - 1];
-      if (!parentNode) return;
-      if ((CURRENT_CATALOG_KEY === 'poses' || CURRENT_CATALOG_KEY === 'creatives') && Array.isArray(parentNode.fiches) && parentNode.fiches.length) {
-        const idx = parentNode.fiches.findIndex(f => f.id === currentKey);
-        if (idx === -1) return;
-        const nextKey = parentNode.fiches[(idx + direction + parentNode.fiches.length) % parentNode.fiches.length].id;
-        historyStack[historyStack.length - 1] = nextKey;
-        render(nextKey);
-        return;
-      }
-      if (!parentNode.zones || !parentNode.zones.length) return;
-      const idx = parentNode.zones.findIndex(s => s.id === currentKey);
-      if (idx === -1) return;
-      const nextKey = parentNode.zones[(idx + direction + parentNode.zones.length) % parentNode.zones.length].id;
-      historyStack[historyStack.length - 1] = nextKey;
-      render(nextKey);
+      const parentThemeKey = historyStack[historyStack.length - 2];
+      const currentFicheKey = historyStack[historyStack.length - 1];
+      const parentNode = DATA[parentThemeKey];
+      if (!parentNode || !Array.isArray(parentNode.fiches) || parentNode.fiches.length < 2) return;
+
+      const siblings = parentNode.fiches;
+      const currentIndex = siblings.findIndex(s => s.id === currentFicheKey);
+      if (currentIndex === -1) return;
+
+      const nextIndex = (currentIndex + direction + siblings.length) % siblings.length;
+      const nextFicheKey = siblings[nextIndex].id;
+      historyStack[historyStack.length - 1] = nextFicheKey;
+      render(nextFicheKey, false);
     }
 
     function goBack() {
       if (historyStack.length > 1) {
         historyStack.pop();
-        render(historyStack[historyStack.length - 1]);
+        render(historyStack[historyStack.length - 1], false);
       }
     }
+
+    // =========================================================================
+    // OUTIL DE CALIBRATION DES ZONES 4×3 (FICHE - 000 - GUIDE)
+    // =========================================================================
+    function creativeSyncCalibrationUi() {
+      const wrapper = document.getElementById('mainWrapper');
+      const panel = document.getElementById('calibrationPanel');
+      if (creativeDebugMode) {
+        wrapper.classList.add('debug-hotspots');
+        panel.style.display = 'block';
+      } else {
+        wrapper.classList.remove('debug-hotspots');
+        panel.style.display = 'none';
+      }
+    }
+
+    function creativeToggleCalibration() {
+      creativeDebugMode = !creativeDebugMode;
+      creativeSyncCalibrationUi();
+
+      if (historyStack[historyStack.length - 1] === 'root' && DATA && DATA.root) {
+        creativeDrawZones(DATA.root.zones);
+      }
+      creativeRefreshCalibrationUI();
+    }
+
+    function creativeRefreshCalibrationUI() {
+      if (!creativeDebugMode) return;
+      const onRoot = (historyStack[historyStack.length - 1] === 'root');
+      document.getElementById('goHomeCalibBtn').style.display = onRoot ? 'none' : 'inline-block';
+
+      const slidersHost = document.getElementById('calibSliders');
+      slidersHost.innerHTML = '';
+
+      const fields = [
+        { key: 'margeHaut',       label: 'Haut (%)',    min: 0,  max: 45,  step: 0.5 },
+        { key: 'margeBas',        label: 'Bas (%)',     min: 55, max: 100, step: 0.5 },
+        { key: 'margeGauche',     label: 'Gauche (%)',  min: 0,  max: 20,  step: 0.5 },
+        { key: 'margeDroite',     label: 'Droite (%)',  min: 0,  max: 20,  step: 0.5 },
+        { key: 'ecartHorizontal', label: 'Écart X (%)', min: 0,  max: 10,  step: 0.1 },
+        { key: 'ecartVertical',   label: 'Écart Y (%)', min: 0,  max: 10,  step: 0.1 }
+      ];
+
+      fields.forEach(f => {
+        const box = document.createElement('div');
+        box.className = 'calibration-item';
+        const lbl = document.createElement('label');
+        const spanVal = document.createElement('span');
+        spanVal.textContent = CREATIVE_ROOT_MARGINS[f.key];
+        lbl.innerHTML = creativeEscapeHtml(f.label);
+        lbl.appendChild(spanVal);
+
+        const input = document.createElement('input');
+        input.type = 'range';
+        input.min = f.min;
+        input.max = f.max;
+        input.step = f.step;
+        input.value = CREATIVE_ROOT_MARGINS[f.key];
+        input.addEventListener('input', () => {
+          CREATIVE_ROOT_MARGINS[f.key] = parseFloat(input.value);
+          spanVal.textContent = CREATIVE_ROOT_MARGINS[f.key];
+          if (DATA && DATA.root) {
+            DATA.root.zones = creativeBuildRootZones();
+          }
+          creativeUpdateCalibOutput();
+          if (historyStack[historyStack.length - 1] === 'root' && DATA && DATA.root) {
+            creativeDrawZones(DATA.root.zones);
+          }
+        });
+
+        box.appendChild(lbl);
+        box.appendChild(input);
+        slidersHost.appendChild(box);
+      });
+
+      creativeUpdateCalibOutput();
+    }
+
+    function creativeUpdateCalibOutput() {
+      document.getElementById('calibOutput').value =
+        'const CREATIVE_ROOT_MARGINS = { margeGauche: ' + CREATIVE_ROOT_MARGINS.margeGauche +
+        ', margeDroite: ' + CREATIVE_ROOT_MARGINS.margeDroite +
+        ', margeHaut: ' + CREATIVE_ROOT_MARGINS.margeHaut +
+        ', margeBas: ' + CREATIVE_ROOT_MARGINS.margeBas +
+        ', ecartHorizontal: ' + CREATIVE_ROOT_MARGINS.ecartHorizontal +
+        ', ecartVertical: ' + CREATIVE_ROOT_MARGINS.ecartVertical + ' };';
+    }
+
+    function creativeCopyCalibConfig() {
+      const out = document.getElementById('calibOutput');
+      const btn = document.getElementById('copyCalibBtn');
+      out.select();
+
+      function markCopied() {
+        btn.textContent = 'Copié !';
+        setTimeout(() => { btn.textContent = 'Copier'; }, 1400);
+      }
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(out.value).then(markCopied).catch(() => {
+          document.execCommand('copy');
+          markCopied();
+        });
+      } else {
+        document.execCommand('copy');
+        markCopied();
+      }
+    }
+
+    // =========================================================================
+    // CLAVIER, SWIPE TACTILE, LIENS PROFONDS (?stack=) & SYNCHRO JSONP
+    // =========================================================================
+    document.addEventListener('keydown', e => {
+      if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+      const zoomModal = document.getElementById('zoomModal');
+      if (zoomModal && window.getComputedStyle(zoomModal).display !== 'none') return;
+      const currentNode = DATA && DATA[historyStack[historyStack.length - 1]];
+      if (currentNode && currentNode.type === 'fiche') {
+        if (e.key === 'ArrowLeft') navigateSibling(-1);
+        else if (e.key === 'ArrowRight') navigateSibling(1);
+        else if (e.key === 'Escape') goBack();
+      } else if (e.key === 'Escape' && historyStack.length > 1) {
+        goBack();
+      }
+    });
 
     (function initSwipe() {
       const container = document.getElementById('viewerContainer');
       let sx = 0, sy = 0, multi = false;
       container.addEventListener('touchstart', e => {
-        if (e.touches.length > 1) { multi = true; return; }
-        multi = false; sx = e.touches[0].clientX; sy = e.touches[0].clientY;
+        const currentNode = DATA && DATA[historyStack[historyStack.length - 1]];
+        if (!currentNode || currentNode.type !== 'fiche' || e.touches.length > 1) {
+          multi = true;
+          return;
+        }
+        multi = false;
+        sx = e.touches[0].clientX;
+        sy = e.touches[0].clientY;
       }, { passive: true });
       container.addEventListener('touchend', e => {
-        if (multi || !e.changedTouches.length || historyStack.length !== 3) return;
-        const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
-        if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.4) navigateSibling(dx < 0 ? 1 : -1);
+        const currentNode = DATA && DATA[historyStack[historyStack.length - 1]];
+        if (!currentNode || currentNode.type !== 'fiche' || multi || !e.changedTouches.length) return;
+        const dx = e.changedTouches[0].clientX - sx;
+        const dy = e.changedTouches[0].clientY - sy;
+        if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+          navigateSibling(dx < 0 ? 1 : -1);
+        }
       }, { passive: true });
     })();
 
+    function creativeResolveNodeKey(rawKey) {
+      if (!rawKey || !DATA) return null;
+      if (DATA[rawKey]) return rawKey;
+
+      if (/^\d{1,3}$/.test(rawKey)) {
+        const candidate = 'fiche_' + creativePad3(parseInt(rawKey, 10));
+        if (DATA[candidate]) return candidate;
+      }
+      return null;
+    }
+
     function applyStackFromUrl() {
       const stackParam = new URLSearchParams(window.location.search).get('stack');
-      if (stackParam) {
-        const parts = stackParam.split(',').map(s => s.trim()).filter(Boolean);
-        if (parts.length && DATA[parts[parts.length - 1]]) {
-          historyStack = parts.filter(k => Boolean(DATA[k]));
-          if (!historyStack.length) historyStack = ['root'];
-        }
+      if (!stackParam) return;
+      const resolved = stackParam
+        .split(',')
+        .map(s => creativeResolveNodeKey(s.trim()))
+        .filter(Boolean);
+      if (!resolved.length) return;
+
+      const lastKey = resolved[resolved.length - 1];
+      const lastNode = DATA[lastKey];
+      if (lastNode && lastNode.type === 'fiche' && resolved.length < 3 && lastNode.parentThemeKey) {
+        historyStack = ['root', lastNode.parentThemeKey, lastKey];
+      } else {
+        historyStack = resolved;
+        if (historyStack[0] !== 'root') historyStack.unshift('root');
       }
     }
 
@@ -796,7 +1752,11 @@
       if (!forceRefresh) {
         const cached = localStorage.getItem(STORAGE_KEY);
         if (cached) {
-          try { CATALOGS = JSON.parse(cached); ensurePosesCatalog(); renderCatalog(); } catch (e) {}
+          try {
+            CATALOGS = JSON.parse(cached);
+            ensurePosesCatalog();
+            renderCatalog();
+          } catch (e) {}
         }
       }
       try {
@@ -808,25 +1768,38 @@
           renderCatalog();
         }
       } catch (err) {
-        if (!CATALOGS) { ensurePosesCatalog(); renderCatalog(); }
+        if (!CATALOGS) {
+          ensurePosesCatalog();
+          renderCatalog();
+        }
       } finally {
         if (syncBtn) syncBtn.textContent = '↻ Synchro';
       }
     }
 
-    let urlStackApplied = false;
     function renderCatalog() {
       ensurePosesCatalog();
-      const catObj = CATALOGS[CURRENT_CATALOG_KEY] || { title: DEFAULT_PAGE_TITLE, data: CURRENT_CATALOG_KEY === 'poses' ? POSES_FALLBACK_DATA : {} };
+      const catObj = (CATALOGS && CATALOGS[CURRENT_CATALOG_KEY]) || {
+        title: DEFAULT_PAGE_TITLE,
+        data: CURRENT_CATALOG_KEY === 'poses' ? POSES_FALLBACK_DATA : {}
+      };
       SHEET_DATA = catObj.data || {};
+      creativeUpdateWarningBanner();
       DATA = buildCatalogData();
       if (!urlStackApplied) {
         urlStackApplied = true;
         applyStackFromUrl();
       }
-      const targetKey = DATA[historyStack[historyStack.length - 1]] ? historyStack[historyStack.length - 1] : 'root';
-      render(targetKey);
+      const lastKey = historyStack[historyStack.length - 1];
+      const targetKey = (DATA && DATA[lastKey]) ? lastKey : 'root';
+      if (targetKey === 'root') historyStack = ['root'];
+      render(targetKey, false);
     }
+
+    if (/[?&]debug=1\b/i.test(window.location.search)) {
+      creativeDebugMode = true;
+    }
+    creativeSyncCalibrationUi();
 
     setupPwaInstall();
     initZoomGestures();
