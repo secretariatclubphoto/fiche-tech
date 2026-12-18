@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="PORTRAITS — I2K">
-  <title>PORTRAITS STUDIO — FICHES TECHNIQUES</title>
+  <title>PORTRAITS STUDIO — V1.0</title>
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
   <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png">
@@ -18,31 +18,450 @@
   <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./shared.css">
   <style>
-    .portrait-tip-box {
-      display: none;
-      margin: 12px 14px 4px 14px;
-      padding: 12px 14px;
-      background: var(--bg-box);
-      border: 1px solid var(--border);
-      border-left: 4px solid var(--accent);
-      border-radius: 10px;
-      text-align: left;
-      color: var(--text-main);
-      font-size: 13.5px;
-      line-height: 1.45;
+    /* Compléments Portraits Studio V1.0 alignés sur PortraitVisu.html & compatibles 3 thèmes */
+    .viewer-card {
+      border-left: 5px solid var(--club-blue, #1a73e8);
+      border-radius: 12px;
+      overflow: hidden;
     }
-    .portrait-tip-title {
-      font-family: 'Oswald', sans-serif;
+    body.theme-night .viewer-card {
+      border-left-color: var(--accent, #ef4444);
+    }
+
+    .warning-banner {
+      display: none;
+      background-color: #fef3c7;
+      color: #92400e;
+      padding: 7px 12px;
       font-size: 13px;
-      font-weight: 700;
+      text-align: center;
+      border-bottom: 1px solid #fcd34d;
+    }
+    body.theme-night .warning-banner {
+      background-color: #1a0303;
+      color: #fca5a5;
+      border-bottom-color: rgba(239, 68, 68, 0.35);
+    }
+
+    /* Bandeau clignotant (rouge exclusivement en mode Nuit) */
+    @keyframes blinkBannerPortrait {
+      0%, 49% {
+        background-color: #38bdf8;
+        color: #ffffff;
+      }
+      50%, 100% {
+        background-color: #ffffff;
+        color: #0284c7;
+      }
+    }
+    @keyframes blinkBannerPortraitNight {
+      0%, 49% {
+        background-color: #7f1d1d;
+        color: #fca5a5;
+      }
+      50%, 100% {
+        background-color: #1a0303;
+        color: #ef4444;
+      }
+    }
+    .top-banner {
+      width: 100%;
+      padding: 8px 12px;
+      text-align: center;
+      font-weight: 600;
+      font-size: 22px;
+      letter-spacing: 0.5px;
       text-transform: uppercase;
-      letter-spacing: 0.4px;
-      color: var(--accent);
+      border-bottom: 1px solid #bae6fd;
+      animation: blinkBannerPortrait 1.8s infinite;
+    }
+    body.theme-night .top-banner {
+      border-bottom-color: rgba(239, 68, 68, 0.28);
+      animation: blinkBannerPortraitNight 1.8s infinite;
+    }
+    .top-banner.static-mode {
+      animation: none;
+      background-color: var(--bg-bar, #0f172a);
+      color: #38bdf8;
+      border-bottom: 1px solid var(--border, #1e293b);
+      font-size: 18px;
+    }
+    body.theme-highkey .top-banner.static-mode {
+      color: #0055a5;
+    }
+    body.theme-night .top-banner.static-mode {
+      color: #ef4444;
+      border-bottom-color: rgba(239, 68, 68, 0.28);
+    }
+
+    /* Barre interne (retour aux 5 catégories + compteur 1 / N) */
+    .portrait-nav-strip {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 8px 12px;
+      background-color: var(--bg-bar, #0f172a);
+      border-bottom: 1px solid var(--border, rgba(255, 255, 255, 0.12));
+    }
+    .portrait-btn {
+      padding: 7px 14px;
+      font-family: 'Oswald', sans-serif;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      background-color: #1a73e8;
+      color: #ffffff;
+      border: none;
+      border-radius: 6px;
+      touch-action: manipulation;
+      transition: background-color 0.15s, transform 0.12s;
+      min-height: 38px;
+    }
+    .portrait-btn:hover, .portrait-btn:active {
+      background-color: #1557b0;
+    }
+    .portrait-btn-secondary {
+      background-color: #334155;
+      color: #f8fafc;
+    }
+    .portrait-btn-secondary:hover, .portrait-btn-secondary:active {
+      background-color: #1e293b;
+    }
+    .portrait-btn-outline {
+      background-color: var(--accent-soft, rgba(56, 189, 248, 0.16));
+      color: #38bdf8;
+      border: 1px solid rgba(56, 189, 248, 0.45);
+    }
+    .portrait-btn-outline:hover, .portrait-btn-outline:active {
+      background-color: rgba(56, 189, 248, 0.28);
+    }
+    body.theme-highkey .portrait-btn-outline {
+      background-color: #e0f2fe;
+      color: #0369a1;
+      border-color: #7dd3fc;
+    }
+    body.theme-night .portrait-btn,
+    body.theme-night .portrait-btn-secondary {
+      background-color: #7f1d1d;
+      color: #fca5a5;
+    }
+    body.theme-night .portrait-btn-outline {
+      background-color: rgba(220, 38, 38, 0.12);
+      color: #fca5a5;
+      border-color: rgba(239, 68, 68, 0.4);
+    }
+    #ficheCounter {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-main, #f3f4f6);
+      background: var(--bg-box, rgba(255, 255, 255, 0.08));
+      border: 1px solid var(--border, rgba(255, 255, 255, 0.14));
+      padding: 3px 10px;
+      border-radius: 999px;
+      display: none;
+    }
+
+    /* Overlay de chargement & zones cliquables en mode calibration */
+    .loading-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.74);
+      color: #f1f5f9;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      letter-spacing: 0.5px;
+      z-index: 15;
+    }
+    body.theme-night .loading-overlay {
+      background: rgba(10, 2, 2, 0.84);
+      color: #fca5a5;
+    }
+    .empty-fiche-box {
+      padding: 48px 20px;
+      color: var(--text-main, #e5e7eb);
+      font-size: 16px;
+      background: var(--bg-card, #111827);
+      text-align: center;
+    }
+    body.theme-night .hotspot:hover,
+    body.theme-night .hotspot:active {
+      fill: rgba(239, 68, 68, 0.24);
+      stroke: #ef4444;
+    }
+    .debug-hotspots .hotspot {
+      fill: rgba(56, 189, 248, 0.28);
+      stroke: #ef4444;
+      stroke-width: 2;
+      stroke-dasharray: 4 2;
+    }
+    .debug-label {
+      fill: #ffffff;
+      font-size: 3.6px;
+      font-weight: 600;
+      text-anchor: middle;
+      dominant-baseline: middle;
+      pointer-events: none;
+      paint-order: stroke;
+      stroke: #000000;
+      stroke-width: 0.8px;
+    }
+
+    /* Encadré pédagogique "Consigne studio" + bouton HD Drive sous la fiche */
+    .fiche-details-bar {
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+      padding: 12px 16px;
+      background-color: var(--bg-card, #1e293b);
+      border-top: 1px solid var(--border, #334155);
+      text-align: left;
+    }
+    .fiche-actions-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .drive-link-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 7px 14px;
+      min-height: 38px;
+      background-color: #0284c7;
+      color: #ffffff;
+      text-decoration: none;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      touch-action: manipulation;
+    }
+    .drive-link-btn:hover, .drive-link-btn:active {
+      background-color: #0369a1;
+    }
+    body.theme-night .drive-link-btn {
+      background-color: #7f1d1d;
+      color: #fca5a5;
+    }
+    .tip-panel {
+      display: none;
+      padding: 12px 14px;
+      background-color: var(--bg-bar, #0f172a);
+      border-left: 4px solid #38bdf8;
+      border-radius: 6px;
+      color: var(--text-main, #e2e8f0);
+      font-size: 14px;
+      line-height: 1.45;
+      letter-spacing: 0.2px;
+      white-space: pre-line;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    body.theme-night .tip-panel {
+      border-left-color: #ef4444;
+    }
+    .tip-panel strong {
+      font-family: 'Oswald', sans-serif;
+      color: #38bdf8;
+      display: block;
       margin-bottom: 4px;
+      text-transform: uppercase;
+      font-size: 13px;
+      letter-spacing: 0.4px;
+    }
+    body.theme-highkey .tip-panel strong {
+      color: #0055a5;
+    }
+    body.theme-night .tip-panel strong {
+      color: #ef4444;
+    }
+
+    /* Grille de miniatures (350px min sur PC, 1 colonne sur mobile) */
+    .thumbs-grid {
+      display: none;
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 350px), 1fr));
+      gap: 18px;
+      padding: 18px;
+      background-color: var(--bg-card, #111827);
+      text-align: left;
+    }
+    .thumbs-empty {
+      grid-column: 1 / -1;
+      padding: 48px 20px;
+      color: var(--text-main, #e5e7eb);
+      font-size: 16px;
+      background: var(--bg-card, #111827);
+      text-align: center;
+    }
+    .thumb-card {
+      background: var(--bg-box, #1f2937);
+      border: 1px solid var(--border, #374151);
+      border-radius: 10px;
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.15s, border-color 0.15s, box-shadow 0.15s;
+      display: flex;
+      flex-direction: column;
+      touch-action: manipulation;
+    }
+    .thumb-card:hover, .thumb-card:active {
+      transform: translateY(-3px);
+      border-color: #38bdf8;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.42);
+    }
+    body.theme-night .thumb-card:hover,
+    body.theme-night .thumb-card:active {
+      border-color: #ef4444;
+    }
+    .thumb-card.is-missing {
+      border-style: dashed;
+      border-color: #64748b;
+    }
+    .thumb-media {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      background: var(--bg-bar, #0f172a);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .thumb-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
       display: block;
     }
-    .portrait-all-btn {
-      margin-left: auto;
+    .thumb-badge {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      z-index: 2;
+      background: rgba(15, 23, 42, 0.88);
+      color: #38bdf8;
+      font-size: 14px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 5px;
+    }
+    body.theme-night .thumb-badge {
+      background: rgba(26, 3, 3, 0.92);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.4);
+    }
+    .thumb-placeholder {
+      color: var(--text-muted, #9ca3af);
+      font-size: 14px;
+      padding: 12px;
+      text-align: center;
+    }
+    .thumb-caption {
+      padding: 10px 12px;
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text-main, #f3f4f6);
+      line-height: 1.25;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    /* Panneau de calibration des grilles 3x2 et 2x2 (masqué par défaut) */
+    .calibration-panel {
+      display: none;
+      background-color: var(--bg-bar, #0f172a);
+      border-top: 2px solid #ef4444;
+      padding: 12px 14px;
+      color: var(--text-main, #f1f5f9);
+      text-align: left;
+      font-size: 13px;
+    }
+    .calibration-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 8px 14px;
+      margin: 8px 0 10px 0;
+    }
+    .calibration-item label {
+      display: flex;
+      justify-content: space-between;
+      color: var(--text-muted, #cbd5e1);
+      margin-bottom: 2px;
+    }
+    .calibration-item input[type="range"] {
+      width: 100%;
+    }
+    .calib-hint {
+      color: var(--text-muted, #94a3b8);
+      font-size: 12px;
+      margin-bottom: 6px;
+    }
+    .calibration-output {
+      flex: 1;
+      min-width: 220px;
+      background: var(--bg-card, #1e293b);
+      color: #38bdf8;
+      border: 1px solid var(--border, #334155);
+      border-radius: 6px;
+      padding: 6px 8px;
+      font-family: monospace;
+      font-size: 16px;
+    }
+    body.theme-night .calibration-output {
+      color: #fca5a5;
+    }
+
+    .viewer-footer {
+      position: relative;
+      padding-right: 36px;
+    }
+    .calib-toggle {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: transparent;
+      color: var(--text-muted, #64748b);
+      border: none;
+      padding: 6px 8px;
+      font-size: 14px;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    .calib-toggle:hover {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-main, #e2e8f0);
+      border-radius: 4px;
+    }
+
+    /* Adaptation Smartphone */
+    @media (max-width: 600px) {
+      .top-banner {
+        font-size: 18px;
+        padding: 6px 8px;
+      }
+      .top-banner.static-mode {
+        font-size: 15px;
+      }
+      .thumbs-grid {
+        grid-template-columns: 1fr;
+        gap: 14px;
+        padding: 12px;
+      }
+      .thumb-caption {
+        font-size: 15px;
+      }
+      .portrait-btn,
+      .drive-link-btn {
+        padding: 6px 11px;
+        font-size: 13px;
+      }
     }
   </style>
 </head>
@@ -52,7 +471,7 @@
       <div class="brand">
         <span class="brand-badge">I2K</span>
         <div class="brand-titles">
-          <span class="brand-title">PORTRAITS STUDIO</span>
+          <span class="brand-title">PORTRAITS STUDIO — V1.0</span>
           <span class="brand-sub" id="headerSub">5 Catégories • 20 Thèmes • 204 Portraits</span>
         </div>
       </div>
@@ -98,10 +517,17 @@
 
       <h1 class="subview-heading" id="breadcrumb">PORTRAITS STUDIO</h1>
 
-      <div class="viewer-card">
+      <div class="viewer-card" id="mainWrapper">
+        <div class="warning-banner" id="warningBanner"></div>
         <div class="top-banner" id="topBanner">CLIQUEZ SUR UNE CATÉGORIE</div>
 
+        <div class="portrait-nav-strip" id="portraitNavBar">
+          <button type="button" class="portrait-btn portrait-btn-secondary" id="portraitRootBtn" onclick="portraitShowHome()">Catégories Portraits</button>
+          <span id="ficheCounter"></span>
+        </div>
+
         <div class="container" id="viewerContainer">
+          <div class="loading-overlay" id="loadingOverlay">Chargement de l'image…</div>
           <button type="button" class="side-arrow" id="prevBtn" onclick="navigateSibling(-1)" title="Fiche précédente">‹</button>
           <img id="mainImage" src="" alt="Fiche portrait studio - Photo Club Image 2000">
           <svg id="overlay" viewBox="0 0 100 100" preserveAspectRatio="none"></svg>
@@ -109,16 +535,34 @@
           <div class="empty-fiche-box" id="emptyFicheBox" style="display:none;"></div>
         </div>
 
-        <div class="portrait-tip-box" id="portraitTipBox">
-          <span class="portrait-tip-title">Comment réaliser ce portrait</span>
-          <span id="portraitTipText"></span>
+        <div class="fiche-details-bar" id="ficheDetailsBar">
+          <div class="fiche-actions-row">
+            <button type="button" class="portrait-btn portrait-btn-outline" id="toggleTipBtn" onclick="portraitToggleTipPanel()">Comment réaliser ce portrait</button>
+            <a class="drive-link-btn" id="openDriveLink" href="#" target="_blank" rel="noopener">Ouvrir la fiche HD dans Drive</a>
+          </div>
+          <div class="tip-panel" id="tipPanel">
+            <strong>Consigne studio</strong>
+            <span id="tipContent"></span>
+          </div>
         </div>
 
         <div class="thumbs-grid" id="thumbsGrid"></div>
 
+        <div class="calibration-panel" id="calibrationPanel">
+          <strong>Calibration des zones cliquables (<span id="calibTargetName">Accueil 3×2 (0- debut)</span>)</strong>
+          <div class="calibration-grid" id="calibSliders"></div>
+          <div class="calib-hint">À remplacer dans ce fichier HTML : bloc home / category dans const PORTRAIT_GRID_CONFIG (identique à GRID_CONFIG dans PortraitVisu.html)</div>
+          <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+            <input type="text" class="calibration-output" id="calibOutput" readonly>
+            <button type="button" class="portrait-btn portrait-btn-outline" id="copyCalibBtn" onclick="portraitCopyCalibConfig()">Copier</button>
+            <button type="button" class="portrait-btn portrait-btn-secondary" id="goHomeCalibBtn" onclick="portraitShowHome()" style="display:none;">Voir l'accueil</button>
+          </div>
+        </div>
+
         <div class="viewer-footer">
           <span id="swipeHint">Glissez à gauche/droite pour feuilleter</span>
           <span>Photo Club Image 2000</span>
+          <button type="button" class="calib-toggle" id="calibToggleBtn" onclick="portraitToggleCalibration()" title="Calibrer les zones cliquables">⚙</button>
         </div>
       </div>
     </main>
@@ -208,6 +652,11 @@
       }
     ];
 
+    /**
+     * Coordonnées (en %) des grilles cliquables (identiques à PortraitVisu.html V1.0).
+     * - home     : 0- debut.jpeg (3 colonnes × 2 lignes, case 6 "Astuce portrait" désactivée)
+     * - category : 1- à 5-.jpeg  (2 colonnes × 2 lignes : les 4 thèmes de chaque catégorie)
+     */
     const PORTRAIT_GRID_CONFIG = {
       home: {
         top: 16.5,
@@ -232,6 +681,36 @@
         disabledCells: []
       }
     };
+
+    const PORTRAIT_IMAGE_CACHE = {};
+    let portraitActiveRequestId = 0;
+    let portraitDebugMode = false;
+    let portraitCurrentNorm = null;
+    let portraitMetaWarnings = { error: '', guideWarning: '' };
+    let urlStackApplied = false;
+
+    // =========================================================================
+    // UTILITAIRES & NORMALISATION DES DONNÉES PORTRAITS
+    // =========================================================================
+    function portraitEscapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function portraitIsSafeHttpUrl(url) {
+      return typeof url === 'string' && /^https?:\/\//i.test(url.trim());
+    }
+
+    function portraitDriveThumb(id, sizePx) {
+      const sz = sizePx || 800;
+      return (typeof driveImg === 'function')
+        ? driveImg(id, sz)
+        : ('https://drive.google.com/thumbnail?id=' + encodeURIComponent(id) + '&sz=w' + sz);
+    }
 
     function pad3Portrait(num) {
       let s = String(num || 0);
@@ -269,13 +748,28 @@
           homeId: HOME_PORTRAIT_FALLBACK_ID,
           homeDataUrl: '',
           categories: fallbackCats,
-          navMap: {}
+          navMap: {},
+          _error: '',
+          guideWarning: ''
         };
       }
 
       const sourceData = (rawCatObj.data && typeof rawCatObj.data === 'object' && !rawCatObj.data._error)
         ? rawCatObj.data
         : rawCatObj;
+
+      const metaError = (
+        rawCatObj._error ||
+        (rawCatObj.data && rawCatObj.data._error) ||
+        ''
+      );
+      const metaWarning = (
+        rawCatObj.guideWarning ||
+        sourceData.guideWarning ||
+        (sourceData._meta && sourceData._meta.guideWarning) ||
+        (rawCatObj._meta && rawCatObj._meta.guideWarning) ||
+        ''
+      );
 
       const navMap = (rawCatObj.navMap && typeof rawCatObj.navMap === 'object')
         ? rawCatObj.navMap
@@ -347,21 +841,20 @@
         homeId: homeId,
         homeDataUrl: homeDataUrl,
         categories: categories,
-        navMap: navMap
+        navMap: navMap,
+        _error: metaError,
+        guideWarning: metaWarning
       };
     }
 
-    function buildPortraitsData() {
-      const catBlock = (CATALOGS && (CATALOGS.portraits || CATALOGS.portrait)) || null;
-      const norm = normalizePortraitPayload(catBlock);
-      const data = {};
-
-      const homeZones = computePortraitCells(PORTRAIT_GRID_CONFIG.home)
+    function portraitBuildHomeZones(norm) {
+      return computePortraitCells(PORTRAIT_GRID_CONFIG.home)
         .filter(cell => !cell.disabled && norm.categories[cell.num - 1])
         .map(cell => {
           const cat = norm.categories[cell.num - 1];
           return {
             id: 'cat_' + cat.index,
+            num: cell.num,
             code: cat.index + '-0',
             label: cat.index + '- ' + cat.label,
             x: cell.x,
@@ -370,6 +863,57 @@
             h: cell.h
           };
         });
+    }
+
+    function portraitBuildCategoryZones(cat) {
+      return computePortraitCells(PORTRAIT_GRID_CONFIG.category)
+        .filter(cell => !cell.disabled && cat.themes[cell.num - 1])
+        .map(cell => {
+          const th = cat.themes[cell.num - 1];
+          const themeKey = 'theme_' + cat.index + '_' + th.index;
+          return {
+            id: themeKey,
+            num: cell.num,
+            code: cat.index + '-' + th.index,
+            label: th.index + '- ' + th.label + ' (' + th.fiches.length + ' fiches)',
+            x: cell.x,
+            y: cell.y,
+            w: cell.w,
+            h: cell.h
+          };
+        });
+    }
+
+    function portraitRebuildAllGridZones() {
+      if (!portraitCurrentNorm || !DATA) return;
+      if (DATA.root) {
+        DATA.root.zones = portraitBuildHomeZones(portraitCurrentNorm);
+      }
+      portraitCurrentNorm.categories.forEach(cat => {
+        const catKey = 'cat_' + cat.index;
+        if (DATA[catKey]) {
+          DATA[catKey].zones = portraitBuildCategoryZones(cat);
+        }
+      });
+    }
+
+    // =========================================================================
+    // CONSTRUCTION DE L'ARBORESCENCE (0-0 -> 5 CATÉGORIES -> 20 THÈMES -> FICHES)
+    // =========================================================================
+    function buildPortraitsData() {
+      const catBlock = (CATALOGS && (CATALOGS.portraits || CATALOGS.portrait)) || null;
+      const norm = normalizePortraitPayload(catBlock);
+      portraitCurrentNorm = norm;
+      portraitMetaWarnings = {
+        error: norm._error || '',
+        guideWarning: norm.guideWarning || ''
+      };
+
+      const data = {};
+
+      if (norm.homeDataUrl && norm.homeId && !PORTRAIT_IMAGE_CACHE[norm.homeId]) {
+        PORTRAIT_IMAGE_CACHE[norm.homeId] = norm.homeDataUrl;
+      }
 
       data.root = {
         type: 'root',
@@ -377,34 +921,18 @@
         title: (catBlock && catBlock.title) || DEFAULT_PAGE_TITLE,
         imageId: norm.homeId,
         dataUrl: norm.homeDataUrl || '',
-        zones: homeZones,
+        zones: portraitBuildHomeZones(norm),
         fiches: []
       };
 
-      const catCells = computePortraitCells(PORTRAIT_GRID_CONFIG.category);
-
       norm.categories.forEach(cat => {
         const catKey = 'cat_' + cat.index;
+        const catLabel = cat.index + '- ' + cat.label;
         const allCatFiches = [];
-
-        const themeZones = catCells
-          .filter(cell => !cell.disabled && cat.themes[cell.num - 1])
-          .map(cell => {
-            const th = cat.themes[cell.num - 1];
-            const themeKey = 'theme_' + cat.index + '_' + th.index;
-            return {
-              id: themeKey,
-              code: cat.index + '-' + th.index,
-              label: th.index + '- ' + th.label + ' (' + th.fiches.length + ' fiches)',
-              x: cell.x,
-              y: cell.y,
-              w: cell.w,
-              h: cell.h
-            };
-          });
 
         cat.themes.forEach(th => {
           const themeKey = 'theme_' + cat.index + '_' + th.index;
+          const themeLabel = th.index + '- ' + th.label;
           const themeFiches = th.fiches.map(f => {
             const ficheKey = 'fiche_' + f.code + '_' + cat.index + '_' + th.index;
             const ficheObj = {
@@ -419,6 +947,10 @@
               tip: f.tip || '',
               catIndex: cat.index,
               themeIndex: th.index,
+              catKey: catKey,
+              themeKey: themeKey,
+              catLabel: catLabel,
+              themeLabel: themeLabel,
               zones: [],
               fiches: []
             };
@@ -430,7 +962,9 @@
           data[themeKey] = {
             type: 'theme',
             code: cat.index + '-' + th.index,
-            title: cat.index + '- ' + cat.label + ' › ' + th.index + '- ' + th.label + ' (' + themeFiches.length + ' fiches)',
+            title: catLabel + ' › ' + themeLabel + ' (' + themeFiches.length + ' fiches)',
+            catLabel: catLabel,
+            themeLabel: themeLabel,
             imageId: cat.driveId || '',
             dataUrl: cat.dataUrl || '',
             catIndex: cat.index,
@@ -445,7 +979,8 @@
         data[allCatKey] = {
           type: 'allCategory',
           code: cat.index + '-all',
-          title: cat.index + '- ' + cat.label + ' — Toutes les fiches (' + allCatFiches.length + ')',
+          title: catLabel + ' — Toutes les fiches (' + allCatFiches.length + ')',
+          catLabel: catLabel,
           imageId: cat.driveId || '',
           dataUrl: cat.dataUrl || '',
           catIndex: cat.index,
@@ -456,13 +991,14 @@
         data[catKey] = {
           type: 'category',
           code: cat.index + '-0',
-          title: cat.index + '- ' + cat.label,
+          title: catLabel,
+          catLabel: catLabel,
           imageId: cat.driveId || '',
           dataUrl: cat.dataUrl || '',
           catIndex: cat.index,
           allCategoryKey: allCatKey,
           totalFiches: allCatFiches.length,
-          zones: themeZones,
+          zones: portraitBuildCategoryZones(cat),
           fiches: []
         };
       });
@@ -470,6 +1006,9 @@
       return data;
     }
 
+    // =========================================================================
+    // FAVORIS (COMPATIBLE AVEC LE PORTAIL PHOTO CLUB IMAGE 2000)
+    // =========================================================================
     function getCurrentFavId() {
       if (historyStack.length < 2) return null;
       return CURRENT_CATALOG_KEY + '::' + historyStack[historyStack.length - 1];
@@ -478,7 +1017,10 @@
     function updateFavoriteButton() {
       const btn = document.getElementById('favToggleBtn');
       const favId = getCurrentFavId();
-      if (!favId) { btn.style.display = 'none'; return; }
+      if (!favId) {
+        btn.style.display = 'none';
+        return;
+      }
       btn.style.display = 'inline-block';
       const exists = getFavorites().some(f => f.id === favId);
       btn.classList.toggle('active', exists);
@@ -491,7 +1033,7 @@
       const nodeKey = historyStack[historyStack.length - 1];
       const node = DATA[nodeKey];
       if (!node) return;
-      let favs = getFavorites();
+      const favs = getFavorites();
       const idx = favs.findIndex(f => f.id === favId);
       if (idx >= 0) {
         favs.splice(idx, 1);
@@ -499,7 +1041,7 @@
         favs.unshift({
           id: favId,
           catalogKey: CURRENT_CATALOG_KEY,
-          catalogTitle: (CATALOGS && CATALOGS[CURRENT_CATALOG_KEY] && CATALOGS[CURRENT_CATALOG_KEY].title) || DEFAULT_PAGE_TITLE,
+          catalogTitle: (CATALOGS && (CATALOGS.portraits || CATALOGS.portrait) && ((CATALOGS.portraits || CATALOGS.portrait).title)) || DEFAULT_PAGE_TITLE,
           title: node.title,
           stack: historyStack.slice()
         });
@@ -513,9 +1055,294 @@
         return nodeOrItem.dataUrl;
       }
       if (nodeOrItem && nodeOrItem.imageId) {
-        return driveImg(nodeOrItem.imageId, sizePx || 1600);
+        return portraitDriveThumb(nodeOrItem.imageId, sizePx || 1600);
       }
       return '';
+    }
+
+    // =========================================================================
+    // AIDES D'AFFICHAGE & CHARGEMENT D'IMAGE RÉSILIENT
+    // =========================================================================
+    function portraitUpdateWarningBanner() {
+      const warn = document.getElementById('warningBanner');
+      if (portraitMetaWarnings.error) {
+        warn.style.display = 'block';
+        warn.textContent = 'Erreur de chargement (mode secours actif) : ' + portraitMetaWarnings.error;
+      } else if (portraitMetaWarnings.guideWarning) {
+        warn.style.display = 'block';
+        warn.textContent = 'Info : ' + portraitMetaWarnings.guideWarning;
+      } else {
+        warn.style.display = 'none';
+        warn.textContent = '';
+      }
+    }
+
+    function portraitSetBanner(text, isStatic) {
+      const banner = document.getElementById('topBanner');
+      banner.style.display = 'block';
+      banner.textContent = text;
+      banner.classList.toggle('static-mode', Boolean(isStatic));
+    }
+
+    function portraitSetLoading(isLoading) {
+      document.getElementById('loadingOverlay').style.display = isLoading ? 'flex' : 'none';
+    }
+
+    function portraitHideFicheControls() {
+      document.getElementById('prevBtn').style.display = 'none';
+      document.getElementById('nextBtn').style.display = 'none';
+      document.getElementById('ficheCounter').style.display = 'none';
+      document.getElementById('ficheDetailsBar').style.display = 'none';
+      document.getElementById('tipPanel').style.display = 'none';
+      document.getElementById('swipeHint').style.visibility = 'hidden';
+    }
+
+    function portraitClearOverlay() {
+      const svg = document.getElementById('overlay');
+      while (svg.firstChild) svg.removeChild(svg.firstChild);
+    }
+
+    function portraitLoadMainImage(driveId, altText, preloadedDataUrl, isRoot) {
+      const img = document.getElementById('mainImage');
+      const emptyBox = document.getElementById('emptyFicheBox');
+      const zoomBtn = document.getElementById('zoomBtn');
+      const requestId = ++portraitActiveRequestId;
+
+      emptyBox.style.display = 'none';
+      img.style.display = 'block';
+      img.onerror = null;
+      img.alt = altText || 'Fiche portrait studio - Photo Club Image 2000';
+
+      const cleanDataUrl = (preloadedDataUrl && String(preloadedDataUrl).trim()) ? String(preloadedDataUrl).trim() : '';
+      if (cleanDataUrl) {
+        if (driveId && !PORTRAIT_IMAGE_CACHE[driveId]) {
+          PORTRAIT_IMAGE_CACHE[driveId] = cleanDataUrl;
+        }
+        portraitSetLoading(false);
+        img.src = cleanDataUrl;
+        zoomBtn.style.display = 'inline-flex';
+        return;
+      }
+
+      if (!driveId) {
+        portraitSetLoading(false);
+        img.style.display = 'none';
+        img.src = '';
+        zoomBtn.style.display = 'none';
+        emptyBox.style.display = 'block';
+        emptyBox.textContent = isRoot
+          ? 'Visuel introuvable dans le catalogue Portraits.'
+          : 'Image non encore ajoutée dans Google Drive pour cette fiche.';
+        return;
+      }
+
+      if (PORTRAIT_IMAGE_CACHE[driveId]) {
+        portraitSetLoading(false);
+        img.src = PORTRAIT_IMAGE_CACHE[driveId];
+        zoomBtn.style.display = 'inline-flex';
+        return;
+      }
+
+      portraitSetLoading(true);
+      zoomBtn.style.display = 'inline-flex';
+
+      const primaryUrl = portraitDriveThumb(driveId, 1600);
+      const lh3Url = 'https://lh3.googleusercontent.com/d/' + encodeURIComponent(driveId) + '=w1600';
+
+      const tester = new Image();
+      tester.onload = function() {
+        if (requestId !== portraitActiveRequestId) return;
+        PORTRAIT_IMAGE_CACHE[driveId] = primaryUrl;
+        img.src = primaryUrl;
+        emptyBox.style.display = 'none';
+        img.style.display = 'block';
+        zoomBtn.style.display = 'inline-flex';
+        portraitSetLoading(false);
+      };
+      tester.onerror = function() {
+        if (requestId !== portraitActiveRequestId) return;
+        const testerFallback = new Image();
+        testerFallback.onload = function() {
+          if (requestId !== portraitActiveRequestId) return;
+          PORTRAIT_IMAGE_CACHE[driveId] = lh3Url;
+          img.src = lh3Url;
+          emptyBox.style.display = 'none';
+          img.style.display = 'block';
+          zoomBtn.style.display = 'inline-flex';
+          portraitSetLoading(false);
+        };
+        testerFallback.onerror = function() {
+          if (requestId !== portraitActiveRequestId) return;
+          portraitSetLoading(false);
+          img.style.display = 'none';
+          img.src = '';
+          zoomBtn.style.display = 'none';
+          emptyBox.style.display = 'block';
+          emptyBox.textContent = isRoot
+            ? "Impossible de charger le visuel d'accueil depuis Drive. Vérifiez les droits de partage."
+            : "Impossible de charger l'image depuis Drive. Vérifiez les droits de partage ou utilisez le lien HD ci-dessous.";
+        };
+        testerFallback.src = lh3Url;
+      };
+      tester.src = primaryUrl;
+    }
+
+    // =========================================================================
+    // ZONES CLIQUABLES (3×2 ACCUEIL / 2×2 CATÉGORIES) & GRILLE DE MINIATURES
+    // =========================================================================
+    function portraitDrawZones(zones, gridMode) {
+      portraitClearOverlay();
+      const svg = document.getElementById('overlay');
+      const ns = 'http://www.w3.org/2000/svg';
+
+      if (portraitDebugMode && gridMode && PORTRAIT_GRID_CONFIG[gridMode]) {
+        const cells = computePortraitCells(PORTRAIT_GRID_CONFIG[gridMode]);
+        const occupiedNums = new Set((zones || []).map(z => z.num));
+        cells.forEach(cell => {
+          if (cell.disabled || !occupiedNums.has(cell.num)) {
+            const dbgRect = document.createElementNS(ns, 'rect');
+            dbgRect.setAttribute('x', cell.x);
+            dbgRect.setAttribute('y', cell.y);
+            dbgRect.setAttribute('width', cell.w);
+            dbgRect.setAttribute('height', cell.h);
+            dbgRect.setAttribute('rx', '1.2');
+            dbgRect.setAttribute('fill', 'rgba(100, 116, 139, 0.28)');
+            dbgRect.setAttribute('stroke', '#94a3b8');
+            dbgRect.setAttribute('stroke-width', '1.5');
+            dbgRect.setAttribute('stroke-dasharray', '4 2');
+            dbgRect.setAttribute('vector-effect', 'non-scaling-stroke');
+            svg.appendChild(dbgRect);
+
+            const dbgTxt = document.createElementNS(ns, 'text');
+            dbgTxt.setAttribute('x', cell.x + cell.w / 2);
+            dbgTxt.setAttribute('y', cell.y + cell.h / 2);
+            dbgTxt.setAttribute('class', 'debug-label');
+            dbgTxt.textContent = cell.num + (cell.disabled ? ' (off)' : '');
+            svg.appendChild(dbgTxt);
+          }
+        });
+      }
+
+      if (!zones || zones.length === 0) return;
+
+      zones.forEach(zone => {
+        const rect = document.createElementNS(ns, 'rect');
+        rect.setAttribute('x', zone.x);
+        rect.setAttribute('y', zone.y);
+        rect.setAttribute('width', zone.w);
+        rect.setAttribute('height', zone.h);
+        rect.setAttribute('rx', '1.2');
+        rect.setAttribute('class', 'hotspot');
+
+        const title = document.createElementNS(ns, 'title');
+        title.textContent = zone.label;
+        rect.appendChild(title);
+
+        rect.addEventListener('click', () => {
+          historyStack.push(zone.id);
+          render(zone.id, false);
+        });
+        svg.appendChild(rect);
+
+        if (portraitDebugMode && zone.num) {
+          const txt = document.createElementNS(ns, 'text');
+          txt.setAttribute('x', zone.x + zone.w / 2);
+          txt.setAttribute('y', zone.y + zone.h / 2);
+          txt.setAttribute('class', 'debug-label');
+          txt.textContent = String(zone.num);
+          svg.appendChild(txt);
+        }
+      });
+    }
+
+    function portraitAttachThumbImage(mediaEl, item) {
+      const thumb = document.createElement('img');
+      thumb.loading = 'lazy';
+      thumb.alt = item.title;
+
+      function showPlaceholder() {
+        if (thumb.parentNode) thumb.remove();
+        const ph = document.createElement('div');
+        ph.className = 'thumb-placeholder';
+        ph.textContent = 'Aperçu indisponible (cliquez pour ouvrir)';
+        mediaEl.appendChild(ph);
+      }
+
+      if (item.dataUrl && String(item.dataUrl).trim() !== '') {
+        thumb.onerror = showPlaceholder;
+        thumb.src = item.dataUrl;
+        mediaEl.appendChild(thumb);
+        return;
+      }
+
+      if (item.imageId && PORTRAIT_IMAGE_CACHE[item.imageId]) {
+        thumb.onerror = showPlaceholder;
+        thumb.src = PORTRAIT_IMAGE_CACHE[item.imageId];
+        mediaEl.appendChild(thumb);
+        return;
+      }
+
+      let step = 0;
+      thumb.onerror = function() {
+        if (step === 0) {
+          step = 1;
+          thumb.src = 'https://lh3.googleusercontent.com/d/' + encodeURIComponent(item.imageId) + '=w800';
+        } else {
+          thumb.onerror = null;
+          showPlaceholder();
+        }
+      };
+      thumb.src = portraitDriveThumb(item.imageId, 800);
+      mediaEl.appendChild(thumb);
+    }
+
+    function renderThumbsGrid(fiches) {
+      const grid = document.getElementById('thumbsGrid');
+      grid.innerHTML = '';
+
+      if (!fiches || fiches.length === 0) {
+        const emptyEl = document.createElement('div');
+        emptyEl.className = 'thumbs-empty';
+        emptyEl.textContent = 'Aucune fiche trouvée dans cette sélection pour le moment.';
+        grid.appendChild(emptyEl);
+        return;
+      }
+
+      fiches.forEach(item => {
+        const hasMedia = Boolean(item.imageId || (item.dataUrl && String(item.dataUrl).trim() !== ''));
+        const card = document.createElement('div');
+        card.className = 'thumb-card' + (hasMedia ? '' : ' is-missing');
+        card.title = item.title;
+        card.onclick = () => {
+          historyStack.push(item.id);
+          render(item.id, true);
+        };
+
+        const media = document.createElement('div');
+        media.className = 'thumb-media';
+
+        const badge = document.createElement('span');
+        badge.className = 'thumb-badge';
+        badge.textContent = '#' + item.code;
+        media.appendChild(badge);
+
+        if (hasMedia) {
+          portraitAttachThumbImage(media, item);
+        } else {
+          const missingPh = document.createElement('div');
+          missingPh.className = 'thumb-placeholder';
+          missingPh.textContent = 'Image à venir dans Drive';
+          media.appendChild(missingPh);
+        }
+
+        const caption = document.createElement('div');
+        caption.className = 'thumb-caption';
+        caption.textContent = item.title;
+
+        card.appendChild(media);
+        card.appendChild(caption);
+        grid.appendChild(card);
+      });
     }
 
     function openAllCategoryFiches() {
@@ -523,87 +1350,42 @@
       const currentNode = DATA[currentKey];
       if (!currentNode || !currentNode.allCategoryKey || !DATA[currentNode.allCategoryKey]) return;
       historyStack.push(currentNode.allCategoryKey);
-      render(currentNode.allCategoryKey);
+      render(currentNode.allCategoryKey, false);
     }
 
-    function updatePortraitTipBox(node) {
-      const box = document.getElementById('portraitTipBox');
-      const txt = document.getElementById('portraitTipText');
-      if (node && node.type === 'fiche' && node.tip && String(node.tip).trim() !== '') {
-        txt.textContent = node.tip;
-        box.style.display = 'block';
-      } else {
-        txt.textContent = '';
-        box.style.display = 'none';
-      }
-    }
-
-    function renderThumbsGrid(fiches) {
-      const grid = document.getElementById('thumbsGrid');
-      grid.innerHTML = '';
-      if (!fiches || !fiches.length) {
-        grid.innerHTML = '<div class="empty-fiche-box" style="display:block;grid-column:1 / -1;">Aucune fiche trouvée dans cette sélection pour le moment.</div>';
-        return;
-      }
-      fiches.forEach(item => {
-        const card = document.createElement('div');
-        card.className = 'thumb-card';
-        card.title = item.title;
-        card.onclick = () => { historyStack.push(item.id); render(item.id); };
-
-        const media = document.createElement('div');
-        media.className = 'thumb-media';
-        const resolvedSrc = resolvePortraitNodeSrc(item, 400);
-        if (resolvedSrc) {
-          const img = document.createElement('img');
-          img.loading = 'lazy';
-          img.alt = item.title;
-          img.onerror = function() {
-            this.onerror = null;
-            if (item.imageId && (!item.dataUrl || this.src !== 'https://lh3.googleusercontent.com/d/' + item.imageId + '=w400')) {
-              this.src = 'https://lh3.googleusercontent.com/d/' + item.imageId + '=w400';
-            } else {
-              this.style.display = 'none';
-              const ph = document.createElement('div');
-              ph.className = 'thumb-placeholder';
-              ph.textContent = 'Portrait #' + item.code + ' — Aperçu indisponible';
-              media.appendChild(ph);
-            }
-          };
-          img.src = resolvedSrc;
-          media.appendChild(img);
-        } else {
-          const ph = document.createElement('div');
-          ph.className = 'thumb-placeholder';
-          ph.textContent = 'Portrait #' + item.code + ' — À ajouter dans Drive';
-          media.appendChild(ph);
-        }
-
-        const caption = document.createElement('div');
-        caption.className = 'thumb-caption';
-        caption.textContent = item.title;
-        card.appendChild(media);
-        card.appendChild(caption);
-        grid.appendChild(card);
-      });
-    }
-
-    function render(nodeKey) {
+    // =========================================================================
+    // RENDU PRINCIPAL (ACCUEIL 3×2 / CATÉGORIE 2×2 / MINIATURES / FICHE HD)
+    // =========================================================================
+    function render(nodeKey, shouldScroll) {
       const node = DATA[nodeKey];
       if (!node) return;
 
-      const topBanner = document.getElementById('topBanner');
-      if (nodeKey === 'root') {
-        topBanner.style.display = 'block';
-        topBanner.textContent = 'CLIQUEZ SUR UNE CATÉGORIE';
-      } else if (node.type === 'category') {
-        topBanner.style.display = 'block';
-        topBanner.textContent = 'CLIQUEZ SUR UN THÈME';
+      const rootPageLabel = (CATALOGS && (CATALOGS.portraits || CATALOGS.portrait) && ((CATALOGS.portraits || CATALOGS.portrait).title)) || DEFAULT_PAGE_TITLE;
+      const backBtn = document.getElementById('backBtn');
+      const allCatBtn = document.getElementById('allCatBtn');
+      const portraitNavBar = document.getElementById('portraitNavBar');
+      const portraitRootBtn = document.getElementById('portraitRootBtn');
+      const viewerContainer = document.getElementById('viewerContainer');
+      const thumbsGrid = document.getElementById('thumbsGrid');
+      const svg = document.getElementById('overlay');
+      const zoomBtn = document.getElementById('zoomBtn');
+
+      if (historyStack.length > 1) {
+        backBtn.style.display = 'inline-flex';
+        if (node.type === 'fiche') {
+          const crumbParts = [rootPageLabel];
+          if (node.catLabel) crumbParts.push(node.catLabel);
+          if (node.themeLabel) crumbParts.push(node.themeLabel);
+          crumbParts.push(node.title);
+          document.getElementById('breadcrumb').textContent = crumbParts.join(' › ');
+        } else {
+          document.getElementById('breadcrumb').textContent = rootPageLabel + ' › ' + node.title;
+        }
       } else {
-        topBanner.style.display = 'none';
+        backBtn.style.display = 'none';
+        document.getElementById('breadcrumb').textContent = rootPageLabel;
       }
 
-      const allCatBtn = document.getElementById('allCatBtn');
       if (node.type === 'category' && node.allCategoryKey && DATA[node.allCategoryKey]) {
         const count = (DATA[node.allCategoryKey].fiches || []).length;
         allCatBtn.textContent = 'Voir les ' + count + ' fiches';
@@ -612,138 +1394,335 @@
         allCatBtn.style.display = 'none';
       }
 
-      const backBtn = document.getElementById('backBtn');
-      if (historyStack.length > 1) {
-        backBtn.style.display = 'inline-flex';
-        document.getElementById('breadcrumb').textContent = node.title;
-      } else {
-        backBtn.style.display = 'none';
-        document.getElementById('breadcrumb').textContent = (CATALOGS && (CATALOGS.portraits || CATALOGS.portrait) && ((CATALOGS.portraits || CATALOGS.portrait).title)) || DEFAULT_PAGE_TITLE;
-      }
-
       updateFavoriteButton();
-      updatePortraitTipBox(node);
-
-      const viewerContainer = document.getElementById('viewerContainer');
-      const thumbsGrid = document.getElementById('thumbsGrid');
-      const imgEl = document.getElementById('mainImage');
-      const emptyBox = document.getElementById('emptyFicheBox');
-      const svg = document.getElementById('overlay');
-      const zoomBtn = document.getElementById('zoomBtn');
 
       if (node.type === 'theme' || node.type === 'allCategory') {
+        portraitActiveRequestId++;
+        portraitSetLoading(false);
+        portraitSetBanner('CLIQUEZ SUR UNE FICHE', false);
+        portraitNavBar.style.display = 'flex';
+        portraitRootBtn.style.display = 'inline-block';
         viewerContainer.style.display = 'none';
-        thumbsGrid.style.display = 'grid';
+        svg.style.display = 'none';
         zoomBtn.style.display = 'none';
-        document.getElementById('prevBtn').style.display = 'none';
-        document.getElementById('nextBtn').style.display = 'none';
-        document.getElementById('swipeHint').style.visibility = 'hidden';
+        thumbsGrid.style.display = 'grid';
+        portraitHideFicheControls();
+        portraitClearOverlay();
         renderThumbsGrid(node.fiches || []);
+        portraitRefreshCalibrationUI();
         return;
       }
 
       thumbsGrid.style.display = 'none';
       viewerContainer.style.display = 'block';
-      zoomBtn.style.display = 'inline-flex';
-      svg.innerHTML = '';
+      const isRoot = (nodeKey === 'root');
+      const isCategory = (node.type === 'category');
+      const gridMode = isRoot ? 'home' : (isCategory ? 'category' : '');
+      svg.style.display = (isRoot || isCategory) ? 'block' : 'none';
+      portraitDrawZones(node.zones, gridMode);
+      portraitHideFicheControls();
 
-      const resolvedMainSrc = resolvePortraitNodeSrc(node, 1600);
-      if (!resolvedMainSrc) {
-        if (node.type === 'fiche') {
-          imgEl.style.display = 'none';
-          emptyBox.style.display = 'block';
-          emptyBox.textContent = node.title + ' — Image non encore ajoutée dans Google Drive.';
-          document.getElementById('prevBtn').style.display = 'block';
-          document.getElementById('nextBtn').style.display = 'block';
-          document.getElementById('swipeHint').style.visibility = 'visible';
-          return;
+      if (isRoot) {
+        portraitSetBanner('CLIQUEZ SUR UNE CATÉGORIE', false);
+        portraitNavBar.style.display = 'none';
+        portraitRootBtn.style.display = 'none';
+      } else if (isCategory) {
+        portraitSetBanner('CLIQUEZ SUR UN THÈME', false);
+        portraitNavBar.style.display = 'flex';
+        portraitRootBtn.style.display = 'inline-block';
+      } else if (node.type === 'fiche') {
+        portraitSetBanner(node.title, true);
+        portraitNavBar.style.display = 'flex';
+        portraitRootBtn.style.display = 'inline-block';
+
+        const parentKey = (historyStack.length >= 2 && DATA[historyStack[historyStack.length - 2]])
+          ? historyStack[historyStack.length - 2]
+          : node.themeKey;
+        const parentNode = parentKey ? DATA[parentKey] : null;
+        const siblings = (parentNode && Array.isArray(parentNode.fiches)) ? parentNode.fiches : [];
+        const hasMultiple = siblings.length > 1;
+        document.getElementById('prevBtn').style.display = hasMultiple ? 'block' : 'none';
+        document.getElementById('nextBtn').style.display = hasMultiple ? 'block' : 'none';
+        document.getElementById('swipeHint').style.visibility = hasMultiple ? 'visible' : 'hidden';
+
+        const counter = document.getElementById('ficheCounter');
+        const currentIndex = siblings.findIndex(s => s.id === nodeKey);
+        if (currentIndex !== -1 && siblings.length > 0) {
+          counter.textContent = (currentIndex + 1) + ' / ' + siblings.length;
+          counter.style.display = 'inline-block';
+        } else {
+          counter.style.display = 'none';
         }
-        imgEl.style.display = 'none';
-        emptyBox.style.display = 'block';
-        emptyBox.textContent = 'Visuel introuvable dans le catalogue Portraits.';
-        document.getElementById('prevBtn').style.display = 'none';
-        document.getElementById('nextBtn').style.display = 'none';
-        document.getElementById('swipeHint').style.visibility = 'hidden';
-      } else {
-        emptyBox.style.display = 'none';
-        imgEl.style.display = 'block';
-        imgEl.onerror = function() {
-          this.onerror = null;
-          if (node.imageId && (!node.dataUrl || this.src !== 'https://lh3.googleusercontent.com/d/' + node.imageId + '=w1600')) {
-            this.src = 'https://lh3.googleusercontent.com/d/' + node.imageId + '=w1600';
+
+        // Barre d'informations (consigne studio + lien HD Drive)
+        const detailsBar = document.getElementById('ficheDetailsBar');
+        const tipBtn = document.getElementById('toggleTipBtn');
+        const tipPanel = document.getElementById('tipPanel');
+        const tipContent = document.getElementById('tipContent');
+        const driveLink = document.getElementById('openDriveLink');
+
+        const hasTip = Boolean(node.tip && String(node.tip).trim());
+        const hasMedia = Boolean(node.imageId || (node.dataUrl && String(node.dataUrl).trim() !== ''));
+        const driveUrl = portraitIsSafeHttpUrl(node.url)
+          ? node.url.trim()
+          : (node.imageId ? ('https://drive.google.com/file/d/' + encodeURIComponent(node.imageId) + '/view') : '');
+        const hasUrl = Boolean(driveUrl);
+
+        if (hasTip || hasUrl) {
+          detailsBar.style.display = 'flex';
+          tipBtn.style.display = hasTip ? 'inline-block' : 'none';
+          tipContent.textContent = hasTip ? node.tip : '';
+
+          const autoOpen = (!hasMedia && hasTip);
+          tipPanel.style.display = autoOpen ? 'block' : 'none';
+          tipBtn.textContent = autoOpen ? 'Masquer la consigne' : 'Comment réaliser ce portrait';
+
+          if (hasUrl) {
+            driveLink.style.display = 'inline-flex';
+            driveLink.href = driveUrl;
           } else {
-            this.style.display = 'none';
-            emptyBox.style.display = 'block';
-            emptyBox.textContent = node.title + " — Impossible de charger l'image depuis Drive.";
+            driveLink.style.display = 'none';
           }
-        };
-        imgEl.src = resolvedMainSrc;
+        }
       }
 
-      const isFiche = node.type === 'fiche';
-      document.getElementById('prevBtn').style.display = isFiche ? 'block' : 'none';
-      document.getElementById('nextBtn').style.display = isFiche ? 'block' : 'none';
-      document.getElementById('swipeHint').style.visibility = isFiche ? 'visible' : 'hidden';
+      portraitLoadMainImage(node.imageId, node.title, node.dataUrl, isRoot);
+      portraitRefreshCalibrationUI();
 
-      (node.zones || []).forEach(zone => {
-        const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
-        rect.setAttribute('x', zone.x);
-        rect.setAttribute('y', zone.y);
-        rect.setAttribute('width', zone.w);
-        rect.setAttribute('height', zone.h);
-        rect.setAttribute('rx', '1.2');
-        rect.setAttribute('class', 'hotspot');
-        const title = document.createElementNS('http://www.w3.org/2000/svg', 'title');
-        title.textContent = zone.label;
-        rect.appendChild(title);
-        rect.onclick = () => { historyStack.push(zone.id); render(zone.id); };
-        svg.appendChild(rect);
-      });
+      if (shouldScroll) {
+        const wrap = document.getElementById('mainWrapper');
+        if (wrap && wrap.scrollIntoView) {
+          wrap.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      }
+    }
+
+    function portraitToggleTipPanel() {
+      const panel = document.getElementById('tipPanel');
+      const btn = document.getElementById('toggleTipBtn');
+      if (panel.style.display === 'block') {
+        panel.style.display = 'none';
+        btn.textContent = 'Comment réaliser ce portrait';
+      } else {
+        panel.style.display = 'block';
+        btn.textContent = 'Masquer la consigne';
+      }
+    }
+
+    function portraitShowHome() {
+      historyStack = ['root'];
+      render('root', false);
     }
 
     function navigateSibling(direction) {
       if (historyStack.length < 3) return;
       const parentNode = DATA[historyStack[historyStack.length - 2]];
       const currentKey = historyStack[historyStack.length - 1];
-      if (!parentNode || !Array.isArray(parentNode.fiches) || !parentNode.fiches.length) return;
+      if (!parentNode || !Array.isArray(parentNode.fiches) || parentNode.fiches.length < 2) return;
       const idx = parentNode.fiches.findIndex(f => f.id === currentKey);
       if (idx === -1) return;
       const nextKey = parentNode.fiches[(idx + direction + parentNode.fiches.length) % parentNode.fiches.length].id;
       historyStack[historyStack.length - 1] = nextKey;
-      render(nextKey);
+      render(nextKey, false);
     }
 
     function goBack() {
       if (historyStack.length > 1) {
         historyStack.pop();
-        render(historyStack[historyStack.length - 1]);
+        render(historyStack[historyStack.length - 1], false);
       }
     }
+
+    // =========================================================================
+    // OUTIL DE CALIBRATION DES ZONES (ACCUEIL 3×2 & CATÉGORIES 2×2)
+    // =========================================================================
+    function portraitSyncCalibrationUi() {
+      const wrapper = document.getElementById('mainWrapper');
+      const panel = document.getElementById('calibrationPanel');
+      if (portraitDebugMode) {
+        wrapper.classList.add('debug-hotspots');
+        panel.style.display = 'block';
+      } else {
+        wrapper.classList.remove('debug-hotspots');
+        panel.style.display = 'none';
+      }
+    }
+
+    function portraitToggleCalibration() {
+      portraitDebugMode = !portraitDebugMode;
+      portraitSyncCalibrationUi();
+
+      const currentKey = historyStack[historyStack.length - 1];
+      const currentNode = DATA && DATA[currentKey];
+      if (currentNode && (currentNode.type === 'root' || currentNode.type === 'category')) {
+        const mode = (currentNode.type === 'category') ? 'category' : 'home';
+        portraitDrawZones(currentNode.zones, mode);
+      }
+      portraitRefreshCalibrationUI();
+    }
+
+    function portraitRefreshCalibrationUI() {
+      if (!portraitDebugMode) return;
+      const currentKey = historyStack[historyStack.length - 1];
+      const currentNode = DATA && DATA[currentKey];
+      const isCategory = Boolean(currentNode && currentNode.type === 'category');
+      const targetKey = isCategory ? 'category' : 'home';
+      const cfg = PORTRAIT_GRID_CONFIG[targetKey];
+
+      document.getElementById('calibTargetName').textContent =
+        (targetKey === 'home') ? 'Accueil 3×2 (0- debut)' : 'Catégorie 2×2 (1- à 5-)';
+      document.getElementById('goHomeCalibBtn').style.display =
+        (currentKey === 'root') ? 'none' : 'inline-block';
+
+      const slidersHost = document.getElementById('calibSliders');
+      slidersHost.innerHTML = '';
+
+      const fields = [
+        { key: 'top',    label: 'Haut (%)',    min: 0,  max: 45,  step: 0.5 },
+        { key: 'bottom', label: 'Bas (%)',     min: 55, max: 100, step: 0.5 },
+        { key: 'left',   label: 'Gauche (%)',  min: 0,  max: 20,  step: 0.5 },
+        { key: 'right',  label: 'Droite (%)',  min: 80, max: 100, step: 0.5 },
+        { key: 'gapX',   label: 'Écart X (%)', min: 0,  max: 10,  step: 0.2 },
+        { key: 'gapY',   label: 'Écart Y (%)', min: 0,  max: 10,  step: 0.2 }
+      ];
+
+      fields.forEach(f => {
+        const box = document.createElement('div');
+        box.className = 'calibration-item';
+        const lbl = document.createElement('label');
+        const spanVal = document.createElement('span');
+        spanVal.textContent = cfg[f.key];
+        lbl.innerHTML = portraitEscapeHtml(f.label);
+        lbl.appendChild(spanVal);
+
+        const input = document.createElement('input');
+        input.type = 'range';
+        input.min = f.min;
+        input.max = f.max;
+        input.step = f.step;
+        input.value = cfg[f.key];
+        input.addEventListener('input', () => {
+          cfg[f.key] = parseFloat(input.value);
+          spanVal.textContent = cfg[f.key];
+          portraitRebuildAllGridZones();
+          portraitUpdateCalibOutput(targetKey);
+          const activeKey = historyStack[historyStack.length - 1];
+          const activeNode = DATA && DATA[activeKey];
+          if (activeNode && activeNode.type === 'root' && targetKey === 'home') {
+            portraitDrawZones(activeNode.zones, 'home');
+          } else if (activeNode && activeNode.type === 'category' && targetKey === 'category') {
+            portraitDrawZones(activeNode.zones, 'category');
+          }
+        });
+
+        box.appendChild(lbl);
+        box.appendChild(input);
+        slidersHost.appendChild(box);
+      });
+
+      portraitUpdateCalibOutput(targetKey);
+    }
+
+    function portraitUpdateCalibOutput(targetKey) {
+      const cfg = PORTRAIT_GRID_CONFIG[targetKey];
+      document.getElementById('calibOutput').value =
+        targetKey + ': { top: ' + cfg.top + ', bottom: ' + cfg.bottom +
+        ', left: ' + cfg.left + ', right: ' + cfg.right +
+        ', cols: ' + cfg.cols + ', rows: ' + cfg.rows +
+        ', gapX: ' + cfg.gapX + ', gapY: ' + cfg.gapY +
+        ', disabledCells: ' + JSON.stringify(cfg.disabledCells || []) + ' }';
+    }
+
+    function portraitCopyCalibConfig() {
+      const out = document.getElementById('calibOutput');
+      const btn = document.getElementById('copyCalibBtn');
+      out.select();
+
+      function markCopied() {
+        btn.textContent = 'Copié !';
+        setTimeout(() => { btn.textContent = 'Copier'; }, 1400);
+      }
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(out.value).then(markCopied).catch(() => {
+          document.execCommand('copy');
+          markCopied();
+        });
+      } else {
+        document.execCommand('copy');
+        markCopied();
+      }
+    }
+
+    // =========================================================================
+    // CLAVIER, SWIPE TACTILE, LIENS PROFONDS (?stack=) & SYNCHRO JSONP
+    // =========================================================================
+    document.addEventListener('keydown', e => {
+      if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+      const zoomModal = document.getElementById('zoomModal');
+      if (zoomModal && window.getComputedStyle(zoomModal).display !== 'none') return;
+      const currentNode = DATA && DATA[historyStack[historyStack.length - 1]];
+      if (currentNode && currentNode.type === 'fiche') {
+        if (e.key === 'ArrowLeft') navigateSibling(-1);
+        else if (e.key === 'ArrowRight') navigateSibling(1);
+        else if (e.key === 'Escape') goBack();
+      } else if (e.key === 'Escape' && historyStack.length > 1) {
+        goBack();
+      }
+    });
 
     (function initSwipe() {
       const container = document.getElementById('viewerContainer');
       let sx = 0, sy = 0, multi = false;
       container.addEventListener('touchstart', e => {
-        if (e.touches.length > 1) { multi = true; return; }
-        multi = false; sx = e.touches[0].clientX; sy = e.touches[0].clientY;
+        const currentNode = DATA && DATA[historyStack[historyStack.length - 1]];
+        if (!currentNode || currentNode.type !== 'fiche' || e.touches.length > 1) {
+          multi = true;
+          return;
+        }
+        multi = false;
+        sx = e.touches[0].clientX;
+        sy = e.touches[0].clientY;
       }, { passive: true });
       container.addEventListener('touchend', e => {
-        if (multi || !e.changedTouches.length) return;
-        const currentNode = DATA[historyStack[historyStack.length - 1]];
-        if (!currentNode || currentNode.type !== 'fiche') return;
-        const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
-        if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.4) navigateSibling(dx < 0 ? 1 : -1);
+        const currentNode = DATA && DATA[historyStack[historyStack.length - 1]];
+        if (!currentNode || currentNode.type !== 'fiche' || multi || !e.changedTouches.length) return;
+        const dx = e.changedTouches[0].clientX - sx;
+        const dy = e.changedTouches[0].clientY - sy;
+        if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+          navigateSibling(dx < 0 ? 1 : -1);
+        }
       }, { passive: true });
     })();
 
+    function portraitResolveNodeKey(rawKey) {
+      if (!rawKey || !DATA) return null;
+      if (DATA[rawKey]) return rawKey;
+
+      if (/^\d{1,3}$/.test(rawKey)) {
+        const prefix = 'fiche_' + pad3Portrait(parseInt(rawKey, 10)) + '_';
+        const match = Object.keys(DATA).find(k => k.indexOf(prefix) === 0);
+        if (match) return match;
+      }
+      return null;
+    }
+
     function applyStackFromUrl() {
       const stackParam = new URLSearchParams(window.location.search).get('stack');
-      if (stackParam) {
-        const parts = stackParam.split(',').map(s => s.trim()).filter(Boolean);
-        if (parts.length && DATA[parts[parts.length - 1]]) {
-          historyStack = parts.filter(k => Boolean(DATA[k]));
-          if (!historyStack.length) historyStack = ['root'];
-        }
+      if (!stackParam) return;
+      const resolved = stackParam
+        .split(',')
+        .map(s => portraitResolveNodeKey(s.trim()))
+        .filter(Boolean);
+      if (!resolved.length) return;
+
+      const lastKey = resolved[resolved.length - 1];
+      const lastNode = DATA[lastKey];
+      if (lastNode && lastNode.type === 'fiche' && resolved.length < 4 && lastNode.catKey && lastNode.themeKey) {
+        historyStack = ['root', lastNode.catKey, lastNode.themeKey, lastKey];
+      } else {
+        historyStack = resolved;
+        if (historyStack[0] !== 'root') historyStack.unshift('root');
       }
     }
 
@@ -765,7 +1744,10 @@
       if (!forceRefresh) {
         const cached = localStorage.getItem(STORAGE_KEY);
         if (cached) {
-          try { CATALOGS = JSON.parse(cached); renderCatalog(); } catch (e) {}
+          try {
+            CATALOGS = JSON.parse(cached);
+            renderCatalog();
+          } catch (e) {}
         }
       }
       try {
@@ -776,26 +1758,36 @@
           renderCatalog();
         }
       } catch (err) {
-        if (!CATALOGS) { CATALOGS = {}; renderCatalog(); }
+        if (!CATALOGS) {
+          CATALOGS = {};
+          renderCatalog();
+        }
       } finally {
         if (syncBtn) syncBtn.textContent = '↻ Synchro';
       }
     }
 
-    let urlStackApplied = false;
     function renderCatalog() {
       if (!CATALOGS) CATALOGS = {};
       const catBlock = CATALOGS.portraits || CATALOGS.portrait || {};
       SHEET_DATA = catBlock.navMap || catBlock.data || {};
       DATA = buildPortraitsData();
+      portraitUpdateWarningBanner();
       updatePortraitHeaderSubtitle();
       if (!urlStackApplied) {
         urlStackApplied = true;
         applyStackFromUrl();
       }
-      const targetKey = DATA[historyStack[historyStack.length - 1]] ? historyStack[historyStack.length - 1] : 'root';
-      render(targetKey);
+      const lastKey = historyStack[historyStack.length - 1];
+      const targetKey = (DATA && DATA[lastKey]) ? lastKey : 'root';
+      if (targetKey === 'root') historyStack = ['root'];
+      render(targetKey, false);
     }
+
+    if (/[?&]debug=1\b/i.test(window.location.search)) {
+      portraitDebugMode = true;
+    }
+    portraitSyncCalibrationUi();
 
     setupPwaInstall();
     initZoomGestures();
