@@ -139,6 +139,14 @@
       padding: 16px 18px;
       gap: 16px;
     }
+    .square-tile--wide .tile-icon {
+      width: 88px;
+      height: 88px;
+      max-width: 88px;
+      max-height: 88px;
+      margin: 0;
+      flex-shrink: 0;
+    }
     .square-tile--wide .tile-body {
       display: flex;
       flex-direction: column;
@@ -238,9 +246,7 @@
       color: var(--text-muted);
     }
     @media (max-width: 640px) {
-      .square-grid {
-        gap: 10px;
-      }
+      .square-grid { gap: 10px; }
       .square-tile:not(.square-tile--wide) {
         padding: 8px 8px 10px 8px;
         gap: 4px;
@@ -254,6 +260,12 @@
       }
       .tile-icon-fallback { font-size: 52px; }
       .tile-title { font-size: 16px; }
+      .square-tile--wide .tile-icon {
+        width: 72px;
+        height: 72px;
+        max-width: 72px;
+        max-height: 72px;
+      }
     }
   </style>
 </head>
@@ -264,7 +276,7 @@
         <span class="brand-badge">I2K</span>
         <div class="brand-titles">
           <span class="brand-title">FICHES TECHNIQUES</span>
-          <span class="brand-sub">Portail multi-pages • Portraits, Créatives, Pose, Mémentos, Météo</span>
+          <span class="brand-sub">Portail multi-pages • Portraits, Créatives, Pose, Mémentos, Météo, 550</span>
         </div>
       </div>
 
@@ -303,7 +315,7 @@
           type="text"
           id="searchInput"
           class="search-input"
-          placeholder="Rechercher une fiche (Portrait, Halo, Arc-en-ciel, Pose, Créative...)"
+          placeholder="Rechercher une fiche (Portrait, Halo, Arc-en-ciel, Pose, Créative, 550...)"
           oninput="handleSearch()"
           autocomplete="off"
         >
@@ -361,6 +373,21 @@
           <h2 class="tile-title">PORTRAITS</h2>
           <span class="tile-badge" id="badge-portraits">5 Catégories • 204 Fiches</span>
         </a>
+
+        <a href="./fiches550.html" class="square-tile square-tile--wide">
+          <div class="tile-icon">
+            <img
+              src="./icon-fiche-tech-512.png"
+              alt="Icône Fiches 550"
+              onerror="this.style.display='none';this.nextElementSibling.style.display='flex';"
+            >
+            <span class="tile-icon-fallback" aria-hidden="true">📚</span>
+          </div>
+          <div class="tile-body">
+            <h2 class="tile-title">FICHES 550</h2>
+            <span class="tile-badge" id="badge-fiches550">10 Thèmes • Réglages &amp; Pièges</span>
+          </div>
+        </a>
       </nav>
 
       <div class="fav-section" id="favSection">
@@ -382,8 +409,22 @@
       portraits: './portrait.html',
       portrait: './portrait.html',
       mementos: './mementos.html',
-      meteo: './meteo.html'
+      meteo: './meteo.html',
+      fiches550: './fiches550.html'
     };
+
+    const FICHES550_THEMES_META = [
+      { key: 'paysage',    label: 'Paysage & Grands Espaces' },
+      { key: 'archi',      label: 'Architecture & Urbain' },
+      { key: 'animaliere', label: 'Animalière & Affût' },
+      { key: 'macro',      label: 'Proxi & Macrophotographie' },
+      { key: 'sport',      label: 'Sport & Action Rapide' },
+      { key: 'spectacle',  label: 'Spectacle, Concert & Scène' },
+      { key: 'nuit',       label: 'Ciel Nocturne & Lunaire' },
+      { key: 'poses',      label: 'Poses & Direction Studio' },
+      { key: 'pieges',     label: 'Pièges & Dépannage Terrain' },
+      { key: 'raw',        label: 'Développement RAW & Post-Traitement' }
+    ];
 
     function getCreativeThemesList() {
       if (typeof SHARED_CREATIVES_THEMES_CONFIG !== 'undefined' && Array.isArray(SHARED_CREATIVES_THEMES_CONFIG)) {
@@ -481,6 +522,34 @@
       return entries;
     }
 
+    function buildFiches550SearchEntries(catKey, catTitle, rawData) {
+      const entries = [];
+      const src = (rawData && typeof rawData === 'object') ? rawData : {};
+      FICHES550_THEMES_META.forEach(theme => {
+        const themeKey = 'theme_' + theme.key;
+        const items = Array.isArray(src[theme.key]) ? src[theme.key] : [];
+        entries.push({
+          catalogKey: catKey,
+          title: theme.label,
+          sub: `Thème • ${catTitle} (${items.length} fiches)`,
+          stack: ['root', themeKey],
+          norm: normalizeText(`${theme.label} ${catTitle} 550`)
+        });
+        items.forEach((item, idx) => {
+          const id = themeKey + '_' + idx;
+          const title = item.title || item.code || ('Fiche ' + (idx + 1));
+          entries.push({
+            catalogKey: catKey,
+            title,
+            sub: `${catTitle} › ${theme.label}`,
+            stack: ['root', themeKey, id],
+            norm: normalizeText(`${item.code || ''} ${title} ${item.settings || ''} ${item.trap || ''} ${theme.label} ${catTitle} 550`)
+          });
+        });
+      });
+      return entries;
+    }
+
     function buildSearchIndex() {
       SEARCH_INDEX = [];
       if (!CATALOGS) return;
@@ -489,12 +558,14 @@
         if (!cat || !PAGE_MAP[catKey]) return;
         const prev = SHEET_DATA;
         SHEET_DATA = cat.data || {};
-        const catTitle = cat.badge || cat.title || (catKey === 'creatives' ? 'Créatives' : (catKey === 'portraits' ? 'Portraits Studio' : catKey));
+        const catTitle = cat.badge || cat.title || (catKey === 'fiches550' ? 'Fiches 550' : (catKey === 'creatives' ? 'Créatives' : (catKey === 'portraits' ? 'Portraits Studio' : catKey)));
 
         if (catKey === 'creatives') {
           SEARCH_INDEX.push(...buildCreativesSearchEntries(catKey, catTitle));
         } else if (catKey === 'portraits' || catKey === 'portrait') {
           SEARCH_INDEX.push(...buildPortraitsSearchEntries(catKey, catTitle, cat.data || {}));
+        } else if (catKey === 'fiches550') {
+          SEARCH_INDEX.push(...buildFiches550SearchEntries(catKey, catTitle, cat.data || {}));
         } else if (catKey === 'poses') {
           const posesData = buildPosesData();
           POSES_THEMES_CONFIG.forEach(cfg => {
@@ -695,6 +766,17 @@
           : cats.reduce((acc, c) => acc + (c.themes || []).reduce((a2, t) => a2 + ((t.fiches || []).length), 0), 0);
         if (cats.length > 0 && ficheCount > 0) {
           portraitsBadge.textContent = cats.length + ' Catégories • ' + (themeCount || 20) + ' Thèmes • ' + ficheCount + ' Portraits';
+        }
+      }
+      const badge550 = document.getElementById('badge-fiches550');
+      const data550 = CATALOGS.fiches550 && CATALOGS.fiches550.data;
+      if (badge550 && data550) {
+        const total550 = FICHES550_THEMES_META.reduce(
+          (acc, t) => acc + (Array.isArray(data550[t.key]) ? data550[t.key].length : 0),
+          0
+        );
+        if (total550 > 0) {
+          badge550.textContent = FICHES550_THEMES_META.length + ' Thèmes • ' + total550 + ' Fiches';
         }
       }
     }
