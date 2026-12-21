@@ -397,7 +397,7 @@
         <span class="brand-badge">I2K</span>
         <div class="brand-titles">
           <span class="brand-title">FICHES TECHNIQUES 550 — V2</span>
-          <span class="brand-sub">10 Thèmes • Réglages &amp; Pièges</span>
+          <span class="brand-sub">11 Thèmes • Réglages &amp; Pièges</span>
         </div>
       </div>
 
@@ -423,7 +423,7 @@
     <main class="main-content">
       <div class="subview-header">
         <div class="nav-group">
-          <a href="./global.html" class="btn-back">
+          <a href="./index.html" class="btn-back">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M19 12H5"/>
               <path d="M12 19l-7-7 7-7"/>
@@ -474,7 +474,7 @@
 
         <div class="calibration-panel" id="calibrationPanel">
           <div class="calibration-header">
-            <strong>Calibration des zones sur Accueil.jpeg</strong>
+            <strong>Calibration des zones 4×3 sur Accueil.jpeg</strong>
             <button type="button" class="fiche-btn fiche-btn-secondary" id="calibGoHomeBtn" onclick="showHome()">Aller à l'Accueil</button>
           </div>
           <div class="calibration-grid" id="calibSliders"></div>
@@ -521,25 +521,26 @@
     const HOME_DRIVE_ID_FALLBACK = '1WjoM0Q0IKz6uONfFoly5WzoXi7-ZGGUT';
 
     const THEMES_550 = [
-      { key: 'paysage',    label: 'Paysage & Grands Espaces',           folderName: 'Paysage & Grands Espaces' },
-      { key: 'archi',      label: 'Architecture & Urbain',                folderName: 'Architecture & Urbain' },
-      { key: 'animaliere', label: 'Animalière & Affût',                   folderName: 'Animalière & Affût' },
-      { key: 'macro',      label: 'Proxi & Macrophotographie',            folderName: 'Proxi & Macrophotographie' },
-      { key: 'sport',      label: 'Sport & Action Rapide',                folderName: 'Sport & Action Rapide' },
-      { key: 'spectacle',  label: 'Spectacle, Concert & Scène',           folderName: 'Spectacle, Concert & Scène' },
-      { key: 'nuit',       label: 'Ciel Nocturne & Lunaire',              folderName: 'Ciel Nocturne & Lunaire' },
-      { key: 'poses',      label: 'Poses & Direction Studio',             folderName: 'Poses & Direction Studio' },
-      { key: 'pieges',     label: 'Pièges & Dépannage Terrain',           folderName: 'Pièges & Dépannage Terrain' },
-      { key: 'raw',        label: 'Développement RAW & Post-Traitement',  folderName: 'Développement RAW & Post-Traitement' }
+      { key: 'paysage',    label: '#01 — Paysage & Grands Espaces',          folderName: 'Paysage & Grands Espaces' },
+      { key: 'archi',      label: '#02 — Architecture & Urbain',               folderName: 'Architecture & Urbain' },
+      { key: 'animaliere', label: '#03 — Photo Animalière & Affût',           folderName: 'Animalière & Affût' },
+      { key: 'macro',      label: '#04 — Proxi & Macrophotographie',           folderName: 'Proxi & Macrophotographie' },
+      { key: 'sport',      label: '#05 — Sport & Action Rapide',               folderName: 'Sport & Action Rapide' },
+      { key: 'spectacle',  label: '#06 — Spectacle, Concert & Scène',          folderName: 'Spectacle, Concert & Scène' },
+      { key: 'nuit',       label: '#07 — Ciel Nocturne & Lunaire',             folderName: 'Ciel Nocturne & Lunaire' },
+      { key: 'studio',     label: '#08 — Modificateurs Studio',                folderName: 'Modificateurs Studio' },
+      { key: 'poses',      label: '#09 — Poses & Direction Studio',            folderName: 'Poses & Direction Studio' },
+      { key: 'pieges',     label: '#10 — Pièges & Dépannage Terrain',          folderName: 'Pièges & Dépannage Terrain' },
+      { key: 'raw',        label: '#11 — Développement RAW & Post-Traitement', folderName: 'Développement RAW & Post-Traitement' }
     ];
 
     const ROOT_MARGINS_550 = {
-      margeGauche: 3,
-      margeDroite: 3,
-      margeHaut: 12,
-      margeBas: 90,
-      ecartHorizontal: 2,
-      ecartVertical: 2
+      margeGauche: 2.5,
+      margeDroite: 2.5,
+      margeHaut: 3.2,
+      margeBas: 85.2,
+      ecartHorizontal: 1.6,
+      ecartVertical: 2.2
     };
 
     const IMAGE_CACHE_550 = {};
@@ -568,14 +569,14 @@
     }
 
     function buildRootZones550() {
-      const cols = 2;
-      const rows = Math.ceil(THEMES_550.length / cols);
+      const cols = 4;
+      const rows = 3;
       const usableW = 100 - ROOT_MARGINS_550.margeGauche - ROOT_MARGINS_550.margeDroite - ((cols - 1) * ROOT_MARGINS_550.ecartHorizontal);
       const usableH = (ROOT_MARGINS_550.margeBas - ROOT_MARGINS_550.margeHaut) - ((rows - 1) * ROOT_MARGINS_550.ecartVertical);
       const w = usableW / cols;
       const h = usableH / rows;
 
-      return THEMES_550.map((t, i) => ({
+      const zones = THEMES_550.map((t, i) => ({
         id: 'theme_' + t.key,
         num: i + 1,
         label: t.label,
@@ -584,6 +585,22 @@
         w,
         h
       }));
+
+      const lastCol = cols - 1;
+      const lastRow = rows - 1;
+      zones.push({
+        id: 'astuce_terrain',
+        num: 12,
+        label: 'Astuce Terrain',
+        isTipOnly: true,
+        tipText: "Vérifier l'histogramme et la netteté après chaque série de prises. Préparez toujours votre matériel la veille (batteries chargées, cartes vides, objectifs nettoyés).",
+        x: ROOT_MARGINS_550.margeGauche + lastCol * (w + ROOT_MARGINS_550.ecartHorizontal),
+        y: ROOT_MARGINS_550.margeHaut + lastRow * (h + ROOT_MARGINS_550.ecartVertical),
+        w,
+        h
+      });
+
+      return zones;
     }
 
     function buildCatalogData() {
@@ -782,6 +799,17 @@
         rect.appendChild(title);
 
         rect.onclick = () => {
+          if (z.isTipOnly) {
+            const bar = document.getElementById('ficheDetailsBar');
+            const panel = document.getElementById('tipPanel');
+            document.getElementById('tipTitle').textContent = 'Astuce Terrain';
+            document.getElementById('tipContent').textContent = z.tipText;
+            document.getElementById('toggleTipBtn').style.display = 'none';
+            document.getElementById('openDriveLink').style.display = 'none';
+            bar.style.display = 'flex';
+            panel.style.display = 'block';
+            return;
+          }
           historyStack = ['root', z.id];
           render(z.id, false);
         };
@@ -964,6 +992,7 @@
 
       if (hasTip || driveUrl) {
         detailsBar.style.display = 'flex';
+        document.getElementById('tipTitle').textContent = 'Réglages & pièges';
         tipBtn.style.display = hasTip ? 'inline-block' : 'none';
         tipContent.textContent = hasTip ? node.tip : '';
         const autoOpen = (!node.imageId && hasTip);
