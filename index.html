@@ -10,9 +10,9 @@
   <meta name="apple-mobile-web-app-title" content="Fiches I2K">
   <title>FICHES TECHNIQUES &amp; MÉMENTOS</title>
   <link rel="manifest" href="./manifest.json">
-  <link rel="icon" type="image/png" sizes="192x192" href="./icon-fiche-tech-192.png">
-  <link rel="icon" type="image/png" sizes="512x512" href="./icon-fiche-tech-512.png">
-  <link rel="apple-touch-icon" href="./icon-fiche-tech-512.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-fiche-550-192.png">
+  <link rel="icon" type="image/png" sizes="512x512" href="./icon-fiche-550-512.png">
+  <link rel="apple-touch-icon" href="./icon-fiche-550-512.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
@@ -129,31 +129,6 @@
       gap: 6px;
       transition: transform 0.15s ease, background 0.2s ease, border-color 0.2s ease;
     }
-    .square-tile--wide {
-      grid-column: 1 / -1;
-      aspect-ratio: auto;
-      min-height: 124px;
-      flex-direction: row;
-      justify-content: flex-start;
-      text-align: left;
-      padding: 16px 18px;
-      gap: 16px;
-    }
-    .square-tile--wide .tile-icon {
-      width: 88px;
-      height: 88px;
-      max-width: 88px;
-      max-height: 88px;
-      margin: 0;
-      flex-shrink: 0;
-    }
-    .square-tile--wide .tile-body {
-      display: flex;
-      flex-direction: column;
-      align-items: flex-start;
-      gap: 6px;
-      min-width: 0;
-    }
     .square-tile:hover {
       background: var(--bg-box-hover);
       border-color: var(--accent);
@@ -247,7 +222,7 @@
     }
     @media (max-width: 640px) {
       .square-grid { gap: 10px; }
-      .square-tile:not(.square-tile--wide) {
+      .square-tile {
         padding: 8px 8px 10px 8px;
         gap: 4px;
       }
@@ -260,12 +235,6 @@
       }
       .tile-icon-fallback { font-size: 52px; }
       .tile-title { font-size: 16px; }
-      .square-tile--wide .tile-icon {
-        width: 72px;
-        height: 72px;
-        max-width: 72px;
-        max-height: 72px;
-      }
     }
   </style>
 </head>
@@ -374,19 +343,17 @@
           <span class="tile-badge" id="badge-portraits">5 Catégories • 204 Fiches</span>
         </a>
 
-        <a href="./fiches550.html" class="square-tile square-tile--wide">
+        <a href="./fiches550.html" class="square-tile">
           <div class="tile-icon">
             <img
-              src="./icon-fiche-tech-512.png"
+              src="./icon-fiche-550-512.png"
               alt="Icône Fiches 550"
-              onerror="this.style.display='none';this.nextElementSibling.style.display='flex';"
+              onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='./icon-fiche-550-192.png';}else{this.style.display='none';this.nextElementSibling.style.display='flex';}"
             >
             <span class="tile-icon-fallback" aria-hidden="true">📚</span>
           </div>
-          <div class="tile-body">
-            <h2 class="tile-title">FICHES 550</h2>
-            <span class="tile-badge" id="badge-fiches550">10 Thèmes • Réglages &amp; Pièges</span>
-          </div>
+          <h2 class="tile-title">FICHES 550</h2>
+          <span class="tile-badge" id="badge-fiches550">10 Thèmes • Réglages &amp; Pièges</span>
         </a>
       </nav>
 
