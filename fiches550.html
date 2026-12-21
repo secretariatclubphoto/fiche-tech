@@ -23,9 +23,7 @@
       border-radius: 12px;
       overflow: hidden;
     }
-    body.theme-night .viewer-card {
-      border-left-color: var(--accent, #ef4444);
-    }
+    body.theme-night .viewer-card { border-left-color: var(--accent, #ef4444); }
 
     .warning-banner {
       display: none;
@@ -521,18 +519,24 @@
     const HOME_DRIVE_ID_FALLBACK = '1WjoM0Q0IKz6uONfFoly5WzoXi7-ZGGUT';
 
     const THEMES_550 = [
-      { key: 'paysage',    label: '#01 — Paysage & Grands Espaces',          folderName: 'Paysage & Grands Espaces' },
-      { key: 'archi',      label: '#02 — Architecture & Urbain',               folderName: 'Architecture & Urbain' },
-      { key: 'animaliere', label: '#03 — Photo Animalière & Affût',           folderName: 'Animalière & Affût' },
-      { key: 'macro',      label: '#04 — Proxi & Macrophotographie',           folderName: 'Proxi & Macrophotographie' },
-      { key: 'sport',      label: '#05 — Sport & Action Rapide',               folderName: 'Sport & Action Rapide' },
-      { key: 'spectacle',  label: '#06 — Spectacle, Concert & Scène',          folderName: 'Spectacle, Concert & Scène' },
-      { key: 'nuit',       label: '#07 — Ciel Nocturne & Lunaire',             folderName: 'Ciel Nocturne & Lunaire' },
-      { key: 'studio',     label: '#08 — Modificateurs Studio',                folderName: 'Modificateurs Studio' },
-      { key: 'poses',      label: '#09 — Poses & Direction Studio',            folderName: 'Poses & Direction Studio' },
-      { key: 'pieges',     label: '#10 — Pièges & Dépannage Terrain',          folderName: 'Pièges & Dépannage Terrain' },
-      { key: 'raw',        label: '#11 — Développement RAW & Post-Traitement', folderName: 'Développement RAW & Post-Traitement' }
+      { key: 'paysage',    label: '#01 — Paysage & Grands Espaces' },
+      { key: 'archi',      label: '#02 — Architecture & Urbain' },
+      { key: 'animaliere', label: '#03 — Photo Animalière & Affût' },
+      { key: 'macro',      label: '#04 — Proxi & Macrophotographie' },
+      { key: 'sport',      label: '#05 — Sport & Action Rapide' },
+      { key: 'spectacle',  label: '#06 — Spectacle, Concert & Scène' },
+      { key: 'nuit',       label: '#07 — Ciel Nocturne & Lunaire' },
+      { key: 'studio',     label: '#08 — Modificateurs Studio' },
+      { key: 'poses',      label: '#09 — Poses & Direction Studio' },
+      { key: 'pieges',     label: '#10 — Pièges & Dépannage Terrain' },
+      { key: 'raw',        label: '#11 — Développement RAW & Post-Traitement' }
     ];
+
+    const FALLBACK_550_DATA = {
+      '0-0': { id: HOME_DRIVE_ID_FALLBACK, title: 'Accueil 550' },
+      paysage: [], archi: [], animaliere: [], macro: [], sport: [],
+      spectacle: [], nuit: [], studio: [], poses: [], pieges: [], raw: []
+    };
 
     const ROOT_MARGINS_550 = {
       margeGauche: 2.5,
@@ -586,16 +590,14 @@
         h
       }));
 
-      const lastCol = cols - 1;
-      const lastRow = rows - 1;
       zones.push({
         id: 'astuce_terrain',
         num: 12,
         label: 'Astuce Terrain',
         isTipOnly: true,
         tipText: "Vérifier l'histogramme et la netteté après chaque série de prises. Préparez toujours votre matériel la veille (batteries chargées, cartes vides, objectifs nettoyés).",
-        x: ROOT_MARGINS_550.margeGauche + lastCol * (w + ROOT_MARGINS_550.ecartHorizontal),
-        y: ROOT_MARGINS_550.margeHaut + lastRow * (h + ROOT_MARGINS_550.ecartVertical),
+        x: ROOT_MARGINS_550.margeGauche + (cols - 1) * (w + ROOT_MARGINS_550.ecartHorizontal),
+        y: ROOT_MARGINS_550.margeHaut + (rows - 1) * (h + ROOT_MARGINS_550.ecartVertical),
         w,
         h
       });
@@ -604,7 +606,7 @@
     }
 
     function buildCatalogData() {
-      const src = (SHEET_DATA && typeof SHEET_DATA === 'object') ? SHEET_DATA : {};
+      const src = (SHEET_DATA && typeof SHEET_DATA === 'object') ? SHEET_DATA : FALLBACK_550_DATA;
       const rootEntry = src['0-0'] || {};
       const data = {
         root: {
@@ -622,6 +624,9 @@
         const rawItems = Array.isArray(src[theme.key]) ? src[theme.key] : [];
         const fiches = rawItems.map((item, idx) => {
           const id = themeKey + '_' + idx;
+          const parts = [];
+          if (item.settings) parts.push('Réglages : ' + item.settings);
+          if (item.trap) parts.push('Piège : ' + item.trap);
           const obj = {
             id,
             type: 'fiche',
@@ -629,9 +634,7 @@
             title: item.title || ('Fiche ' + (idx + 1)),
             imageId: item.id || '',
             url: item.url || '',
-            settings: item.settings || '',
-            trap: item.trap || '',
-            tip: [item.settings, item.trap].filter(Boolean).join(' • '),
+            tip: parts.join(' • '),
             parentThemeKey: themeKey
           };
           data[id] = obj;
@@ -753,7 +756,6 @@
         if (reqId !== activeRequestId550) return;
         IMAGE_CACHE_550[driveId] = primaryUrl;
         img.src = primaryUrl;
-        zoomBtn.style.display = 'inline-flex';
         setLoading550(false);
       };
       tester.onerror = () => {
@@ -763,7 +765,6 @@
           if (reqId !== activeRequestId550) return;
           IMAGE_CACHE_550[driveId] = lh3Url;
           img.src = lh3Url;
-          zoomBtn.style.display = 'inline-flex';
           setLoading550(false);
         };
         fallback.onerror = () => {
@@ -865,7 +866,7 @@
       grid.innerHTML = '';
 
       if (!fiches || !fiches.length) {
-        grid.innerHTML = '<div class="thumbs-empty">Aucune fiche chargée pour ce thème (synchronisez avec le tableur Fiche global 550).</div>';
+        grid.innerHTML = '<div class="thumbs-empty">Aucune fiche chargée pour ce thème (cliquez sur ↻ Synchro après déploiement de Code.gs).</div>';
         return;
       }
 
@@ -1142,8 +1143,8 @@
     }
 
     function renderCatalog() {
-      const cat = (CATALOGS && CATALOGS[CURRENT_CATALOG_KEY]) || { data: {} };
-      SHEET_DATA = cat.data || {};
+      const cat = (CATALOGS && CATALOGS[CURRENT_CATALOG_KEY]) || { data: FALLBACK_550_DATA };
+      SHEET_DATA = (cat.data && Object.keys(cat.data).length) ? cat.data : FALLBACK_550_DATA;
       const warn = document.getElementById('warningBanner');
       if (SHEET_DATA._error) {
         warn.style.display = 'block';
@@ -1178,7 +1179,7 @@
           renderCatalog();
         }
       } catch (e) {
-        if (!CATALOGS) { CATALOGS = { [CURRENT_CATALOG_KEY]: { data: {} } }; renderCatalog(); }
+        if (!CATALOGS) { CATALOGS = { [CURRENT_CATALOG_KEY]: { data: FALLBACK_550_DATA } }; renderCatalog(); }
       } finally {
         if (syncBtn) syncBtn.textContent = '↻ Synchro';
       }
