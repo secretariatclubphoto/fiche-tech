@@ -8,12 +8,11 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="FICHES 550 — I2K">
-  <title>FICHES 550 • 11 THÈMES — V1.0</title>
+  <title>FICHES 550 — V1.0</title>
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-fiche-550-192.png">
   <link rel="icon" type="image/png" sizes="512x512" href="./icon-fiche-550-512.png">
-  <link rel="apple-touch-icon" sizes="192x192" href="./icon-fiche-550-192.png">
-  <link rel="apple-touch-icon" sizes="512x512" href="./icon-fiche-550-512.png">
+  <link rel="apple-touch-icon" href="./icon-fiche-550-512.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
@@ -24,9 +23,7 @@
       border-radius: 12px;
       overflow: hidden;
     }
-    body.theme-night .viewer-card {
-      border-left-color: var(--accent, #ef4444);
-    }
+    body.theme-night .viewer-card { border-left-color: var(--accent, #ef4444); }
 
     .warning-banner {
       display: none;
@@ -56,7 +53,7 @@
       padding: 8px 12px;
       text-align: center;
       font-weight: 600;
-      font-size: 20px;
+      font-size: 22px;
       letter-spacing: 0.5px;
       text-transform: uppercase;
       border-bottom: 1px solid #bae6fd;
@@ -71,23 +68,23 @@
       background-color: var(--bg-bar, #0f172a);
       color: #38bdf8;
       border-bottom: 1px solid var(--border, #1e293b);
-      font-size: 17px;
+      font-size: 18px;
     }
     body.theme-highkey .top-banner.static-mode { color: #0055a5; }
     body.theme-night .top-banner.static-mode { color: #ef4444; border-bottom-color: rgba(239, 68, 68, 0.28); }
 
-    .f550-toolbar {
+    .f550-nav-strip {
       display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
       align-items: center;
       justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px;
       padding: 8px 12px;
       background-color: var(--bg-bar, #0f172a);
       border-bottom: 1px solid var(--border, rgba(255, 255, 255, 0.12));
     }
     .f550-btn {
-      padding: 7px 13px;
+      padding: 7px 14px;
       font-family: 'Oswald', sans-serif;
       font-size: 14px;
       font-weight: 600;
@@ -107,10 +104,10 @@
     }
     .f550-search {
       font-family: 'Oswald', sans-serif;
-      font-size: 15px;
+      font-size: 14px;
       padding: 6px 10px;
       min-height: 36px;
-      min-width: 190px;
+      min-width: 180px;
       border-radius: 6px;
       border: 1px solid var(--border, #334155);
       background: var(--bg-input, #0e1015);
@@ -208,9 +205,9 @@
 
     .thumbs-grid {
       display: none;
-      grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
-      gap: 16px;
-      padding: 16px;
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 350px), 1fr));
+      gap: 18px;
+      padding: 18px;
       background-color: var(--bg-card, #111827);
       text-align: left;
     }
@@ -234,9 +231,9 @@
     .thumb-badge {
       position: absolute; top: 8px; left: 8px; z-index: 2;
       background: rgba(15, 23, 42, 0.88); color: #38bdf8;
-      font-size: 13px; font-weight: 600; padding: 3px 8px; border-radius: 5px;
+      font-size: 14px; font-weight: 600; padding: 3px 8px; border-radius: 5px;
     }
-    .thumb-caption { padding: 10px 12px; font-size: 15px; font-weight: 600; color: var(--text-main, #f3f4f6); }
+    .thumb-caption { padding: 10px 12px; font-size: 16px; font-weight: 600; color: var(--text-main, #f3f4f6); }
 
     .calibration-panel {
       display: none;
@@ -265,7 +262,8 @@
       background: transparent; color: var(--text-muted, #64748b); border: none; padding: 4px 6px; cursor: pointer;
     }
     @media (max-width: 600px) {
-      .thumbs-grid { grid-template-columns: 1fr; gap: 12px; padding: 12px; }
+      .top-banner { font-size: 18px; padding: 6px 8px; }
+      .thumbs-grid { grid-template-columns: 1fr; gap: 14px; padding: 12px; }
     }
   </style>
 </head>
@@ -273,19 +271,17 @@
   <div class="app-shell">
     <header class="top-bar">
       <div class="brand">
-        <span class="brand-badge">
-          <img src="./icon-fiche-550-192.png" alt="I2K" onerror="this.style.display='none';this.parentElement.textContent='I2K';">
-        </span>
+        <span class="brand-badge">I2K</span>
         <div class="brand-titles">
-          <span class="brand-title">FICHES 550 — V1.0</span>
-          <span class="brand-sub">11 Thèmes • Fiches Techniques</span>
+          <span class="brand-title">FICHES TECHNIQUES — 550</span>
+          <span class="brand-sub">11 Thèmes • Fiches Terrain</span>
         </div>
       </div>
 
       <div class="top-tools">
         <button type="button" id="btnInstallPwa" class="btn-install" aria-label="Installer l'application">📲 Installer</button>
-        <button type="button" id="offlineBtn" class="mini-pill" onclick="preloadAllImagesOffline()">📥 Hors-ligne</button>
-        <button type="button" id="syncBtn" class="mini-pill" onclick="loadCatalogs(true)">↻ Synchro</button>
+        <button type="button" id="offlineBtn" class="mini-pill" onclick="preloadAllImagesOffline()" title="Enregistrer les fiches hors-ligne">📥 Hors-ligne</button>
+        <button type="button" id="syncBtn" class="mini-pill" onclick="loadCatalogs(true)" title="Actualiser depuis Google Sheets">↻ Synchro</button>
       </div>
 
       <div class="theme-switch" role="group" aria-label="Choix du thème">
@@ -311,10 +307,10 @@
 
       <div class="viewer-card" id="mainWrapper">
         <div class="warning-banner" id="warningBanner"></div>
-        <div class="top-banner" id="topBanner">CLIQUEZ SUR UN THÈME (#01 À #11)</div>
+        <div class="top-banner" id="topBanner">CLIQUEZ SUR LES THÈMES</div>
 
-        <div class="f550-toolbar" id="f550Toolbar">
-          <button type="button" class="f550-btn f550-btn-secondary" onclick="f550ShowHome()">Accueil 11 thèmes</button>
+        <div class="f550-nav-strip" id="f550NavBar">
+          <button type="button" class="f550-btn f550-btn-secondary" onclick="f550ShowHome()">Thèmes #01–#11</button>
           <button type="button" class="f550-btn f550-btn-outline" onclick="f550ShowAll()">Toutes les fiches</button>
           <input type="search" class="f550-search" id="f550Search" placeholder="Rechercher (code, thème, titre)..." oninput="f550ApplySearch()">
           <span id="ficheCounter"></span>
@@ -343,7 +339,7 @@
         <div class="thumbs-grid" id="thumbsGrid"></div>
 
         <div class="calibration-panel" id="calibrationPanel">
-          <strong>Calibration grille 4×3 (12e case = ASTUCE TERRAIN non cliquable)</strong>
+          <strong>Calibration grille 4×3 (12e case = ASTUCE TERRAIN désactivée)</strong>
           <div class="calibration-grid" id="calibSliders"></div>
           <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
             <input type="text" class="calibration-output" id="calibOutput" readonly>
@@ -406,9 +402,13 @@
         : ('https://drive.google.com/thumbnail?id=' + encodeURIComponent(id) + '&sz=w' + (sz || 1600));
     }
 
-    function f550EnsureCatalogHelper() {
-      if (typeof ensureFiches550Catalog === 'function') ensureFiches550Catalog();
-      if (!window.CATALOGS) window.CATALOGS = {};
+    function f550EnsureCatalogsObject() {
+      if (typeof CATALOGS !== 'object' || !CATALOGS) {
+        window.CATALOGS = {};
+      }
+      if (typeof ensureFiches550Catalog === 'function') {
+        try { ensureFiches550Catalog(); } catch (e) {}
+      }
       if (!CATALOGS[CURRENT_CATALOG_KEY]) {
         CATALOGS[CURRENT_CATALOG_KEY] = {
           title: DEFAULT_PAGE_TITLE,
@@ -514,7 +514,7 @@
           const key = 'theme_' + cell.num;
           if (!DATA[key]) return;
           historyStack = ['root', key];
-          render(key, false);
+          render(key);
         };
         const title = document.createElementNS(ns, 'title');
         title.textContent = th ? ('#' + String(cell.num).padStart(2, '0') + ' — ' + th.label) : ('Thème ' + cell.num);
@@ -574,7 +574,7 @@
           document.getElementById('loadingOverlay').style.display = 'none';
           img.style.display = 'none';
           emptyBox.style.display = 'block';
-          emptyBox.textContent = 'Chargement impossible depuis Drive.';
+          emptyBox.textContent = 'Chargement impossible depuis Drive (vérifiez le partage public ou l’ID).';
         };
         t2.src = url2;
       };
@@ -604,7 +604,7 @@
             parentThemeKey: historyStack[historyStack.length - 1]
           };
           historyStack.push(key);
-          render(key, true);
+          render(key);
         };
         card.innerHTML =
           '<div class="thumb-media">' +
@@ -654,7 +654,7 @@
       updateFavoriteButton();
 
       if (node.type === 'root') {
-        banner.textContent = 'CLIQUEZ SUR UN THÈME (#01 À #11)';
+        banner.textContent = 'CLIQUEZ SUR LES THÈMES';
         banner.classList.remove('static-mode');
         thumbsGrid.style.display = 'none';
         detailsBar.style.display = 'none';
@@ -789,19 +789,26 @@
       forceRefresh = Boolean(forceRefresh);
       const syncBtn = document.getElementById('syncBtn');
       if (syncBtn) syncBtn.textContent = '↻ Synchro...';
-      f550EnsureCatalogHelper();
+      f550EnsureCatalogsObject();
       if (!forceRefresh && typeof STORAGE_KEY !== 'undefined') {
         const cached = localStorage.getItem(STORAGE_KEY);
         if (cached) {
-          try { CATALOGS = JSON.parse(cached); f550EnsureCatalogHelper(); renderCatalog(); } catch (e) {}
+          try {
+            const parsed = JSON.parse(cached);
+            if (parsed && typeof parsed === 'object') {
+              window.CATALOGS = parsed;
+              f550EnsureCatalogsObject();
+              renderCatalog();
+            }
+          } catch (e) {}
         }
       }
       try {
         if (typeof fetchJsonpFromGas === 'function' && typeof GAS_API_URL !== 'undefined') {
           const json = await fetchJsonpFromGas(GAS_API_URL);
           if (json && json.status === 'ok' && json.catalogs) {
-            CATALOGS = json.catalogs;
-            f550EnsureCatalogHelper();
+            window.CATALOGS = json.catalogs;
+            f550EnsureCatalogsObject();
             if (typeof STORAGE_KEY !== 'undefined') localStorage.setItem(STORAGE_KEY, JSON.stringify(CATALOGS));
             renderCatalog();
           }
@@ -814,7 +821,7 @@
     }
 
     function renderCatalog() {
-      f550EnsureCatalogHelper();
+      f550EnsureCatalogsObject();
       SHEET_DATA = CATALOGS[CURRENT_CATALOG_KEY] || { data: { homeId: F550_HOME_ID_FALLBACK, themes: [], fiches: [] } };
       DATA = buildCatalogData();
       if (!urlStackApplied) { urlStackApplied = true; applyStackFromUrl(); }
@@ -824,6 +831,8 @@
 
     if (typeof setupPwaInstall === 'function') setupPwaInstall();
     if (typeof initZoomGestures === 'function') initZoomGestures();
+    f550EnsureCatalogsObject();
+    renderCatalog();
     loadCatalogs(false);
   </script>
 </body>
