@@ -20,7 +20,7 @@
   <style>
     .search-box {
       position: relative;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
     .search-input {
       width: 100%;
@@ -31,6 +31,7 @@
       background: var(--bg-field);
       color: var(--text-main);
       outline: none;
+      font-size: 14px;
     }
     .search-input::placeholder { color: var(--text-muted); }
     .search-input:focus { border-color: var(--accent); }
@@ -49,7 +50,7 @@
     }
     .search-results {
       display: none;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
       background: var(--bg-box);
       border: 1px solid var(--border);
       border-left: 4px solid var(--accent);
@@ -85,7 +86,7 @@
       border-left: 4px solid var(--accent);
       border-radius: 12px;
       padding: 10px 12px;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
       font-size: 12px;
       color: var(--text-muted);
     }
@@ -106,17 +107,18 @@
     }
     .square-grid {
       display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 14px;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
     }
     .square-tile {
+      min-width: 0;
       aspect-ratio: 1 / 1;
       background: var(--bg-box);
       border: 1px solid var(--border);
       border-left: 4px solid var(--club-blue);
       border-bottom: 4px solid var(--club-blue);
       border-radius: 12px;
-      padding: 10px 10px 12px 10px;
+      padding: 10px 8px;
       text-decoration: none;
       color: var(--text-main);
       font-family: inherit;
@@ -127,26 +129,26 @@
       justify-content: space-between;
       text-align: center;
       gap: 6px;
+      overflow: hidden;
       transition: transform 0.15s ease, background 0.2s ease, border-color 0.2s ease;
     }
     .square-tile:hover {
       background: var(--bg-box-hover);
       border-color: var(--accent);
     }
-    .square-tile:active { transform: scale(0.96); }
+    .square-tile:active { transform: scale(0.97); }
     .tile-icon {
-      width: 82%;
-      max-width: 156px;
-      max-height: 156px;
+      width: 72%;
+      max-width: 140px;
       aspect-ratio: 1 / 1;
       margin: auto;
-      border-radius: 20px;
+      border-radius: 18px;
       background: var(--accent-soft);
       border: 1px solid var(--border);
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 64px;
+      font-size: 54px;
       flex-shrink: 1;
       overflow: hidden;
       color: var(--accent);
@@ -164,33 +166,40 @@
       height: 100%;
       align-items: center;
       justify-content: center;
-      font-size: 64px;
+      font-size: 52px;
     }
     .tile-title {
       margin: 0;
       font-family: 'Oswald', sans-serif;
-      font-size: 18px;
+      font-size: 17px;
       font-weight: 700;
-      line-height: 1.15;
+      line-height: 1.1;
       letter-spacing: 0.3px;
       color: var(--text-main);
       text-transform: uppercase;
+      max-width: 100%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
     .tile-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      padding: 3px 10px;
+      display: inline-block;
+      max-width: 100%;
+      padding: 3px 8px;
       border-radius: 99px;
-      font-size: 11px;
+      font-size: 10px;
       font-weight: 700;
+      line-height: 1.2;
       background: var(--sharp-soft);
       color: var(--sharp);
       border: 1px solid var(--border);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
     .fav-section {
       display: none;
-      margin-top: 18px;
+      margin-top: 16px;
     }
     .fav-list {
       display: flex;
@@ -212,7 +221,7 @@
     .fav-card:hover { background: var(--bg-box-hover); }
     .fav-card-title {
       font-family: 'Oswald', sans-serif;
-      font-size: 15.5px;
+      font-size: 15px;
       font-weight: 600;
       color: var(--text-main);
     }
@@ -220,21 +229,43 @@
       font-size: 11.5px;
       color: var(--text-muted);
     }
+
     @media (max-width: 640px) {
-      .square-grid { gap: 10px; }
+      .top-bar {
+        gap: 8px;
+        padding: 10px 12px;
+      }
+      .brand-sub {
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        max-width: 240px;
+      }
+      .top-tools {
+        flex-wrap: nowrap;
+        gap: 6px;
+      }
+      .top-tools .mini-pill,
+      .top-tools .btn-install {
+        padding: 6px 8px;
+        font-size: 11px;
+        min-height: 34px;
+        white-space: nowrap;
+      }
+      .square-grid { gap: 9px; }
       .square-tile {
-        padding: 8px 8px 10px 8px;
+        padding: 8px 6px;
         gap: 4px;
       }
       .tile-icon {
-        width: 84%;
-        max-width: 124px;
-        max-height: 124px;
-        border-radius: 18px;
-        font-size: 52px;
+        width: 74%;
+        max-width: 104px;
+        border-radius: 14px;
+        font-size: 40px;
       }
-      .tile-icon-fallback { font-size: 52px; }
-      .tile-title { font-size: 16px; }
+      .tile-icon-fallback { font-size: 40px; }
+      .tile-title { font-size: 15px; }
+      .tile-badge { font-size: 9.5px; padding: 2px 6px; }
     }
   </style>
 </head>
@@ -245,7 +276,7 @@
         <span class="brand-badge">I2K</span>
         <div class="brand-titles">
           <span class="brand-title">FICHES TECHNIQUES</span>
-          <span class="brand-sub">Portail multi-pages • Portraits, Créatives, Pose, Mémentos, Météo, 550</span>
+          <span class="brand-sub">Portail I2K • Météo, Créatives, Pose, 550</span>
         </div>
       </div>
 
@@ -284,7 +315,7 @@
           type="text"
           id="searchInput"
           class="search-input"
-          placeholder="Rechercher une fiche (Portrait, Halo, Arc-en-ciel, Pose, Créative, 550...)"
+          placeholder="Rechercher une fiche (Portrait, Halo, Pose, 550...)"
           oninput="handleSearch()"
           autocomplete="off"
         >
@@ -353,7 +384,7 @@
             <span class="tile-icon-fallback" aria-hidden="true">📚</span>
           </div>
           <h2 class="tile-title">FICHES 550</h2>
-          <span class="tile-badge" id="badge-fiches550">10 Thèmes • Réglages &amp; Pièges</span>
+          <span class="tile-badge" id="badge-fiches550">11 Thèmes • 550 Fiches</span>
         </a>
       </nav>
 
@@ -381,16 +412,17 @@
     };
 
     const FICHES550_THEMES_META = [
-      { key: 'paysage',    label: 'Paysage & Grands Espaces' },
-      { key: 'archi',      label: 'Architecture & Urbain' },
-      { key: 'animaliere', label: 'Animalière & Affût' },
-      { key: 'macro',      label: 'Proxi & Macrophotographie' },
-      { key: 'sport',      label: 'Sport & Action Rapide' },
-      { key: 'spectacle',  label: 'Spectacle, Concert & Scène' },
-      { key: 'nuit',       label: 'Ciel Nocturne & Lunaire' },
-      { key: 'poses',      label: 'Poses & Direction Studio' },
-      { key: 'pieges',     label: 'Pièges & Dépannage Terrain' },
-      { key: 'raw',        label: 'Développement RAW & Post-Traitement' }
+      { key: 'paysage',    label: '#01 — Paysage & Grands Espaces' },
+      { key: 'archi',      label: '#02 — Architecture & Urbain' },
+      { key: 'animaliere', label: '#03 — Photo Animalière & Affût' },
+      { key: 'macro',      label: '#04 — Proxi & Macrophotographie' },
+      { key: 'sport',      label: '#05 — Sport & Action Rapide' },
+      { key: 'spectacle',  label: '#06 — Spectacle, Concert & Scène' },
+      { key: 'nuit',       label: '#07 — Ciel Nocturne & Lunaire' },
+      { key: 'studio',     label: '#08 — Modificateurs Studio' },
+      { key: 'poses',      label: '#09 — Poses & Direction Studio' },
+      { key: 'pieges',     label: '#10 — Pièges & Dépannage Terrain' },
+      { key: 'raw',        label: '#11 — Développement RAW & Post-Traitement' }
     ];
 
     function getCreativeThemesList() {
@@ -689,7 +721,7 @@
       try {
         const json = await fetchJsonpFromGas(GAS_API_URL);
         if (json && json.status === 'ok' && json.catalogs) {
-          CATALOGS = json.catalogs;
+          CATALOGS = Object.assign({}, CATALOGS || {}, json.catalogs);
           ensureCatalogsReady();
           localStorage.setItem(STORAGE_KEY, JSON.stringify(CATALOGS));
           onHomeReady();
