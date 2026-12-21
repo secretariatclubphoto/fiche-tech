@@ -2,432 +2,270 @@
 <html lang="fr">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="theme-color" content="#0055a5">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
+  <meta name="theme-color" id="metaThemeColor" content="#090b0f">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <title>FICHES 550 • 11 THÈMES (V1.0) - PHOTO CLUB IMAGE 2000</title>
+  <meta name="apple-mobile-web-app-title" content="FICHES 550 — I2K">
+  <title>FICHES 550 • 11 THÈMES — V1.0</title>
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-fiche-550-192.png">
+  <link rel="icon" type="image/png" sizes="512x512" href="./icon-fiche-550-512.png">
   <link rel="apple-touch-icon" sizes="192x192" href="./icon-fiche-550-192.png">
   <link rel="apple-touch-icon" sizes="512x512" href="./icon-fiche-550-512.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./shared.css">
   <style>
-    :root {
-      --bg-page: #0b0d12;
-      --bg-card: #12141a;
-      --bg-bar: #090b0f;
-      --bg-box: rgba(255, 255, 255, 0.05);
-      --bg-input: #0e1015;
-      --accent: #f59e0b;
-      --accent-contrast: #111827;
-      --accent-soft: rgba(245, 158, 11, 0.18);
-      --sharp: #10b981;
-      --sharp-soft: rgba(16, 185, 129, 0.22);
-      --text-main: #f3f4f6;
-      --text-muted: #9ca3af;
-      --border: rgba(255, 255, 255, 0.12);
-      --club-blue: #0055a5;
-    }
-
-    body.theme-highkey {
-      --bg-page: #f1f5f9;
-      --bg-card: #f8fafc;
-      --bg-bar: #ffffff;
-      --bg-box: #ffffff;
-      --bg-input: #f1f5f9;
-      --accent: #0055a5;
-      --accent-contrast: #ffffff;
-      --accent-soft: rgba(0, 85, 165, 0.12);
-      --sharp: #059669;
-      --sharp-soft: rgba(5, 150, 105, 0.12);
-      --text-main: #0f172a;
-      --text-muted: #475569;
-      --border: rgba(15, 23, 42, 0.14);
-    }
-
-    body.theme-night {
-      --bg-page: #040000;
-      --bg-card: #0a0202;
-      --bg-bar: #160303;
-      --bg-box: rgba(220, 38, 38, 0.08);
-      --bg-input: #070101;
-      --accent: #ef4444;
-      --accent-contrast: #1a0303;
-      --accent-soft: rgba(239, 68, 68, 0.22);
-      --sharp: #f87171;
-      --sharp-soft: rgba(239, 68, 68, 0.25);
-      --text-main: #fca5a5;
-      --text-muted: #b91c1c;
-      --border: rgba(239, 68, 68, 0.28);
-    }
-
-    *, *::before, *::after { box-sizing: border-box; }
-
-    html, body {
-      margin: 0;
-      padding: 0;
-      width: 100%;
-      min-height: 100dvh;
-      background: var(--bg-page);
-      color: var(--text-main);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    .app-shell {
-      width: 100%;
-      min-height: 100dvh;
-      background: var(--bg-card);
-      display: flex;
-      flex-direction: column;
-      border-left: 4px solid var(--club-blue);
-    }
-
-    @media (min-width: 561px) {
-      body { padding: 16px; display: flex; justify-content: center; align-items: flex-start; }
-      .app-shell {
-        max-width: 560px;
-        min-height: auto;
-        border-radius: 18px;
-        border: 1px solid var(--border);
-        border-left: 5px solid var(--club-blue);
-        box-shadow: 0 12px 35px rgba(0, 0, 0, 0.45);
-        overflow: hidden;
-      }
-    }
-
-    .top-bar {
-      position: sticky;
-      top: 0;
-      z-index: 20;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding: calc(10px + env(safe-area-inset-top)) 12px 10px;
-      background: var(--bg-bar);
-      border-bottom: 1px solid var(--border);
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      min-width: 0;
-    }
-
-    .brand-badge {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 34px;
-      height: 34px;
-      border-radius: 9px;
-      background: var(--club-blue);
-      color: #ffffff;
-      font-family: 'Oswald', sans-serif;
-      font-weight: 700;
-      font-size: 14px;
-      flex-shrink: 0;
+    .viewer-card {
+      border-left: 5px solid var(--club-blue, #1a73e8);
+      border-radius: 12px;
       overflow: hidden;
     }
-
-    .brand-badge img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
+    body.theme-night .viewer-card {
+      border-left-color: var(--accent, #ef4444);
     }
 
-    .brand-title {
-      font-family: 'Oswald', sans-serif;
-      font-weight: 700;
-      font-size: 15px;
-      letter-spacing: 0.4px;
-      text-transform: uppercase;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .top-actions {
-      display: flex;
-      align-items: center;
-      gap: 4px;
-      flex-shrink: 0;
-    }
-
-    .theme-btn, .install-btn, .btn {
-      font-family: 'Oswald', sans-serif;
-      font-weight: 600;
-      touch-action: manipulation;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      cursor: pointer;
-    }
-
-    .theme-btn {
-      min-height: 38px;
-      padding: 0 8px;
-      font-size: 12px;
-      background: var(--bg-box);
-      color: var(--text-main);
-    }
-
-    .theme-btn.active {
-      background: var(--accent);
-      color: var(--accent-contrast);
-      border-color: var(--accent);
-    }
-
-    .install-btn {
+    .warning-banner {
       display: none;
-      min-height: 38px;
-      padding: 0 10px;
-      font-size: 12px;
-      background: var(--club-blue);
-      color: #ffffff;
-      border-color: var(--club-blue);
-    }
-
-    .hero {
-      padding: 14px 14px 10px;
+      background-color: #fef3c7;
+      color: #92400e;
+      padding: 7px 12px;
+      font-size: 13px;
       text-align: center;
-      border-bottom: 2px solid var(--club-blue);
+      border-bottom: 1px solid #fcd34d;
+    }
+    body.theme-night .warning-banner {
+      background-color: #1a0303;
+      color: #fca5a5;
+      border-bottom-color: rgba(239, 68, 68, 0.35);
     }
 
-    .hero h1 {
-      margin: 0;
-      font-family: 'Oswald', sans-serif;
-      font-size: 22px;
-      font-weight: 700;
+    @keyframes blinkBannerF550 {
+      0%, 49% { background-color: #38bdf8; color: #ffffff; }
+      50%, 100% { background-color: #ffffff; color: #0284c7; }
+    }
+    @keyframes blinkBannerF550Night {
+      0%, 49% { background-color: #7f1d1d; color: #fca5a5; }
+      50%, 100% { background-color: #1a0303; color: #ef4444; }
+    }
+    .top-banner {
+      width: 100%;
+      padding: 8px 12px;
+      text-align: center;
+      font-weight: 600;
+      font-size: 20px;
       letter-spacing: 0.5px;
       text-transform: uppercase;
+      border-bottom: 1px solid #bae6fd;
+      animation: blinkBannerF550 1.8s infinite;
     }
-
-    .hero-sub {
-      margin: 4px 0 0;
-      font-size: 13px;
-      color: var(--text-muted);
+    body.theme-night .top-banner {
+      border-bottom-color: rgba(239, 68, 68, 0.28);
+      animation: blinkBannerF550Night 1.8s infinite;
     }
+    .top-banner.static-mode {
+      animation: none;
+      background-color: var(--bg-bar, #0f172a);
+      color: #38bdf8;
+      border-bottom: 1px solid var(--border, #1e293b);
+      font-size: 17px;
+    }
+    body.theme-highkey .top-banner.static-mode { color: #0055a5; }
+    body.theme-night .top-banner.static-mode { color: #ef4444; border-bottom-color: rgba(239, 68, 68, 0.28); }
 
-    .controls {
-      padding: 12px 14px;
+    .f550-toolbar {
       display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: center;
+      padding: 8px 12px;
+      background-color: var(--bg-bar, #0f172a);
+      border-bottom: 1px solid var(--border, rgba(255, 255, 255, 0.12));
+    }
+    .f550-btn {
+      padding: 7px 13px;
+      font-family: 'Oswald', sans-serif;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      background-color: #1a73e8;
+      color: #ffffff;
+      border: none;
+      border-radius: 6px;
+      touch-action: manipulation;
+      min-height: 36px;
+    }
+    .f550-btn-secondary { background-color: #334155; color: #f8fafc; }
+    .f550-btn-outline {
+      background-color: var(--accent-soft, rgba(56, 189, 248, 0.16));
+      color: #38bdf8;
+      border: 1px solid rgba(56, 189, 248, 0.45);
+    }
+    .f550-search {
+      font-family: 'Oswald', sans-serif;
+      font-size: 15px;
+      padding: 6px 10px;
+      min-height: 36px;
+      min-width: 190px;
+      border-radius: 6px;
+      border: 1px solid var(--border, #334155);
+      background: var(--bg-input, #0e1015);
+      color: var(--text-main, #f3f4f6);
+    }
+    body.theme-night .f550-btn,
+    body.theme-night .f550-btn-secondary { background-color: #7f1d1d; color: #fca5a5; }
+    #ficheCounter {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-main, #f3f4f6);
+      background: var(--bg-box, rgba(255, 255, 255, 0.08));
+      border: 1px solid var(--border, rgba(255, 255, 255, 0.14));
+      padding: 3px 10px;
+      border-radius: 999px;
+      display: none;
+    }
+
+    .loading-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.74);
+      color: #f1f5f9;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      z-index: 15;
+    }
+    .empty-fiche-box {
+      padding: 48px 20px;
+      color: var(--text-main, #e5e7eb);
+      font-size: 16px;
+      background: var(--bg-card, #111827);
+      text-align: center;
+    }
+    .debug-hotspots .hotspot {
+      fill: rgba(56, 189, 248, 0.25);
+      stroke: #ef4444;
+      stroke-width: 0.6;
+      stroke-dasharray: 1.5 1;
+    }
+    .debug-label {
+      fill: #ffffff;
+      font-size: 3.2px;
+      font-weight: 600;
+      text-anchor: middle;
+      dominant-baseline: middle;
+      pointer-events: none;
+      paint-order: stroke;
+      stroke: #000000;
+      stroke-width: 0.7px;
+    }
+
+    .fiche-details-bar {
+      display: none;
       flex-direction: column;
       gap: 10px;
-      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      background-color: var(--bg-card, #1e293b);
+      border-top: 1px solid var(--border, #334155);
+      text-align: left;
     }
-
-    .search-row {
+    .fiche-actions-row {
       display: flex;
-      gap: 8px;
-    }
-
-    input[type="search"], select {
-      width: 100%;
-      min-height: 44px;
-      padding: 0 12px;
-      font-size: 16px;
-      color: var(--text-main);
-      background: var(--bg-input);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      outline: none;
-    }
-
-    .stats-row {
-      display: flex;
+      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      font-size: 13px;
-      color: var(--text-muted);
     }
-
-    .btn {
-      min-height: 40px;
-      padding: 0 12px;
-      font-size: 13px;
-      background: var(--accent-soft);
-      color: var(--text-main);
-      text-decoration: none;
+    .drive-link-btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
-    }
-
-    .btn.primary {
-      background: var(--club-blue);
+      padding: 7px 14px;
+      min-height: 36px;
+      background-color: #0284c7;
       color: #ffffff;
-      border-color: var(--club-blue);
+      text-decoration: none;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .tip-panel {
+      display: none;
+      padding: 12px 14px;
+      background-color: var(--bg-bar, #0f172a);
+      border-left: 4px solid #38bdf8;
+      border-radius: 6px;
+      color: var(--text-main, #e2e8f0);
+      font-size: 14px;
+      line-height: 1.45;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
 
-    .content {
-      padding: 14px;
-      flex: 1;
-    }
-
-    .themes-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 10px;
-    }
-
-    .theme-tile {
-      background: var(--bg-box);
-      border: 1px solid var(--border);
-      border-bottom: 4px solid var(--club-blue);
-      border-radius: 12px;
-      padding: 12px;
+    .thumbs-grid {
+      display: none;
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+      gap: 16px;
+      padding: 16px;
+      background-color: var(--bg-card, #111827);
       text-align: left;
+    }
+    .thumb-card {
+      background: var(--bg-box, #1f2937);
+      border: 1px solid var(--border, #374151);
+      border-radius: 10px;
+      overflow: hidden;
       cursor: pointer;
-      touch-action: manipulation;
-      color: var(--text-main);
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
-      gap: 8px;
-      min-height: 104px;
     }
-
-    .theme-num {
-      font-family: 'Oswald', sans-serif;
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--accent);
-      text-transform: uppercase;
-    }
-
-    .theme-name {
-      font-family: 'Oswald', sans-serif;
-      font-size: 15px;
-      font-weight: 600;
-      line-height: 1.2;
-    }
-
-    .theme-count {
-      font-size: 12px;
-      color: var(--text-muted);
-    }
-
-    .fiches-list {
-      display: none;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .fiche-card {
-      display: flex;
-      gap: 10px;
-      background: var(--bg-box);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 8px;
-      cursor: pointer;
-      touch-action: manipulation;
-      align-items: center;
-    }
-
-    .fiche-thumb {
-      width: 96px;
+    .thumb-media {
+      position: relative;
+      width: 100%;
       aspect-ratio: 4 / 3;
-      border-radius: 8px;
+      background: var(--bg-bar, #0f172a);
       overflow: hidden;
-      background: var(--bg-input);
-      flex-shrink: 0;
-      position: relative;
     }
-
-    .fiche-thumb img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
+    .thumb-media img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .thumb-badge {
+      position: absolute; top: 8px; left: 8px; z-index: 2;
+      background: rgba(15, 23, 42, 0.88); color: #38bdf8;
+      font-size: 13px; font-weight: 600; padding: 3px 8px; border-radius: 5px;
     }
+    .thumb-caption { padding: 10px 12px; font-size: 15px; font-weight: 600; color: var(--text-main, #f3f4f6); }
 
-    .fiche-fallback {
+    .calibration-panel {
       display: none;
-      width: 100%;
-      height: 100%;
-      align-items: center;
-      justify-content: center;
-      font-family: 'Oswald', sans-serif;
-      font-size: 12px;
-      color: var(--text-muted);
+      background-color: var(--bg-bar, #0f172a);
+      border-top: 2px solid #ef4444;
+      padding: 12px 14px;
+      color: var(--text-main, #f1f5f9);
+      text-align: left;
+      font-size: 13px;
     }
-
-    .fiche-meta { min-width: 0; flex: 1; }
-    .fiche-code {
-      font-family: 'Oswald', sans-serif;
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--accent);
-    }
-    .fiche-title {
-      font-size: 14px;
-      font-weight: 600;
-      line-height: 1.25;
-      margin-top: 2px;
-    }
-    .fiche-theme {
-      font-size: 12px;
-      color: var(--text-muted);
-      margin-top: 2px;
-    }
-
-    .viewer {
-      display: none;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .viewer-stage {
-      position: relative;
-      width: 100%;
-      border-radius: 12px;
-      overflow: hidden;
-      background: var(--bg-input);
-      border: 1px solid var(--border);
-    }
-
-    .viewer-stage img {
-      width: 100%;
-      height: auto;
-      display: block;
-    }
-
-    .viewer-nav {
+    .calibration-grid {
       display: grid;
-      grid-template-columns: 1fr auto 1fr;
-      gap: 8px;
-      align-items: center;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 8px 14px;
+      margin: 8px 0 10px 0;
     }
-
-    .viewer-pos {
-      font-family: 'Oswald', sans-serif;
-      font-size: 14px;
-      color: var(--text-muted);
-      text-align: center;
+    .calibration-item label { display: flex; justify-content: space-between; color: var(--text-muted, #cbd5e1); margin-bottom: 2px; }
+    .calibration-item input[type="range"] { width: 100%; }
+    .calibration-output {
+      flex: 1; min-width: 220px; background: var(--bg-card, #1e293b); color: #38bdf8;
+      border: 1px solid var(--border, #334155); border-radius: 6px; padding: 6px 8px; font-family: monospace; font-size: 13px;
     }
-
-    .status-msg {
-      padding: 20px 12px;
-      text-align: center;
-      color: var(--text-muted);
-      font-size: 14px;
+    .viewer-footer { position: relative; padding-right: 36px; }
+    .calib-toggle {
+      position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
+      background: transparent; color: var(--text-muted, #64748b); border: none; padding: 4px 6px; cursor: pointer;
     }
-
-    .app-footer {
-      padding: 12px 14px calc(12px + env(safe-area-inset-bottom));
-      text-align: center;
-      font-size: 12px;
-      color: var(--text-muted);
-      border-top: 1px solid var(--border);
-      background: var(--bg-bar);
+    @media (max-width: 600px) {
+      .thumbs-grid { grid-template-columns: 1fr; gap: 12px; padding: 12px; }
     }
   </style>
 </head>
@@ -436,367 +274,557 @@
     <header class="top-bar">
       <div class="brand">
         <span class="brand-badge">
-          <img src="./icon-fiche-550-192.png" alt="I2K" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
-          <span style="display:none;">I2K</span>
+          <img src="./icon-fiche-550-192.png" alt="I2K" onerror="this.style.display='none';this.parentElement.textContent='I2K';">
         </span>
-        <span class="brand-title">Fiches 550</span>
+        <div class="brand-titles">
+          <span class="brand-title">FICHES 550 — V1.0</span>
+          <span class="brand-sub">11 Thèmes • Fiches Techniques</span>
+        </div>
       </div>
-      <div class="top-actions">
-        <button type="button" class="install-btn" id="installBtn">Installer</button>
-        <button type="button" class="theme-btn" data-theme="highkey" onclick="setTheme('highkey')">Clair</button>
-        <button type="button" class="theme-btn active" data-theme="dark" onclick="setTheme('dark')">Sombre</button>
-        <button type="button" class="theme-btn" data-theme="night" onclick="setTheme('night')">Nuit</button>
+
+      <div class="top-tools">
+        <button type="button" id="btnInstallPwa" class="btn-install" aria-label="Installer l'application">📲 Installer</button>
+        <button type="button" id="offlineBtn" class="mini-pill" onclick="preloadAllImagesOffline()">📥 Hors-ligne</button>
+        <button type="button" id="syncBtn" class="mini-pill" onclick="loadCatalogs(true)">↻ Synchro</button>
+      </div>
+
+      <div class="theme-switch" role="group" aria-label="Choix du thème">
+        <button type="button" class="theme-btn" data-theme="highkey">☀️ Clair</button>
+        <button type="button" class="theme-btn" data-theme="dark">🌑 Sombre</button>
+        <button type="button" class="theme-btn" data-theme="night">🔴 Nuit</button>
       </div>
     </header>
 
-    <section class="hero">
-      <h1>11 Thèmes • 550 Fiches Techniques</h1>
-      <p class="hero-sub" id="heroSub">Chargement du catalogue…</p>
-    </section>
-
-    <section class="controls">
-      <div class="search-row">
-        <input type="search" id="searchInput" placeholder="Rechercher (ANI-001, macro, pose…)" oninput="onSearchInput()">
-      </div>
-      <div class="stats-row">
-        <span id="statsText">0 fiche</span>
-        <div style="display:flex; gap:6px;">
-          <button type="button" class="btn" id="backThemesBtn" onclick="showThemesView()" style="display:none;">Thèmes</button>
-          <button type="button" class="btn primary" onclick="refreshCatalog(true)">Actualiser</button>
+    <main class="main-content">
+      <div class="subview-header">
+        <div class="nav-group">
+          <a href="./index.html" class="btn-back">← Accueil</a>
+          <button type="button" id="backBtn" class="btn-back" style="display:none;" onclick="goBack()">← Retour</button>
+        </div>
+        <div class="nav-group">
+          <button type="button" id="favToggleBtn" class="btn-fav-toggle" style="display:none;" onclick="toggleCurrentFavorite()" title="Épingler aux favoris">☆</button>
+          <button type="button" id="zoomBtn" class="btn-back" onclick="openZoomModal()">🔍 Zoom</button>
         </div>
       </div>
-      <select id="themeSelect" onchange="onThemeSelect()">
-        <option value="">— Tous les thèmes (#01 à #11) —</option>
-      </select>
-    </section>
 
-    <main class="content">
-      <div class="status-msg" id="statusMsg">Connexion à Google Apps Script…</div>
-      <div class="themes-grid" id="themesGrid"></div>
-      <div class="fiches-list" id="fichesList"></div>
-      <div class="viewer" id="viewer">
-        <div class="viewer-stage" id="viewerStage">
-          <img id="viewerImg" src="" alt="">
+      <h1 class="subview-heading" id="breadcrumb">FICHES 550</h1>
+
+      <div class="viewer-card" id="mainWrapper">
+        <div class="warning-banner" id="warningBanner"></div>
+        <div class="top-banner" id="topBanner">CLIQUEZ SUR UN THÈME (#01 À #11)</div>
+
+        <div class="f550-toolbar" id="f550Toolbar">
+          <button type="button" class="f550-btn f550-btn-secondary" onclick="f550ShowHome()">Accueil 11 thèmes</button>
+          <button type="button" class="f550-btn f550-btn-outline" onclick="f550ShowAll()">Toutes les fiches</button>
+          <input type="search" class="f550-search" id="f550Search" placeholder="Rechercher (code, thème, titre)..." oninput="f550ApplySearch()">
+          <span id="ficheCounter"></span>
         </div>
-        <div id="viewerTitle" style="font-family:'Oswald',sans-serif; font-size:16px; font-weight:600;"></div>
-        <div class="viewer-nav">
-          <button type="button" class="btn" onclick="stepViewer(-1)">&#8592; Précédente</button>
-          <span class="viewer-pos" id="viewerPos">1 / 1</span>
-          <button type="button" class="btn" onclick="stepViewer(1)">Suivante &#8594;</button>
+
+        <div class="container" id="viewerContainer">
+          <div class="loading-overlay" id="loadingOverlay">Chargement de l'image…</div>
+          <button type="button" class="side-arrow" id="prevBtn" onclick="navigateSibling(-1)" title="Fiche précédente">‹</button>
+          <img id="mainImage" src="" alt="Fiche 550 - Photo Club Image 2000">
+          <svg id="overlay" viewBox="0 0 100 100" preserveAspectRatio="none"></svg>
+          <button type="button" class="side-arrow" id="nextBtn" onclick="navigateSibling(1)" title="Fiche suivante">›</button>
+          <div class="empty-fiche-box" id="emptyFicheBox" style="display:none;"></div>
         </div>
-        <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap;">
-          <button type="button" class="btn" onclick="backFromViewer()">Retour à la liste</button>
-          <a class="btn primary" id="viewerDriveLink" href="#" target="_blank" rel="noopener">Ouvrir HD Drive</a>
+
+        <div class="fiche-details-bar" id="ficheDetailsBar">
+          <div class="fiche-actions-row">
+            <button type="button" class="f550-btn f550-btn-outline" id="toggleTipBtn" onclick="f550ToggleTip()">Afficher la note terrain</button>
+            <a class="drive-link-btn" id="openDriveLink" href="#" target="_blank" rel="noopener">Ouvrir la fiche HD dans Drive</a>
+          </div>
+          <div class="tip-panel" id="tipPanel">
+            <strong id="tipTitle">Note terrain</strong>
+            <span id="tipContent"></span>
+          </div>
+        </div>
+
+        <div class="thumbs-grid" id="thumbsGrid"></div>
+
+        <div class="calibration-panel" id="calibrationPanel">
+          <strong>Calibration grille 4×3 (12e case = ASTUCE TERRAIN non cliquable)</strong>
+          <div class="calibration-grid" id="calibSliders"></div>
+          <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+            <input type="text" class="calibration-output" id="calibOutput" readonly>
+            <button type="button" class="f550-btn f550-btn-outline" onclick="f550CopyCalib()">Copier</button>
+          </div>
+        </div>
+
+        <div class="viewer-footer">
+          <span id="swipeHint">Glissez à gauche/droite pour feuilleter</span>
+          <span>Photo Club Image 2000</span>
+          <button type="button" class="calib-toggle" onclick="f550ToggleCalibration()" title="Calibrer les 11 zones">⚙</button>
         </div>
       </div>
     </main>
 
-    <footer class="app-footer">Photo Club Image 2000</footer>
+    <footer class="footer-note"><span>Photo Club Image 2000</span></footer>
   </div>
 
-  <script>
-    // Remplace par l'URL de déploiement Web App de ton doGet.gs
-    var GAS_WEBAPP_URL = 'https://script.google.com/macros/s/REMPLACE_PAR_TON_DEPLOIEMENT/exec';
-    var CACHE_KEY = 'i2k_fiches550_cache_v1';
-    var THEME_KEY = 'i2k_pwa_theme_v1';
+  <div class="zoom-modal" id="zoomModal" role="dialog" aria-modal="true" aria-label="Zoom plein écran">
+    <div class="zoom-toolbar">
+      <span class="zoom-title" id="zoomTitle">Fiche technique</span>
+      <div class="zoom-controls">
+        <button type="button" class="btn-back" onclick="changeZoom(-0.35)">−</button>
+        <span class="zoom-level-badge" id="zoomLevelBadge">100%</span>
+        <button type="button" class="btn-back" onclick="changeZoom(0.35)">+</button>
+        <button type="button" class="btn-back" onclick="resetZoom()">100%</button>
+        <button type="button" class="mini-pill" onclick="closeZoomModal()">✕ Fermer</button>
+      </div>
+    </div>
+    <div class="zoom-viewport" id="zoomViewport"><img id="zoomImage" src="" alt="Fiche technique agrandie"></div>
+  </div>
 
-    var state = {
-      catalog: null,
-      view: 'themes', // themes | list | viewer
-      filtered: [],
-      viewerIndex: 0,
-      touchStartX: null
+  <script src="./shared.js"></script>
+  <script>
+    const CURRENT_CATALOG_KEY = 'fiches550';
+    const DEFAULT_PAGE_TITLE = 'FICHES 550';
+    const F550_HOME_ID_FALLBACK = '1WjoM0Q0IKz6uONfFoly5WzoXi7-ZGGUT';
+
+    var GRID_550 = {
+      top: 4.0,
+      bottom: 96.5,
+      left: 2.2,
+      right: 97.8,
+      cols: 4,
+      rows: 3,
+      gapX: 1.5,
+      gapY: 2.2,
+      disabledCells: [12]
     };
 
-    function setTheme(theme) {
-      document.body.classList.remove('theme-highkey', 'theme-night');
-      if (theme === 'highkey') document.body.classList.add('theme-highkey');
-      if (theme === 'night') document.body.classList.add('theme-night');
+    const F550_IMAGE_CACHE = {};
+    let f550ReqId = 0;
+    let f550Debug = false;
+    let urlStackApplied = false;
+    let f550SearchList = null;
 
-      var metaTheme = document.querySelector('meta[name="theme-color"]');
-      if (metaTheme) {
-        metaTheme.setAttribute('content', theme === 'night' ? '#160303' : (theme === 'highkey' ? '#0055a5' : '#090b0f'));
+    function f550DriveThumb(id, sz) {
+      return (typeof driveImg === 'function')
+        ? driveImg(id, sz || 1600)
+        : ('https://drive.google.com/thumbnail?id=' + encodeURIComponent(id) + '&sz=w' + (sz || 1600));
+    }
+
+    function f550EnsureCatalogHelper() {
+      if (typeof ensureFiches550Catalog === 'function') ensureFiches550Catalog();
+      if (!window.CATALOGS) window.CATALOGS = {};
+      if (!CATALOGS[CURRENT_CATALOG_KEY]) {
+        CATALOGS[CURRENT_CATALOG_KEY] = {
+          title: DEFAULT_PAGE_TITLE,
+          data: { homeId: F550_HOME_ID_FALLBACK, themes: [], fiches: [] }
+        };
       }
-
-      document.querySelectorAll('.theme-btn').forEach(function(btn) {
-        btn.classList.toggle('active', btn.getAttribute('data-theme') === theme);
-      });
-
-      try { localStorage.setItem(THEME_KEY, theme); } catch (e) {}
     }
 
-    function thumbUrl(id, sz) {
-      return 'https://drive.google.com/thumbnail?id=' + encodeURIComponent(id) + '&sz=' + (sz || 'w400');
-    }
-
-    function fetchFiches550Jsonp() {
-      return new Promise(function(resolve, reject) {
-        var cbName = 'i2kF550Cb_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
-        var script = document.createElement('script');
-        var timer = setTimeout(function() {
-          cleanup();
-          reject(new Error('Délai JSONP dépassé'));
-        }, 15000);
-
-        function cleanup() {
-          clearTimeout(timer);
-          if (script.parentNode) script.parentNode.removeChild(script);
-          try { delete window[cbName]; } catch (e) { window[cbName] = undefined; }
+    function f550ComputeCells() {
+      const totalW = GRID_550.right - GRID_550.left;
+      const totalH = GRID_550.bottom - GRID_550.top;
+      const cellW = (totalW - GRID_550.gapX * (GRID_550.cols - 1)) / GRID_550.cols;
+      const cellH = (totalH - GRID_550.gapY * (GRID_550.rows - 1)) / GRID_550.rows;
+      const cells = [];
+      for (let r = 0; r < GRID_550.rows; r++) {
+        for (let c = 0; c < GRID_550.cols; c++) {
+          const num = r * GRID_550.cols + c + 1;
+          cells.push({
+            num: num,
+            x: GRID_550.left + c * (cellW + GRID_550.gapX),
+            y: GRID_550.top + r * (cellH + GRID_550.gapY),
+            w: cellW,
+            h: cellH,
+            disabled: (GRID_550.disabledCells || []).indexOf(num) !== -1
+          });
         }
-
-        window[cbName] = function(data) {
-          cleanup();
-          resolve(data);
-        };
-
-        var sep = GAS_WEBAPP_URL.indexOf('?') === -1 ? '?' : '&';
-        script.src = GAS_WEBAPP_URL + sep + 'action=fiches550&callback=' + encodeURIComponent(cbName);
-        script.onerror = function() {
-          cleanup();
-          reject(new Error('Erreur chargement script JSONP'));
-        };
-        document.body.appendChild(script);
-      });
+      }
+      return cells;
     }
 
-    function normalizeCatalogResponse(resp) {
-      var cat = (resp && resp.catalog) ? resp.catalog : (resp && resp.catalogs && resp.catalogs.fiches550 ? resp.catalogs.fiches550 : resp);
-      var data = (cat && cat.data) ? cat.data : (cat || {});
-      return {
-        title: (cat && cat.title) || '11 THÈMES • 550 FICHES TECHNIQUES',
-        subtitle: (cat && cat.subtitle) || '',
-        themes: data.themes || [],
-        fiches: data.fiches || []
+    function buildCatalogData() {
+      const raw = (SHEET_DATA && SHEET_DATA.data) ? SHEET_DATA.data : (SHEET_DATA || {});
+      const homeId = raw.homeId || F550_HOME_ID_FALLBACK;
+      const themes = Array.isArray(raw.themes) ? raw.themes : [];
+      const fiches = Array.isArray(raw.fiches) ? raw.fiches : [];
+
+      const data = {
+        root: {
+          type: 'root',
+          title: '11 Thèmes • ' + fiches.length + ' Fiches',
+          imageId: homeId,
+          themes: themes,
+          fiches: []
+        },
+        all: {
+          type: 'theme',
+          title: 'Toutes les fiches (' + fiches.length + ')',
+          fiches: fiches
+        }
       };
-    }
 
-    function refreshCatalog(forceNetwork) {
-      var statusEl = document.getElementById('statusMsg');
-
-      if (!forceNetwork) {
-        try {
-          var cached = localStorage.getItem(CACHE_KEY);
-          if (cached) {
-            state.catalog = JSON.parse(cached);
-            populateThemeSelect();
-            renderThemesGrid();
-            statusEl.style.display = 'none';
-          }
-        } catch (e) {}
-      }
-
-      if (!state.catalog || forceNetwork) {
-        statusEl.style.display = 'block';
-        statusEl.textContent = 'Synchronisation des fiches…';
-      }
-
-      fetchFiches550Jsonp()
-        .then(function(resp) {
-          var normalized = normalizeCatalogResponse(resp);
-          state.catalog = normalized;
-          try { localStorage.setItem(CACHE_KEY, JSON.stringify(normalized)); } catch (e) {}
-          populateThemeSelect();
-          statusEl.style.display = 'none';
-          if (state.view === 'themes') renderThemesGrid();
-          else onSearchInput();
-        })
-        .catch(function(err) {
-          if (!state.catalog) {
-            statusEl.style.display = 'block';
-            statusEl.textContent = 'Hors ligne ou URL GAS à vérifier (' + err.message + ').';
-          }
+      themes.forEach(function(th) {
+        const key = 'theme_' + th.num;
+        const list = Array.isArray(th.fiches) ? th.fiches : [];
+        data[key] = {
+          type: 'theme',
+          num: th.num,
+          title: '#' + String(th.num).padStart(2, '0') + ' — ' + th.label,
+          fiches: list
+        };
+        list.forEach(function(f, idx) {
+          const fKey = f.code || ('f550_' + th.num + '_' + idx);
+          data[fKey] = {
+            type: 'fiche',
+            code: f.code || '',
+            title: (f.code ? f.code + ' — ' : '') + (f.title || ''),
+            imageId: f.id || '',
+            url: f.url || '',
+            tip: f.comment || '',
+            category: f.theme || '',
+            parentThemeKey: key
+          };
         });
-    }
-
-    function populateThemeSelect() {
-      var sel = document.getElementById('themeSelect');
-      var current = sel.value;
-      sel.innerHTML = '<option value="">— Tous les thèmes (#01 à #11) —</option>';
-      var themes = (state.catalog && state.catalog.themes) || [];
-      themes.forEach(function(th) {
-        var opt = document.createElement('option');
-        opt.value = String(th.num);
-        opt.textContent = '#' + String(th.num).padStart(2, '0') + ' — ' + th.label + ' (' + (th.fiches || []).length + ')';
-        sel.appendChild(opt);
       });
-      sel.value = current;
-    }
 
-    function renderThemesGrid() {
-      state.view = 'themes';
-      document.getElementById('backThemesBtn').style.display = 'none';
-      document.getElementById('fichesList').style.display = 'none';
-      document.getElementById('viewer').style.display = 'none';
-      var grid = document.getElementById('themesGrid');
-      grid.style.display = 'grid';
-      grid.innerHTML = '';
-
-      var themes = (state.catalog && state.catalog.themes) || [];
-      var totalFiches = ((state.catalog && state.catalog.fiches) || []).length;
-      document.getElementById('heroSub').textContent = themes.length + ' Thèmes • ' + totalFiches + ' Fiches Techniques';
-      document.getElementById('statsText').textContent = totalFiches + ' fiches indexées';
-
-      themes.forEach(function(th) {
-        var btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'theme-tile';
-        var count = (th.fiches || []).length;
-        btn.innerHTML =
-          '<span class="theme-num">#' + String(th.num).padStart(2, '0') + ' • ' + (th.prefix || '') + '</span>' +
-          '<span class="theme-name">' + th.label + '</span>' +
-          '<span class="theme-count">' + count + ' fiche(s)</span>';
-        btn.onclick = function() {
-          document.getElementById('themeSelect').value = String(th.num);
-          showFichesList(th.fiches || [], '#' + String(th.num).padStart(2, '0') + ' — ' + th.label);
+      if (f550SearchList) {
+        data.search = {
+          type: 'theme',
+          title: 'Recherche (' + f550SearchList.length + ')',
+          fiches: f550SearchList
         };
-        grid.appendChild(btn);
+      }
+
+      return data;
+    }
+
+    function f550RenderOverlay(themes) {
+      const svg = document.getElementById('overlay');
+      while (svg.firstChild) svg.removeChild(svg.firstChild);
+      const ns = 'http://www.w3.org/2000/svg';
+
+      f550ComputeCells().forEach(function(cell) {
+        if (cell.disabled) return;
+        const th = themes.find(function(t) { return Number(t.num) === cell.num; });
+        const rect = document.createElementNS(ns, 'rect');
+        rect.setAttribute('x', cell.x);
+        rect.setAttribute('y', cell.y);
+        rect.setAttribute('width', cell.w);
+        rect.setAttribute('height', cell.h);
+        rect.setAttribute('rx', '1.4');
+        rect.setAttribute('class', 'hotspot');
+        rect.onclick = function() {
+          const key = 'theme_' + cell.num;
+          if (!DATA[key]) return;
+          historyStack = ['root', key];
+          render(key, false);
+        };
+        const title = document.createElementNS(ns, 'title');
+        title.textContent = th ? ('#' + String(cell.num).padStart(2, '0') + ' — ' + th.label) : ('Thème ' + cell.num);
+        rect.appendChild(title);
+        svg.appendChild(rect);
+
+        if (f550Debug) {
+          const txt = document.createElementNS(ns, 'text');
+          txt.setAttribute('x', cell.x + cell.w / 2);
+          txt.setAttribute('y', cell.y + cell.h / 2);
+          txt.setAttribute('class', 'debug-label');
+          txt.textContent = '#' + String(cell.num).padStart(2, '0');
+          svg.appendChild(txt);
+        }
       });
     }
 
-    function onThemeSelect() {
-      var val = document.getElementById('themeSelect').value;
-      if (!val) {
-        document.getElementById('searchInput').value = '';
-        renderThemesGrid();
+    function f550LoadImage(driveId, alt) {
+      const img = document.getElementById('mainImage');
+      const emptyBox = document.getElementById('emptyFicheBox');
+      const reqId = ++f550ReqId;
+      emptyBox.style.display = 'none';
+      img.style.display = 'block';
+      img.alt = alt || 'Photo Club Image 2000';
+
+      if (!driveId) {
+        img.style.display = 'none';
+        emptyBox.style.display = 'block';
+        emptyBox.textContent = 'Image indisponible dans Drive.';
         return;
       }
-      var th = ((state.catalog && state.catalog.themes) || []).find(function(t) { return String(t.num) === val; });
-      showFichesList(th ? (th.fiches || []) : [], th ? th.label : 'Thème');
-    }
-
-    function onSearchInput() {
-      var q = document.getElementById('searchInput').value.trim().toLowerCase();
-      var themeVal = document.getElementById('themeSelect').value;
-      var baseList = (state.catalog && state.catalog.fiches) || [];
-
-      if (themeVal) {
-        var th = ((state.catalog && state.catalog.themes) || []).find(function(t) { return String(t.num) === themeVal; });
-        baseList = th ? (th.fiches || []) : [];
-      }
-
-      if (!q && !themeVal) {
-        renderThemesGrid();
+      if (F550_IMAGE_CACHE[driveId]) {
+        img.src = F550_IMAGE_CACHE[driveId];
         return;
       }
-
-      var filtered = !q ? baseList : baseList.filter(function(f) {
-        return (f.code + ' ' + f.title + ' ' + f.theme + ' ' + (f.comment || '')).toLowerCase().indexOf(q) !== -1;
-      });
-      showFichesList(filtered, q ? ('Recherche : ' + q) : 'Thème sélectionné');
-    }
-
-    function showFichesList(list, label) {
-      state.view = 'list';
-      state.filtered = list || [];
-      document.getElementById('themesGrid').style.display = 'none';
-      document.getElementById('viewer').style.display = 'none';
-      document.getElementById('backThemesBtn').style.display = 'inline-flex';
-      var container = document.getElementById('fichesList');
-      container.style.display = 'flex';
-      container.innerHTML = '';
-
-      document.getElementById('statsText').textContent = label + ' (' + state.filtered.length + ')';
-
-      if (!state.filtered.length) {
-        container.innerHTML = '<div class="status-msg">Aucune fiche trouvée.</div>';
-        return;
-      }
-
-      state.filtered.forEach(function(f, idx) {
-        var card = document.createElement('div');
-        card.className = 'fiche-card';
-        card.innerHTML =
-          '<div class="fiche-thumb">' +
-            (f.id ? '<img loading="lazy" src="' + thumbUrl(f.id, 'w400') + '" alt="" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'flex\';">' : '') +
-            '<span class="fiche-fallback">' + f.code + '</span>' +
-          '</div>' +
-          '<div class="fiche-meta">' +
-            '<div class="fiche-code">' + f.code + '</div>' +
-            '<div class="fiche-title">' + f.title + '</div>' +
-            '<div class="fiche-theme">' + f.theme + '</div>' +
-          '</div>';
-        card.onclick = function() { openViewer(idx); };
-        container.appendChild(card);
-      });
-    }
-
-    function openViewer(idx) {
-      if (!state.filtered[idx]) return;
-      state.viewerIndex = idx;
-      state.view = 'viewer';
-      var f = state.filtered[idx];
-
-      document.getElementById('themesGrid').style.display = 'none';
-      document.getElementById('fichesList').style.display = 'none';
-      document.getElementById('viewer').style.display = 'flex';
-      document.getElementById('backThemesBtn').style.display = 'inline-flex';
-
-      var img = document.getElementById('viewerImg');
-      img.src = f.id ? thumbUrl(f.id, 'w1600') : '';
-      img.alt = f.title;
-      document.getElementById('viewerTitle').textContent = f.code + ' — ' + f.title;
-      document.getElementById('viewerPos').textContent = (idx + 1) + ' / ' + state.filtered.length;
-
-      var link = document.getElementById('viewerDriveLink');
-      link.href = f.url || (f.id ? 'https://drive.google.com/file/d/' + f.id + '/view' : '#');
-    }
-
-    function stepViewer(delta) {
-      var len = state.filtered.length;
-      if (len < 2) return;
-      openViewer((state.viewerIndex + delta + len) % len);
-    }
-
-    function backFromViewer() {
-      showFichesList(state.filtered, document.getElementById('statsText').textContent.split(' (')[0]);
-    }
-
-    function showThemesView() {
-      document.getElementById('themeSelect').value = '';
-      document.getElementById('searchInput').value = '';
-      renderThemesGrid();
-    }
-
-    // Balayage tactile sur la fiche HD
-    var stage = document.getElementById('viewerStage');
-    stage.addEventListener('touchstart', function(e) {
-      if (e.touches && e.touches.length === 1) state.touchStartX = e.touches[0].clientX;
-    }, { passive: true });
-    stage.addEventListener('touchend', function(e) {
-      if (state.touchStartX === null || !e.changedTouches || !e.changedTouches.length) return;
-      var dx = e.changedTouches[0].clientX - state.touchStartX;
-      if (Math.abs(dx) > 45) stepViewer(dx < 0 ? 1 : -1);
-      state.touchStartX = null;
-    }, { passive: true });
-
-    // PWA install prompt
-    var deferredPrompt = null;
-    window.addEventListener('beforeinstallprompt', function(e) {
-      e.preventDefault();
-      deferredPrompt = e;
-      var btn = document.getElementById('installBtn');
-      btn.style.display = 'inline-flex';
-      btn.onclick = function() {
-        btn.style.display = 'none';
-        deferredPrompt.prompt();
-        deferredPrompt = null;
+      document.getElementById('loadingOverlay').style.display = 'flex';
+      const url1 = f550DriveThumb(driveId, 1600);
+      const url2 = 'https://lh3.googleusercontent.com/d/' + encodeURIComponent(driveId) + '=w1600';
+      const t1 = new Image();
+      t1.onload = function() {
+        if (reqId !== f550ReqId) return;
+        F550_IMAGE_CACHE[driveId] = url1;
+        img.src = url1;
+        document.getElementById('loadingOverlay').style.display = 'none';
       };
-    });
+      t1.onerror = function() {
+        if (reqId !== f550ReqId) return;
+        const t2 = new Image();
+        t2.onload = function() {
+          if (reqId !== f550ReqId) return;
+          F550_IMAGE_CACHE[driveId] = url2;
+          img.src = url2;
+          document.getElementById('loadingOverlay').style.display = 'none';
+        };
+        t2.onerror = function() {
+          if (reqId !== f550ReqId) return;
+          document.getElementById('loadingOverlay').style.display = 'none';
+          img.style.display = 'none';
+          emptyBox.style.display = 'block';
+          emptyBox.textContent = 'Chargement impossible depuis Drive.';
+        };
+        t2.src = url2;
+      };
+      t1.src = url1;
+    }
 
-    // Service Worker
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', function() {
-        navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(function() {});
+    function renderThumbsGrid(list) {
+      const grid = document.getElementById('thumbsGrid');
+      grid.innerHTML = '';
+      if (!list || !list.length) {
+        grid.innerHTML = '<div class="empty-fiche-box">Aucune fiche trouvée.</div>';
+        return;
+      }
+      list.forEach(function(f, idx) {
+        const card = document.createElement('div');
+        card.className = 'thumb-card';
+        const key = f.code || ('f550_idx_' + idx);
+        card.onclick = function() {
+          DATA[key] = {
+            type: 'fiche',
+            code: f.code || '',
+            title: (f.code ? f.code + ' — ' : '') + (f.title || ''),
+            imageId: f.id || '',
+            url: f.url || '',
+            tip: f.comment || '',
+            category: f.theme || '',
+            parentThemeKey: historyStack[historyStack.length - 1]
+          };
+          historyStack.push(key);
+          render(key, true);
+        };
+        card.innerHTML =
+          '<div class="thumb-media">' +
+            '<span class="thumb-badge">' + (f.code || '') + '</span>' +
+            (f.id ? '<img loading="lazy" src="' + f550DriveThumb(f.id, 500) + '" alt="" onerror="this.style.display=\'none\';">' : '') +
+          '</div>' +
+          '<div class="thumb-caption">' + (f.title || '') + '</div>';
+        grid.appendChild(card);
       });
     }
 
-    // Initialisation
-    (function init() {
-      var savedTheme = 'dark';
-      try { savedTheme = localStorage.getItem(THEME_KEY) || 'dark'; } catch (e) {}
-      setTheme(savedTheme);
-      refreshCatalog(false);
-    })();
+    function getCurrentFavId() {
+      if (historyStack.length < 2) return null;
+      return CURRENT_CATALOG_KEY + '::' + historyStack[historyStack.length - 1];
+    }
+    function updateFavoriteButton() {
+      const btn = document.getElementById('favToggleBtn');
+      const favId = getCurrentFavId();
+      if (!favId || typeof getFavorites !== 'function') { btn.style.display = 'none'; return; }
+      btn.style.display = 'inline-block';
+      const exists = getFavorites().some(function(f) { return f.id === favId; });
+      btn.textContent = exists ? '⭐' : '☆';
+    }
+    function toggleCurrentFavorite() {
+      const favId = getCurrentFavId();
+      const node = DATA[historyStack[historyStack.length - 1]];
+      if (!favId || !node) return;
+      const favs = getFavorites();
+      const idx = favs.findIndex(function(f) { return f.id === favId; });
+      if (idx >= 0) favs.splice(idx, 1);
+      else favs.unshift({ id: favId, catalogKey: CURRENT_CATALOG_KEY, catalogTitle: DEFAULT_PAGE_TITLE, title: node.title, stack: historyStack.slice() });
+      saveFavorites(favs);
+      updateFavoriteButton();
+    }
+
+    function render(nodeKey) {
+      const node = DATA[nodeKey];
+      if (!node) return;
+      const banner = document.getElementById('topBanner');
+      const thumbsGrid = document.getElementById('thumbsGrid');
+      const viewerContainer = document.getElementById('viewerContainer');
+      const svg = document.getElementById('overlay');
+      const detailsBar = document.getElementById('ficheDetailsBar');
+
+      document.getElementById('backBtn').style.display = historyStack.length > 1 ? 'inline-flex' : 'none';
+      document.getElementById('breadcrumb').textContent = node.title || DEFAULT_PAGE_TITLE;
+      updateFavoriteButton();
+
+      if (node.type === 'root') {
+        banner.textContent = 'CLIQUEZ SUR UN THÈME (#01 À #11)';
+        banner.classList.remove('static-mode');
+        thumbsGrid.style.display = 'none';
+        detailsBar.style.display = 'none';
+        viewerContainer.style.display = 'block';
+        svg.style.display = 'block';
+        document.getElementById('prevBtn').style.display = 'none';
+        document.getElementById('nextBtn').style.display = 'none';
+        f550LoadImage(node.imageId, 'Accueil 11 thèmes');
+        f550RenderOverlay(node.themes || []);
+        return;
+      }
+
+      if (node.type === 'theme') {
+        banner.textContent = node.title;
+        banner.classList.add('static-mode');
+        viewerContainer.style.display = 'none';
+        detailsBar.style.display = 'none';
+        thumbsGrid.style.display = 'grid';
+        renderThumbsGrid(node.fiches || []);
+        return;
+      }
+
+      banner.textContent = node.title;
+      banner.classList.add('static-mode');
+      thumbsGrid.style.display = 'none';
+      viewerContainer.style.display = 'block';
+      svg.style.display = 'none';
+      f550LoadImage(node.imageId, node.title);
+
+      const parentNode = DATA[node.parentThemeKey];
+      const siblings = (parentNode && parentNode.fiches) || [];
+      const hasSiblings = siblings.length > 1;
+      document.getElementById('prevBtn').style.display = hasSiblings ? 'block' : 'none';
+      document.getElementById('nextBtn').style.display = hasSiblings ? 'block' : 'none';
+
+      detailsBar.style.display = 'flex';
+      document.getElementById('toggleTipBtn').style.display = node.tip ? 'inline-block' : 'none';
+      document.getElementById('tipContent').textContent = node.tip || '';
+      const driveUrl = node.url || (node.imageId ? ('https://drive.google.com/file/d/' + encodeURIComponent(node.imageId) + '/view') : '');
+      const link = document.getElementById('openDriveLink');
+      link.style.display = driveUrl ? 'inline-flex' : 'none';
+      link.href = driveUrl || '#';
+    }
+
+    function f550ShowHome() { f550SearchList = null; historyStack = ['root']; render('root'); }
+    function f550ShowAll() { historyStack = ['root', 'all']; render('all'); }
+    function f550ApplySearch() {
+      const q = document.getElementById('f550Search').value.trim().toLowerCase();
+      if (!q) { f550ShowHome(); return; }
+      const raw = (SHEET_DATA && SHEET_DATA.data) ? SHEET_DATA.data : {};
+      f550SearchList = (raw.fiches || []).filter(function(f) {
+        return ((f.code || '') + ' ' + (f.title || '') + ' ' + (f.theme || '') + ' ' + (f.comment || '')).toLowerCase().indexOf(q) !== -1;
+      });
+      DATA = buildCatalogData();
+      historyStack = ['root', 'search'];
+      render('search');
+    }
+    function f550ToggleTip() {
+      const p = document.getElementById('tipPanel');
+      p.style.display = p.style.display === 'block' ? 'none' : 'block';
+    }
+    function goBack() {
+      if (historyStack.length > 1) { historyStack.pop(); render(historyStack[historyStack.length - 1]); }
+    }
+    function navigateSibling(delta) {
+      const curKey = historyStack[historyStack.length - 1];
+      const node = DATA[curKey];
+      const parent = node && DATA[node.parentThemeKey];
+      const list = (parent && parent.fiches) || [];
+      if (list.length < 2) return;
+      const pos = list.findIndex(function(f) { return f.code === node.code; });
+      if (pos === -1) return;
+      const next = list[(pos + delta + list.length) % list.length];
+      const nextKey = next.code || curKey;
+      DATA[nextKey] = {
+        type: 'fiche', code: next.code || '', title: (next.code ? next.code + ' — ' : '') + (next.title || ''),
+        imageId: next.id || '', url: next.url || '', tip: next.comment || '', category: next.theme || '', parentThemeKey: node.parentThemeKey
+      };
+      historyStack[historyStack.length - 1] = nextKey;
+      render(nextKey);
+    }
+
+    function f550ToggleCalibration() {
+      f550Debug = !f550Debug;
+      document.getElementById('mainWrapper').classList.toggle('debug-hotspots', f550Debug);
+      document.getElementById('calibrationPanel').style.display = f550Debug ? 'block' : 'none';
+      if (f550Debug) f550BuildCalib();
+      if (historyStack[historyStack.length - 1] === 'root' && DATA.root) f550RenderOverlay(DATA.root.themes || []);
+    }
+    function f550BuildCalib() {
+      const host = document.getElementById('calibSliders');
+      host.innerHTML = '';
+      [
+        { k: 'top', l: 'Haut %', min: 0, max: 25, step: 0.5 },
+        { k: 'bottom', l: 'Bas %', min: 75, max: 100, step: 0.5 },
+        { k: 'left', l: 'Gauche %', min: 0, max: 15, step: 0.5 },
+        { k: 'right', l: 'Droite %', min: 85, max: 100, step: 0.5 },
+        { k: 'gapX', l: 'Gap X %', min: 0, max: 6, step: 0.2 },
+        { k: 'gapY', l: 'Gap Y %', min: 0, max: 8, step: 0.2 }
+      ].forEach(function(f) {
+        const div = document.createElement('div');
+        div.className = 'calibration-item';
+        div.innerHTML = '<label><span>' + f.l + '</span><span>' + GRID_550[f.k] + '</span></label>' +
+          '<input type="range" min="' + f.min + '" max="' + f.max + '" step="' + f.step + '" value="' + GRID_550[f.k] + '">';
+        const inp = div.querySelector('input');
+        const sp = div.querySelector('label span:last-child');
+        inp.oninput = function() {
+          GRID_550[f.k] = parseFloat(inp.value);
+          sp.textContent = GRID_550[f.k];
+          document.getElementById('calibOutput').value = 'var GRID_550 = ' + JSON.stringify(GRID_550) + ';';
+          if (historyStack[historyStack.length - 1] === 'root' && DATA.root) f550RenderOverlay(DATA.root.themes || []);
+        };
+        host.appendChild(div);
+      });
+      document.getElementById('calibOutput').value = 'var GRID_550 = ' + JSON.stringify(GRID_550) + ';';
+    }
+    function f550CopyCalib() {
+      const out = document.getElementById('calibOutput');
+      out.select();
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(out.value);
+      else document.execCommand('copy');
+    }
+
+    function applyStackFromUrl() {
+      const sp = new URLSearchParams(window.location.search).get('stack');
+      if (!sp) return;
+      const parts = sp.split(',').map(function(s) { return s.trim(); }).filter(function(k) { return DATA[k]; });
+      if (parts.length) historyStack = parts;
+    }
+
+    async function loadCatalogs(forceRefresh) {
+      forceRefresh = Boolean(forceRefresh);
+      const syncBtn = document.getElementById('syncBtn');
+      if (syncBtn) syncBtn.textContent = '↻ Synchro...';
+      f550EnsureCatalogHelper();
+      if (!forceRefresh && typeof STORAGE_KEY !== 'undefined') {
+        const cached = localStorage.getItem(STORAGE_KEY);
+        if (cached) {
+          try { CATALOGS = JSON.parse(cached); f550EnsureCatalogHelper(); renderCatalog(); } catch (e) {}
+        }
+      }
+      try {
+        if (typeof fetchJsonpFromGas === 'function' && typeof GAS_API_URL !== 'undefined') {
+          const json = await fetchJsonpFromGas(GAS_API_URL);
+          if (json && json.status === 'ok' && json.catalogs) {
+            CATALOGS = json.catalogs;
+            f550EnsureCatalogHelper();
+            if (typeof STORAGE_KEY !== 'undefined') localStorage.setItem(STORAGE_KEY, JSON.stringify(CATALOGS));
+            renderCatalog();
+          }
+        }
+      } catch (e) {
+        renderCatalog();
+      } finally {
+        if (syncBtn) syncBtn.textContent = '↻ Synchro';
+      }
+    }
+
+    function renderCatalog() {
+      f550EnsureCatalogHelper();
+      SHEET_DATA = CATALOGS[CURRENT_CATALOG_KEY] || { data: { homeId: F550_HOME_ID_FALLBACK, themes: [], fiches: [] } };
+      DATA = buildCatalogData();
+      if (!urlStackApplied) { urlStackApplied = true; applyStackFromUrl(); }
+      const last = historyStack[historyStack.length - 1];
+      render(DATA[last] ? last : 'root');
+    }
+
+    if (typeof setupPwaInstall === 'function') setupPwaInstall();
+    if (typeof initZoomGestures === 'function') initZoomGestures();
+    loadCatalogs(false);
   </script>
 </body>
 </html>
