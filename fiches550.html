@@ -18,142 +18,82 @@
   <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./shared.css">
   <style>
-    .viewer-card {
-      border-left: 5px solid var(--club-blue, #1a73e8);
-      border-radius: 12px;
-      overflow: hidden;
-    }
-    body.theme-night .viewer-card { border-left-color: var(--accent, #ef4444); }
-
-    .warning-banner {
-      display: none;
-      background-color: #fef3c7;
-      color: #92400e;
-      padding: 7px 12px;
-      font-size: 13px;
-      text-align: center;
-      border-bottom: 1px solid #fcd34d;
-    }
-    body.theme-night .warning-banner {
-      background-color: #1a0303;
-      color: #fca5a5;
-      border-bottom-color: rgba(239, 68, 68, 0.35);
-    }
-
-    @keyframes blinkBannerF550 {
-      0%, 49% { background-color: #38bdf8; color: #ffffff; }
-      50%, 100% { background-color: #ffffff; color: #0284c7; }
-    }
-    @keyframes blinkBannerF550Night {
-      0%, 49% { background-color: #7f1d1d; color: #fca5a5; }
-      50%, 100% { background-color: #1a0303; color: #ef4444; }
-    }
-    .top-banner {
-      width: 100%;
-      padding: 8px 12px;
-      text-align: center;
-      font-weight: 600;
-      font-size: 22px;
-      letter-spacing: 0.5px;
-      text-transform: uppercase;
-      border-bottom: 1px solid #bae6fd;
-      animation: blinkBannerF550 1.8s infinite;
-    }
-    body.theme-night .top-banner {
-      border-bottom-color: rgba(239, 68, 68, 0.28);
-      animation: blinkBannerF550Night 1.8s infinite;
-    }
-    .top-banner.static-mode {
-      animation: none;
-      background-color: var(--bg-bar, #0f172a);
-      color: #38bdf8;
-      border-bottom: 1px solid var(--border, #1e293b);
-      font-size: 18px;
-    }
-    body.theme-highkey .top-banner.static-mode { color: #0055a5; }
-    body.theme-night .top-banner.static-mode { color: #ef4444; border-bottom-color: rgba(239, 68, 68, 0.28); }
-
-    .f550-nav-strip {
+    .f550-filter-bar {
       display: flex;
-      align-items: center;
-      justify-content: center;
       flex-wrap: wrap;
       gap: 8px;
-      padding: 8px 12px;
-      background-color: var(--bg-bar, #0f172a);
-      border-bottom: 1px solid var(--border, rgba(255, 255, 255, 0.12));
+      margin-bottom: 10px;
     }
-    .f550-btn {
-      padding: 7px 14px;
+    .f550-filter-bar input,
+    .f550-filter-bar select {
+      flex: 1 1 180px;
+      min-height: 40px;
+      padding: 0 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-field);
+      color: var(--text-main);
+    }
+    .f550-badge {
+      position: absolute;
+      top: 6px;
+      left: 6px;
+      background: rgba(9, 11, 15, 0.85);
+      color: var(--accent);
       font-family: 'Oswald', sans-serif;
-      font-size: 14px;
-      font-weight: 600;
-      cursor: pointer;
-      background-color: #1a73e8;
-      color: #ffffff;
-      border: none;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 6px;
       border-radius: 6px;
-      touch-action: manipulation;
-      min-height: 36px;
+      border: 1px solid var(--border);
     }
-    .f550-btn-secondary { background-color: #334155; color: #f8fafc; }
-    .f550-btn-outline {
-      background-color: var(--accent-soft, rgba(56, 189, 248, 0.16));
-      color: #38bdf8;
-      border: 1px solid rgba(56, 189, 248, 0.45);
-    }
-    .f550-search {
-      font-family: 'Oswald', sans-serif;
-      font-size: 14px;
-      padding: 6px 10px;
-      min-height: 36px;
-      min-width: 180px;
-      border-radius: 6px;
-      border: 1px solid var(--border, #334155);
-      background: var(--bg-input, #0e1015);
-      color: var(--text-main, #f3f4f6);
-    }
-    body.theme-night .f550-btn,
-    body.theme-night .f550-btn-secondary { background-color: #7f1d1d; color: #fca5a5; }
-    #ficheCounter {
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--text-main, #f3f4f6);
-      background: var(--bg-box, rgba(255, 255, 255, 0.08));
-      border: 1px solid var(--border, rgba(255, 255, 255, 0.14));
-      padding: 3px 10px;
-      border-radius: 999px;
+    .f550-details {
       display: none;
+      padding: 10px 12px;
+      border-top: 1px solid var(--border);
+      background: var(--bg-field);
+      font-size: 13px;
     }
-
-    .loading-overlay {
+    .f550-details-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .f550-tip {
+      display: none;
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-left: 3px solid var(--club-blue);
+      background: var(--bg-box);
+      border-radius: 6px;
+      color: var(--text-main);
+      line-height: 1.4;
+    }
+    .f550-loading {
       position: absolute;
       inset: 0;
-      background: rgba(15, 23, 42, 0.74);
-      color: #f1f5f9;
       display: none;
       align-items: center;
       justify-content: center;
-      font-size: 18px;
-      z-index: 15;
-    }
-    .empty-fiche-box {
-      padding: 48px 20px;
-      color: var(--text-main, #e5e7eb);
-      font-size: 16px;
-      background: var(--bg-card, #111827);
-      text-align: center;
+      background: rgba(9, 11, 15, 0.72);
+      color: var(--text-main);
+      font-family: 'Oswald', sans-serif;
+      font-size: 15px;
+      z-index: 12;
     }
     .debug-hotspots .hotspot {
-      fill: rgba(56, 189, 248, 0.25);
+      fill: rgba(239, 68, 68, 0.22);
       stroke: #ef4444;
-      stroke-width: 0.6;
-      stroke-dasharray: 1.5 1;
+      stroke-width: 1.5;
+      stroke-dasharray: 4 2;
     }
     .debug-label {
       fill: #ffffff;
-      font-size: 3.2px;
-      font-weight: 600;
+      font-family: 'Oswald', sans-serif;
+      font-size: 3.4px;
+      font-weight: 700;
       text-anchor: middle;
       dominant-baseline: middle;
       pointer-events: none;
@@ -161,109 +101,44 @@
       stroke: #000000;
       stroke-width: 0.7px;
     }
-
-    .fiche-details-bar {
+    .calib-panel {
       display: none;
-      flex-direction: column;
-      gap: 10px;
-      padding: 12px 16px;
-      background-color: var(--bg-card, #1e293b);
-      border-top: 1px solid var(--border, #334155);
-      text-align: left;
+      padding: 10px 12px;
+      border-top: 1px solid var(--border);
+      background: var(--bg-bar);
+      font-size: 12px;
     }
-    .fiche-actions-row {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-    .drive-link-btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      padding: 7px 14px;
-      min-height: 36px;
-      background-color: #0284c7;
-      color: #ffffff;
-      text-decoration: none;
-      border-radius: 6px;
-      font-size: 13px;
-      font-weight: 600;
-    }
-    .tip-panel {
-      display: none;
-      padding: 12px 14px;
-      background-color: var(--bg-bar, #0f172a);
-      border-left: 4px solid #38bdf8;
-      border-radius: 6px;
-      color: var(--text-main, #e2e8f0);
-      font-size: 14px;
-      line-height: 1.45;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    }
-
-    .thumbs-grid {
-      display: none;
-      grid-template-columns: repeat(auto-fill, minmax(min(100%, 350px), 1fr));
-      gap: 18px;
-      padding: 18px;
-      background-color: var(--bg-card, #111827);
-      text-align: left;
-    }
-    .thumb-card {
-      background: var(--bg-box, #1f2937);
-      border: 1px solid var(--border, #374151);
-      border-radius: 10px;
-      overflow: hidden;
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-    }
-    .thumb-media {
-      position: relative;
-      width: 100%;
-      aspect-ratio: 4 / 3;
-      background: var(--bg-bar, #0f172a);
-      overflow: hidden;
-    }
-    .thumb-media img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .thumb-badge {
-      position: absolute; top: 8px; left: 8px; z-index: 2;
-      background: rgba(15, 23, 42, 0.88); color: #38bdf8;
-      font-size: 14px; font-weight: 600; padding: 3px 8px; border-radius: 5px;
-    }
-    .thumb-caption { padding: 10px 12px; font-size: 16px; font-weight: 600; color: var(--text-main, #f3f4f6); }
-
-    .calibration-panel {
-      display: none;
-      background-color: var(--bg-bar, #0f172a);
-      border-top: 2px solid #ef4444;
-      padding: 12px 14px;
-      color: var(--text-main, #f1f5f9);
-      text-align: left;
-      font-size: 13px;
-    }
-    .calibration-grid {
+    .calib-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-      gap: 8px 14px;
-      margin: 8px 0 10px 0;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin: 8px 0;
     }
-    .calibration-item label { display: flex; justify-content: space-between; color: var(--text-muted, #cbd5e1); margin-bottom: 2px; }
-    .calibration-item input[type="range"] { width: 100%; }
-    .calibration-output {
-      flex: 1; min-width: 220px; background: var(--bg-card, #1e293b); color: #38bdf8;
-      border: 1px solid var(--border, #334155); border-radius: 6px; padding: 6px 8px; font-family: monospace; font-size: 13px;
+    .calib-item label {
+      display: flex;
+      justify-content: space-between;
+      color: var(--text-muted);
+      margin-bottom: 2px;
     }
-    .viewer-footer { position: relative; padding-right: 36px; }
-    .calib-toggle {
-      position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
-      background: transparent; color: var(--text-muted, #64748b); border: none; padding: 4px 6px; cursor: pointer;
+    .calib-item input[type="range"] { width: 100%; }
+    .calib-out {
+      width: 100%;
+      margin-top: 6px;
+      padding: 6px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg-field);
+      color: var(--accent);
+      font-family: monospace;
+      font-size: 11px;
     }
-    @media (max-width: 600px) {
-      .top-banner { font-size: 18px; padding: 6px 8px; }
-      .thumbs-grid { grid-template-columns: 1fr; gap: 14px; padding: 12px; }
+    .calib-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      padding: 2px 4px;
+      font-size: 13px;
     }
   </style>
 </head>
@@ -273,8 +148,8 @@
       <div class="brand">
         <span class="brand-badge">I2K</span>
         <div class="brand-titles">
-          <span class="brand-title">FICHES TECHNIQUES — 550</span>
-          <span class="brand-sub">11 Thèmes • Fiches Terrain</span>
+          <span class="brand-title">FICHES 550 — V1.0</span>
+          <span class="brand-sub" id="heroSub">11 Thèmes • Fiches Techniques</span>
         </div>
       </div>
 
@@ -305,19 +180,18 @@
 
       <h1 class="subview-heading" id="breadcrumb">FICHES 550</h1>
 
-      <div class="viewer-card" id="mainWrapper">
-        <div class="warning-banner" id="warningBanner"></div>
-        <div class="top-banner" id="topBanner">CLIQUEZ SUR LES THÈMES</div>
+      <div class="f550-filter-bar">
+        <input type="search" id="f550Search" placeholder="Rechercher (code, thème, titre)..." oninput="f550ApplySearch()">
+        <select id="f550ThemeSelect" onchange="f550OnThemeSelect()">
+          <option value="">— Tous les thèmes (#01 à #11) —</option>
+        </select>
+      </div>
 
-        <div class="f550-nav-strip" id="f550NavBar">
-          <button type="button" class="f550-btn f550-btn-secondary" onclick="f550ShowHome()">Thèmes #01–#11</button>
-          <button type="button" class="f550-btn f550-btn-outline" onclick="f550ShowAll()">Toutes les fiches</button>
-          <input type="search" class="f550-search" id="f550Search" placeholder="Rechercher (code, thème, titre)..." oninput="f550ApplySearch()">
-          <span id="ficheCounter"></span>
-        </div>
+      <div class="viewer-card" id="mainWrapper">
+        <div class="top-banner" id="topBanner">CLIQUEZ SUR UN THÈME (#01 À #11)</div>
 
         <div class="container" id="viewerContainer">
-          <div class="loading-overlay" id="loadingOverlay">Chargement de l'image…</div>
+          <div class="f550-loading" id="loadingOverlay">Chargement de l'image…</div>
           <button type="button" class="side-arrow" id="prevBtn" onclick="navigateSibling(-1)" title="Fiche précédente">‹</button>
           <img id="mainImage" src="" alt="Fiche 550 - Photo Club Image 2000">
           <svg id="overlay" viewBox="0 0 100 100" preserveAspectRatio="none"></svg>
@@ -325,37 +199,36 @@
           <div class="empty-fiche-box" id="emptyFicheBox" style="display:none;"></div>
         </div>
 
-        <div class="fiche-details-bar" id="ficheDetailsBar">
-          <div class="fiche-actions-row">
-            <button type="button" class="f550-btn f550-btn-outline" id="toggleTipBtn" onclick="f550ToggleTip()">Afficher la note terrain</button>
-            <a class="drive-link-btn" id="openDriveLink" href="#" target="_blank" rel="noopener">Ouvrir la fiche HD dans Drive</a>
-          </div>
-          <div class="tip-panel" id="tipPanel">
-            <strong id="tipTitle">Note terrain</strong>
-            <span id="tipContent"></span>
-          </div>
-        </div>
-
         <div class="thumbs-grid" id="thumbsGrid"></div>
 
-        <div class="calibration-panel" id="calibrationPanel">
-          <strong>Calibration grille 4×3 (12e case = ASTUCE TERRAIN désactivée)</strong>
-          <div class="calibration-grid" id="calibSliders"></div>
-          <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
-            <input type="text" class="calibration-output" id="calibOutput" readonly>
-            <button type="button" class="f550-btn f550-btn-outline" onclick="f550CopyCalib()">Copier</button>
+        <div class="f550-details" id="ficheDetailsBar">
+          <div class="f550-details-row">
+            <button type="button" class="btn-back" id="toggleTipBtn" onclick="f550ToggleTip()">Note terrain</button>
+            <a class="btn-back" id="openDriveLink" href="#" target="_blank" rel="noopener">Ouvrir HD Drive</a>
           </div>
+          <div class="f550-tip" id="tipContent"></div>
+        </div>
+
+        <div class="calib-panel" id="calibrationPanel">
+          <strong>Calibration grille 4×3 (12e case désactivée)</strong>
+          <div class="calib-grid" id="calibSliders"></div>
+          <button type="button" class="btn-back" onclick="f550CopyCalib()">Copier GRID_550</button>
+          <input type="text" class="calib-out" id="calibOutput" readonly>
         </div>
 
         <div class="viewer-footer">
-          <span id="swipeHint">Glissez à gauche/droite pour feuilleter</span>
-          <span>Photo Club Image 2000</span>
-          <button type="button" class="calib-toggle" onclick="f550ToggleCalibration()" title="Calibrer les 11 zones">⚙</button>
+          <span id="ficheCounter">11 thèmes</span>
+          <span>
+            Photo Club Image 2000
+            <button type="button" class="calib-btn" onclick="f550ToggleCalibration()" title="Calibrer les zones">⚙</button>
+          </span>
         </div>
       </div>
     </main>
 
-    <footer class="footer-note"><span>Photo Club Image 2000</span></footer>
+    <footer class="footer-note">
+      <span>Photo Club Image 2000</span>
+    </footer>
   </div>
 
   <div class="zoom-modal" id="zoomModal" role="dialog" aria-modal="true" aria-label="Zoom plein écran">
@@ -369,7 +242,9 @@
         <button type="button" class="mini-pill" onclick="closeZoomModal()">✕ Fermer</button>
       </div>
     </div>
-    <div class="zoom-viewport" id="zoomViewport"><img id="zoomImage" src="" alt="Fiche technique agrandie"></div>
+    <div class="zoom-viewport" id="zoomViewport">
+      <img id="zoomImage" src="" alt="Fiche technique agrandie">
+    </div>
   </div>
 
   <script src="./shared.js"></script>
@@ -390,27 +265,24 @@
       disabledCells: [12]
     };
 
-    const F550_IMAGE_CACHE = {};
-    let f550ReqId = 0;
+    const F550_CACHE = {};
+    let f550Req = 0;
     let f550Debug = false;
-    let urlStackApplied = false;
     let f550SearchList = null;
 
-    function f550DriveThumb(id, sz) {
+    function f550Thumb(id, sz) {
       return (typeof driveImg === 'function')
         ? driveImg(id, sz || 1600)
         : ('https://drive.google.com/thumbnail?id=' + encodeURIComponent(id) + '&sz=w' + (sz || 1600));
     }
 
-    function f550EnsureCatalogsObject() {
-      if (typeof CATALOGS !== 'object' || !CATALOGS) {
-        window.CATALOGS = {};
-      }
+    function f550EnsureCatalogs() {
+      if (typeof window.CATALOGS !== 'object' || !window.CATALOGS) window.CATALOGS = {};
       if (typeof ensureFiches550Catalog === 'function') {
         try { ensureFiches550Catalog(); } catch (e) {}
       }
-      if (!CATALOGS[CURRENT_CATALOG_KEY]) {
-        CATALOGS[CURRENT_CATALOG_KEY] = {
+      if (!window.CATALOGS[CURRENT_CATALOG_KEY]) {
+        window.CATALOGS[CURRENT_CATALOG_KEY] = {
           title: DEFAULT_PAGE_TITLE,
           data: { homeId: F550_HOME_ID_FALLBACK, themes: [], fiches: [] }
         };
@@ -418,38 +290,50 @@
     }
 
     function f550ComputeCells() {
-      const totalW = GRID_550.right - GRID_550.left;
-      const totalH = GRID_550.bottom - GRID_550.top;
-      const cellW = (totalW - GRID_550.gapX * (GRID_550.cols - 1)) / GRID_550.cols;
-      const cellH = (totalH - GRID_550.gapY * (GRID_550.rows - 1)) / GRID_550.rows;
-      const cells = [];
+      const w = (GRID_550.right - GRID_550.left - GRID_550.gapX * (GRID_550.cols - 1)) / GRID_550.cols;
+      const h = (GRID_550.bottom - GRID_550.top - GRID_550.gapY * (GRID_550.rows - 1)) / GRID_550.rows;
+      const out = [];
       for (let r = 0; r < GRID_550.rows; r++) {
         for (let c = 0; c < GRID_550.cols; c++) {
           const num = r * GRID_550.cols + c + 1;
-          cells.push({
+          out.push({
             num: num,
-            x: GRID_550.left + c * (cellW + GRID_550.gapX),
-            y: GRID_550.top + r * (cellH + GRID_550.gapY),
-            w: cellW,
-            h: cellH,
+            x: GRID_550.left + c * (w + GRID_550.gapX),
+            y: GRID_550.top + r * (h + GRID_550.gapY),
+            w: w,
+            h: h,
             disabled: (GRID_550.disabledCells || []).indexOf(num) !== -1
           });
         }
       }
-      return cells;
+      return out;
+    }
+
+    function f550PopulateSelect(themes) {
+      const sel = document.getElementById('f550ThemeSelect');
+      const cur = sel.value;
+      sel.innerHTML = '<option value="">— Tous les thèmes (#01 à #11) —</option>';
+      (themes || []).forEach(function(th) {
+        const opt = document.createElement('option');
+        opt.value = String(th.num);
+        opt.textContent = '#' + String(th.num).padStart(2, '0') + ' — ' + th.label + ' (' + (th.fiches || []).length + ')';
+        sel.appendChild(opt);
+      });
+      sel.value = cur;
     }
 
     function buildCatalogData() {
       const raw = (SHEET_DATA && SHEET_DATA.data) ? SHEET_DATA.data : (SHEET_DATA || {});
-      const homeId = raw.homeId || F550_HOME_ID_FALLBACK;
       const themes = Array.isArray(raw.themes) ? raw.themes : [];
       const fiches = Array.isArray(raw.fiches) ? raw.fiches : [];
+      f550PopulateSelect(themes);
+      document.getElementById('heroSub').textContent = (themes.length || 11) + ' Thèmes • ' + fiches.length + ' Fiches';
 
       const data = {
         root: {
           type: 'root',
-          title: '11 Thèmes • ' + fiches.length + ' Fiches',
-          imageId: homeId,
+          title: 'FICHES 550',
+          imageId: raw.homeId || F550_HOME_ID_FALLBACK,
           themes: themes,
           fiches: []
         },
@@ -465,7 +349,6 @@
         const list = Array.isArray(th.fiches) ? th.fiches : [];
         data[key] = {
           type: 'theme',
-          num: th.num,
           title: '#' + String(th.num).padStart(2, '0') + ' — ' + th.label,
           fiches: list
         };
@@ -478,7 +361,6 @@
             imageId: f.id || '',
             url: f.url || '',
             tip: f.comment || '',
-            category: f.theme || '',
             parentThemeKey: key
           };
         });
@@ -491,7 +373,6 @@
           fiches: f550SearchList
         };
       }
-
       return data;
     }
 
@@ -502,7 +383,7 @@
 
       f550ComputeCells().forEach(function(cell) {
         if (cell.disabled) return;
-        const th = themes.find(function(t) { return Number(t.num) === cell.num; });
+        const th = (themes || []).find(function(t) { return Number(t.num) === cell.num; });
         const rect = document.createElementNS(ns, 'rect');
         rect.setAttribute('x', cell.x);
         rect.setAttribute('y', cell.y);
@@ -513,6 +394,7 @@
         rect.onclick = function() {
           const key = 'theme_' + cell.num;
           if (!DATA[key]) return;
+          document.getElementById('f550ThemeSelect').value = String(cell.num);
           historyStack = ['root', key];
           render(key);
         };
@@ -535,7 +417,7 @@
     function f550LoadImage(driveId, alt) {
       const img = document.getElementById('mainImage');
       const emptyBox = document.getElementById('emptyFicheBox');
-      const reqId = ++f550ReqId;
+      const req = ++f550Req;
       emptyBox.style.display = 'none';
       img.style.display = 'block';
       img.alt = alt || 'Photo Club Image 2000';
@@ -543,42 +425,42 @@
       if (!driveId) {
         img.style.display = 'none';
         emptyBox.style.display = 'block';
-        emptyBox.textContent = 'Image indisponible dans Drive.';
+        emptyBox.textContent = 'Image indisponible.';
         return;
       }
-      if (F550_IMAGE_CACHE[driveId]) {
-        img.src = F550_IMAGE_CACHE[driveId];
+      if (F550_CACHE[driveId]) {
+        img.src = F550_CACHE[driveId];
         return;
       }
       document.getElementById('loadingOverlay').style.display = 'flex';
-      const url1 = f550DriveThumb(driveId, 1600);
-      const url2 = 'https://lh3.googleusercontent.com/d/' + encodeURIComponent(driveId) + '=w1600';
+      const u1 = f550Thumb(driveId, 1600);
+      const u2 = 'https://lh3.googleusercontent.com/d/' + encodeURIComponent(driveId) + '=w1600';
       const t1 = new Image();
       t1.onload = function() {
-        if (reqId !== f550ReqId) return;
-        F550_IMAGE_CACHE[driveId] = url1;
-        img.src = url1;
+        if (req !== f550Req) return;
+        F550_CACHE[driveId] = u1;
+        img.src = u1;
         document.getElementById('loadingOverlay').style.display = 'none';
       };
       t1.onerror = function() {
-        if (reqId !== f550ReqId) return;
+        if (req !== f550Req) return;
         const t2 = new Image();
         t2.onload = function() {
-          if (reqId !== f550ReqId) return;
-          F550_IMAGE_CACHE[driveId] = url2;
-          img.src = url2;
+          if (req !== f550Req) return;
+          F550_CACHE[driveId] = u2;
+          img.src = u2;
           document.getElementById('loadingOverlay').style.display = 'none';
         };
         t2.onerror = function() {
-          if (reqId !== f550ReqId) return;
+          if (req !== f550Req) return;
           document.getElementById('loadingOverlay').style.display = 'none';
           img.style.display = 'none';
           emptyBox.style.display = 'block';
-          emptyBox.textContent = 'Chargement impossible depuis Drive (vérifiez le partage public ou l’ID).';
+          emptyBox.textContent = 'Chargement Drive impossible (vérifiez le partage public).';
         };
-        t2.src = url2;
+        t2.src = u2;
       };
-      t1.src = url1;
+      t1.src = u1;
     }
 
     function renderThumbsGrid(list) {
@@ -588,10 +470,10 @@
         grid.innerHTML = '<div class="empty-fiche-box">Aucune fiche trouvée.</div>';
         return;
       }
-      list.forEach(function(f, idx) {
+      list.forEach(function(f, i) {
         const card = document.createElement('div');
         card.className = 'thumb-card';
-        const key = f.code || ('f550_idx_' + idx);
+        const key = f.code || ('f550_idx_' + i);
         card.onclick = function() {
           DATA[key] = {
             type: 'fiche',
@@ -600,16 +482,15 @@
             imageId: f.id || '',
             url: f.url || '',
             tip: f.comment || '',
-            category: f.theme || '',
             parentThemeKey: historyStack[historyStack.length - 1]
           };
           historyStack.push(key);
           render(key);
         };
         card.innerHTML =
-          '<div class="thumb-media">' +
-            '<span class="thumb-badge">' + (f.code || '') + '</span>' +
-            (f.id ? '<img loading="lazy" src="' + f550DriveThumb(f.id, 500) + '" alt="" onerror="this.style.display=\'none\';">' : '') +
+          '<div class="thumb-media" style="position:relative;">' +
+            '<span class="f550-badge">' + (f.code || '') + '</span>' +
+            (f.id ? '<img loading="lazy" src="' + f550Thumb(f.id, 500) + '" alt="" onerror="this.style.display=\'none\';">' : '') +
           '</div>' +
           '<div class="thumb-caption">' + (f.title || '') + '</div>';
         grid.appendChild(card);
@@ -622,20 +503,19 @@
     }
     function updateFavoriteButton() {
       const btn = document.getElementById('favToggleBtn');
-      const favId = getCurrentFavId();
-      if (!favId || typeof getFavorites !== 'function') { btn.style.display = 'none'; return; }
+      const id = getCurrentFavId();
+      if (!id || typeof getFavorites !== 'function') { btn.style.display = 'none'; return; }
       btn.style.display = 'inline-block';
-      const exists = getFavorites().some(function(f) { return f.id === favId; });
-      btn.textContent = exists ? '⭐' : '☆';
+      btn.textContent = getFavorites().some(function(f) { return f.id === id; }) ? '⭐' : '☆';
     }
     function toggleCurrentFavorite() {
-      const favId = getCurrentFavId();
+      const id = getCurrentFavId();
       const node = DATA[historyStack[historyStack.length - 1]];
-      if (!favId || !node) return;
+      if (!id || !node) return;
       const favs = getFavorites();
-      const idx = favs.findIndex(function(f) { return f.id === favId; });
+      const idx = favs.findIndex(function(f) { return f.id === id; });
       if (idx >= 0) favs.splice(idx, 1);
-      else favs.unshift({ id: favId, catalogKey: CURRENT_CATALOG_KEY, catalogTitle: DEFAULT_PAGE_TITLE, title: node.title, stack: historyStack.slice() });
+      else favs.unshift({ id: id, catalogKey: CURRENT_CATALOG_KEY, catalogTitle: DEFAULT_PAGE_TITLE, title: node.title, stack: historyStack.slice() });
       saveFavorites(favs);
       updateFavoriteButton();
     }
@@ -644,24 +524,24 @@
       const node = DATA[nodeKey];
       if (!node) return;
       const banner = document.getElementById('topBanner');
-      const thumbsGrid = document.getElementById('thumbsGrid');
-      const viewerContainer = document.getElementById('viewerContainer');
+      const thumbs = document.getElementById('thumbsGrid');
+      const container = document.getElementById('viewerContainer');
       const svg = document.getElementById('overlay');
-      const detailsBar = document.getElementById('ficheDetailsBar');
+      const details = document.getElementById('ficheDetailsBar');
 
       document.getElementById('backBtn').style.display = historyStack.length > 1 ? 'inline-flex' : 'none';
       document.getElementById('breadcrumb').textContent = node.title || DEFAULT_PAGE_TITLE;
       updateFavoriteButton();
 
       if (node.type === 'root') {
-        banner.textContent = 'CLIQUEZ SUR LES THÈMES';
-        banner.classList.remove('static-mode');
-        thumbsGrid.style.display = 'none';
-        detailsBar.style.display = 'none';
-        viewerContainer.style.display = 'block';
+        banner.textContent = 'CLIQUEZ SUR UN THÈME (#01 À #11)';
+        thumbs.style.display = 'none';
+        details.style.display = 'none';
+        container.style.display = 'block';
         svg.style.display = 'block';
         document.getElementById('prevBtn').style.display = 'none';
         document.getElementById('nextBtn').style.display = 'none';
+        document.getElementById('ficheCounter').textContent = '11 thèmes';
         f550LoadImage(node.imageId, 'Accueil 11 thèmes');
         f550RenderOverlay(node.themes || []);
         return;
@@ -669,42 +549,46 @@
 
       if (node.type === 'theme') {
         banner.textContent = node.title;
-        banner.classList.add('static-mode');
-        viewerContainer.style.display = 'none';
-        detailsBar.style.display = 'none';
-        thumbsGrid.style.display = 'grid';
+        container.style.display = 'none';
+        details.style.display = 'none';
+        thumbs.style.display = 'grid';
+        document.getElementById('ficheCounter').textContent = (node.fiches || []).length + ' fiche(s)';
         renderThumbsGrid(node.fiches || []);
         return;
       }
 
       banner.textContent = node.title;
-      banner.classList.add('static-mode');
-      thumbsGrid.style.display = 'none';
-      viewerContainer.style.display = 'block';
+      thumbs.style.display = 'none';
+      container.style.display = 'block';
       svg.style.display = 'none';
       f550LoadImage(node.imageId, node.title);
 
-      const parentNode = DATA[node.parentThemeKey];
-      const siblings = (parentNode && parentNode.fiches) || [];
-      const hasSiblings = siblings.length > 1;
-      document.getElementById('prevBtn').style.display = hasSiblings ? 'block' : 'none';
-      document.getElementById('nextBtn').style.display = hasSiblings ? 'block' : 'none';
+      const parent = DATA[node.parentThemeKey];
+      const siblings = (parent && parent.fiches) || [];
+      const hasSib = siblings.length > 1;
+      document.getElementById('prevBtn').style.display = hasSib ? 'block' : 'none';
+      document.getElementById('nextBtn').style.display = hasSib ? 'block' : 'none';
 
-      detailsBar.style.display = 'flex';
-      document.getElementById('toggleTipBtn').style.display = node.tip ? 'inline-block' : 'none';
+      details.style.display = 'block';
+      document.getElementById('toggleTipBtn').style.display = node.tip ? 'inline-flex' : 'none';
       document.getElementById('tipContent').textContent = node.tip || '';
-      const driveUrl = node.url || (node.imageId ? ('https://drive.google.com/file/d/' + encodeURIComponent(node.imageId) + '/view') : '');
+      const url = node.url || (node.imageId ? ('https://drive.google.com/file/d/' + encodeURIComponent(node.imageId) + '/view') : '');
       const link = document.getElementById('openDriveLink');
-      link.style.display = driveUrl ? 'inline-flex' : 'none';
-      link.href = driveUrl || '#';
+      link.style.display = url ? 'inline-flex' : 'none';
+      link.href = url || '#';
     }
 
-    function f550ShowHome() { f550SearchList = null; historyStack = ['root']; render('root'); }
-    function f550ShowAll() { historyStack = ['root', 'all']; render('all'); }
+    function f550OnThemeSelect() {
+      const v = document.getElementById('f550ThemeSelect').value;
+      if (!v) { f550SearchList = null; historyStack = ['root']; render('root'); return; }
+      const key = 'theme_' + v;
+      if (DATA[key]) { historyStack = ['root', key]; render(key); }
+    }
+
     function f550ApplySearch() {
       const q = document.getElementById('f550Search').value.trim().toLowerCase();
-      if (!q) { f550ShowHome(); return; }
       const raw = (SHEET_DATA && SHEET_DATA.data) ? SHEET_DATA.data : {};
+      if (!q) { f550SearchList = null; f550OnThemeSelect(); return; }
       f550SearchList = (raw.fiches || []).filter(function(f) {
         return ((f.code || '') + ' ' + (f.title || '') + ' ' + (f.theme || '') + ' ' + (f.comment || '')).toLowerCase().indexOf(q) !== -1;
       });
@@ -712,13 +596,16 @@
       historyStack = ['root', 'search'];
       render('search');
     }
+
     function f550ToggleTip() {
-      const p = document.getElementById('tipPanel');
-      p.style.display = p.style.display === 'block' ? 'none' : 'block';
+      const el = document.getElementById('tipContent');
+      el.style.display = el.style.display === 'block' ? 'none' : 'block';
     }
+
     function goBack() {
       if (historyStack.length > 1) { historyStack.pop(); render(historyStack[historyStack.length - 1]); }
     }
+
     function navigateSibling(delta) {
       const curKey = historyStack[historyStack.length - 1];
       const node = DATA[curKey];
@@ -731,7 +618,7 @@
       const nextKey = next.code || curKey;
       DATA[nextKey] = {
         type: 'fiche', code: next.code || '', title: (next.code ? next.code + ' — ' : '') + (next.title || ''),
-        imageId: next.id || '', url: next.url || '', tip: next.comment || '', category: next.theme || '', parentThemeKey: node.parentThemeKey
+        imageId: next.id || '', url: next.url || '', tip: next.comment || '', parentThemeKey: node.parentThemeKey
       };
       historyStack[historyStack.length - 1] = nextKey;
       render(nextKey);
@@ -744,6 +631,7 @@
       if (f550Debug) f550BuildCalib();
       if (historyStack[historyStack.length - 1] === 'root' && DATA.root) f550RenderOverlay(DATA.root.themes || []);
     }
+
     function f550BuildCalib() {
       const host = document.getElementById('calibSliders');
       host.innerHTML = '';
@@ -756,7 +644,7 @@
         { k: 'gapY', l: 'Gap Y %', min: 0, max: 8, step: 0.2 }
       ].forEach(function(f) {
         const div = document.createElement('div');
-        div.className = 'calibration-item';
+        div.className = 'calib-item';
         div.innerHTML = '<label><span>' + f.l + '</span><span>' + GRID_550[f.k] + '</span></label>' +
           '<input type="range" min="' + f.min + '" max="' + f.max + '" step="' + f.step + '" value="' + GRID_550[f.k] + '">';
         const inp = div.querySelector('input');
@@ -771,6 +659,7 @@
       });
       document.getElementById('calibOutput').value = 'var GRID_550 = ' + JSON.stringify(GRID_550) + ';';
     }
+
     function f550CopyCalib() {
       const out = document.getElementById('calibOutput');
       out.select();
@@ -778,28 +667,17 @@
       else document.execCommand('copy');
     }
 
-    function applyStackFromUrl() {
-      const sp = new URLSearchParams(window.location.search).get('stack');
-      if (!sp) return;
-      const parts = sp.split(',').map(function(s) { return s.trim(); }).filter(function(k) { return DATA[k]; });
-      if (parts.length) historyStack = parts;
-    }
-
     async function loadCatalogs(forceRefresh) {
       forceRefresh = Boolean(forceRefresh);
       const syncBtn = document.getElementById('syncBtn');
       if (syncBtn) syncBtn.textContent = '↻ Synchro...';
-      f550EnsureCatalogsObject();
+      f550EnsureCatalogs();
       if (!forceRefresh && typeof STORAGE_KEY !== 'undefined') {
         const cached = localStorage.getItem(STORAGE_KEY);
         if (cached) {
           try {
-            const parsed = JSON.parse(cached);
-            if (parsed && typeof parsed === 'object') {
-              window.CATALOGS = parsed;
-              f550EnsureCatalogsObject();
-              renderCatalog();
-            }
+            const p = JSON.parse(cached);
+            if (p && typeof p === 'object') { window.CATALOGS = p; f550EnsureCatalogs(); renderCatalog(); }
           } catch (e) {}
         }
       }
@@ -808,7 +686,7 @@
           const json = await fetchJsonpFromGas(GAS_API_URL);
           if (json && json.status === 'ok' && json.catalogs) {
             window.CATALOGS = json.catalogs;
-            f550EnsureCatalogsObject();
+            f550EnsureCatalogs();
             if (typeof STORAGE_KEY !== 'undefined') localStorage.setItem(STORAGE_KEY, JSON.stringify(CATALOGS));
             renderCatalog();
           }
@@ -821,17 +699,16 @@
     }
 
     function renderCatalog() {
-      f550EnsureCatalogsObject();
+      f550EnsureCatalogs();
       SHEET_DATA = CATALOGS[CURRENT_CATALOG_KEY] || { data: { homeId: F550_HOME_ID_FALLBACK, themes: [], fiches: [] } };
       DATA = buildCatalogData();
-      if (!urlStackApplied) { urlStackApplied = true; applyStackFromUrl(); }
       const last = historyStack[historyStack.length - 1];
       render(DATA[last] ? last : 'root');
     }
 
     if (typeof setupPwaInstall === 'function') setupPwaInstall();
     if (typeof initZoomGestures === 'function') initZoomGestures();
-    f550EnsureCatalogsObject();
+    f550EnsureCatalogs();
     renderCatalog();
     loadCatalogs(false);
   </script>
