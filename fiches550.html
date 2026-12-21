@@ -18,82 +18,77 @@
   <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./shared.css">
   <style>
-    .f550-filter-bar {
+    .viewer-card {
+      border-left: 5px solid var(--club-blue, #1a73e8);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    body.theme-night .viewer-card { border-left-color: var(--accent, #ef4444); }
+
+    .f550-nav-strip {
       display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 10px;
-    }
-    .f550-filter-bar input,
-    .f550-filter-bar select {
-      flex: 1 1 180px;
-      min-height: 40px;
-      padding: 0 10px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--bg-field);
-      color: var(--text-main);
-    }
-    .f550-badge {
-      position: absolute;
-      top: 6px;
-      left: 6px;
-      background: rgba(9, 11, 15, 0.85);
-      color: var(--accent);
-      font-family: 'Oswald', sans-serif;
-      font-size: 11px;
-      font-weight: 700;
-      padding: 2px 6px;
-      border-radius: 6px;
-      border: 1px solid var(--border);
-    }
-    .f550-details {
-      display: none;
-      padding: 10px 12px;
-      border-top: 1px solid var(--border);
-      background: var(--bg-field);
-      font-size: 13px;
-    }
-    .f550-details-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      justify-content: space-between;
       align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 8px 12px;
+      background-color: var(--bg-bar, #0f172a);
+      border-bottom: 1px solid var(--border, rgba(255, 255, 255, 0.12));
     }
-    .f550-tip {
-      display: none;
-      margin-top: 8px;
-      padding: 8px 10px;
-      border-left: 3px solid var(--club-blue);
-      background: var(--bg-box);
+    .f550-btn {
+      padding: 7px 14px;
+      font-family: 'Oswald', sans-serif;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      background-color: #1a73e8;
+      color: #ffffff;
+      border: none;
       border-radius: 6px;
-      color: var(--text-main);
-      line-height: 1.4;
+      touch-action: manipulation;
+      min-height: 36px;
     }
-    .f550-loading {
+    .f550-btn-secondary { background-color: #334155; color: #f8fafc; }
+    .f550-btn-outline {
+      background-color: var(--accent-soft, rgba(56, 189, 248, 0.16));
+      color: #38bdf8;
+      border: 1px solid rgba(56, 189, 248, 0.45);
+    }
+    .f550-search {
+      font-family: 'Oswald', sans-serif;
+      font-size: 14px;
+      padding: 6px 10px;
+      min-height: 36px;
+      min-width: 180px;
+      border-radius: 6px;
+      border: 1px solid var(--border, #334155);
+      background: var(--bg-field, #0e1015);
+      color: var(--text-main, #f3f4f6);
+    }
+    body.theme-night .f550-btn,
+    body.theme-night .f550-btn-secondary { background-color: #7f1d1d; color: #fca5a5; }
+
+    .loading-overlay {
       position: absolute;
       inset: 0;
+      background: rgba(15, 23, 42, 0.74);
+      color: #f1f5f9;
       display: none;
       align-items: center;
       justify-content: center;
-      background: rgba(9, 11, 15, 0.72);
-      color: var(--text-main);
-      font-family: 'Oswald', sans-serif;
-      font-size: 15px;
-      z-index: 12;
+      font-size: 18px;
+      z-index: 15;
     }
     .debug-hotspots .hotspot {
-      fill: rgba(239, 68, 68, 0.22);
+      fill: rgba(56, 189, 248, 0.25);
       stroke: #ef4444;
       stroke-width: 1.5;
       stroke-dasharray: 4 2;
     }
     .debug-label {
       fill: #ffffff;
-      font-family: 'Oswald', sans-serif;
       font-size: 3.4px;
-      font-weight: 700;
+      font-weight: 600;
       text-anchor: middle;
       dominant-baseline: middle;
       pointer-events: none;
@@ -101,44 +96,63 @@
       stroke: #000000;
       stroke-width: 0.7px;
     }
-    .calib-panel {
+    .fiche-details-bar {
       display: none;
-      padding: 10px 12px;
-      border-top: 1px solid var(--border);
-      background: var(--bg-bar);
-      font-size: 12px;
+      flex-direction: column;
+      gap: 10px;
+      padding: 12px 16px;
+      background-color: var(--bg-card, #1e293b);
+      border-top: 1px solid var(--border, #334155);
+      text-align: left;
     }
-    .calib-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 8px;
-      margin: 8px 0;
-    }
-    .calib-item label {
-      display: flex;
-      justify-content: space-between;
-      color: var(--text-muted);
-      margin-bottom: 2px;
-    }
-    .calib-item input[type="range"] { width: 100%; }
-    .calib-out {
-      width: 100%;
-      margin-top: 6px;
-      padding: 6px 8px;
+    .drive-link-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 7px 14px;
+      min-height: 36px;
+      background-color: #0284c7;
+      color: #ffffff;
+      text-decoration: none;
       border-radius: 6px;
-      border: 1px solid var(--border);
-      background: var(--bg-field);
-      color: var(--accent);
-      font-family: monospace;
-      font-size: 11px;
-    }
-    .calib-btn {
-      background: transparent;
-      border: none;
-      color: var(--text-muted);
-      cursor: pointer;
-      padding: 2px 4px;
       font-size: 13px;
+      font-weight: 600;
+    }
+    .tip-panel {
+      display: none;
+      padding: 12px 14px;
+      background-color: var(--bg-bar, #0f172a);
+      border-left: 4px solid #38bdf8;
+      border-radius: 6px;
+      color: var(--text-main, #e2e8f0);
+      font-size: 14px;
+      line-height: 1.45;
+    }
+    .calibration-panel {
+      display: none;
+      background-color: var(--bg-bar, #0f172a);
+      border-top: 2px solid #ef4444;
+      padding: 12px 14px;
+      color: var(--text-main, #f1f5f9);
+      text-align: left;
+      font-size: 13px;
+    }
+    .calibration-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 8px 14px;
+      margin: 8px 0 10px 0;
+    }
+    .calibration-item label { display: flex; justify-content: space-between; color: var(--text-muted, #cbd5e1); margin-bottom: 2px; }
+    .calibration-item input[type="range"] { width: 100%; }
+    .calibration-output {
+      flex: 1; min-width: 220px; background: var(--bg-card, #1e293b); color: #38bdf8;
+      border: 1px solid var(--border, #334155); border-radius: 6px; padding: 6px 8px; font-family: monospace; font-size: 13px;
+    }
+    .viewer-footer { position: relative; padding-right: 36px; }
+    .calib-toggle {
+      position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
+      background: transparent; color: var(--text-muted, #64748b); border: none; padding: 4px 6px; cursor: pointer;
     }
   </style>
 </head>
@@ -148,8 +162,8 @@
       <div class="brand">
         <span class="brand-badge">I2K</span>
         <div class="brand-titles">
-          <span class="brand-title">FICHES 550 — V1.0</span>
-          <span class="brand-sub" id="heroSub">11 Thèmes • Fiches Techniques</span>
+          <span class="brand-title">FICHES TECHNIQUES — 550</span>
+          <span class="brand-sub">11 Thèmes • Fiches Terrain</span>
         </div>
       </div>
 
@@ -180,18 +194,18 @@
 
       <h1 class="subview-heading" id="breadcrumb">FICHES 550</h1>
 
-      <div class="f550-filter-bar">
-        <input type="search" id="f550Search" placeholder="Rechercher (code, thème, titre)..." oninput="f550ApplySearch()">
-        <select id="f550ThemeSelect" onchange="f550OnThemeSelect()">
-          <option value="">— Tous les thèmes (#01 à #11) —</option>
-        </select>
-      </div>
-
       <div class="viewer-card" id="mainWrapper">
-        <div class="top-banner" id="topBanner">CLIQUEZ SUR UN THÈME (#01 À #11)</div>
+        <div class="top-banner" id="topBanner">CLIQUEZ SUR LES THÈMES</div>
+
+        <div class="f550-nav-strip" id="f550NavBar">
+          <button type="button" class="f550-btn f550-btn-secondary" onclick="f550ShowHome()">Thèmes #01–#11</button>
+          <button type="button" class="f550-btn f550-btn-outline" onclick="f550ShowAll()">Toutes les fiches</button>
+          <input type="search" class="f550-search" id="f550Search" placeholder="Rechercher (code, thème, titre)..." oninput="f550ApplySearch()">
+          <span id="ficheCounter" style="display:none;"></span>
+        </div>
 
         <div class="container" id="viewerContainer">
-          <div class="f550-loading" id="loadingOverlay">Chargement de l'image…</div>
+          <div class="loading-overlay" id="loadingOverlay">Chargement de l'image…</div>
           <button type="button" class="side-arrow" id="prevBtn" onclick="navigateSibling(-1)" title="Fiche précédente">‹</button>
           <img id="mainImage" src="" alt="Fiche 550 - Photo Club Image 2000">
           <svg id="overlay" viewBox="0 0 100 100" preserveAspectRatio="none"></svg>
@@ -199,36 +213,34 @@
           <div class="empty-fiche-box" id="emptyFicheBox" style="display:none;"></div>
         </div>
 
-        <div class="thumbs-grid" id="thumbsGrid"></div>
-
-        <div class="f550-details" id="ficheDetailsBar">
-          <div class="f550-details-row">
-            <button type="button" class="btn-back" id="toggleTipBtn" onclick="f550ToggleTip()">Note terrain</button>
-            <a class="btn-back" id="openDriveLink" href="#" target="_blank" rel="noopener">Ouvrir HD Drive</a>
+        <div class="fiche-details-bar" id="ficheDetailsBar">
+          <div style="display:flex; flex-wrap:wrap; gap:8px; justify-content:space-between; align-items:center;">
+            <button type="button" class="f550-btn f550-btn-outline" id="toggleTipBtn" onclick="f550ToggleTip()">Afficher la note terrain</button>
+            <a class="drive-link-btn" id="openDriveLink" href="#" target="_blank" rel="noopener">Ouvrir la fiche HD dans Drive</a>
           </div>
-          <div class="f550-tip" id="tipContent"></div>
+          <div class="tip-panel" id="tipPanel"><span id="tipContent"></span></div>
         </div>
 
-        <div class="calib-panel" id="calibrationPanel">
+        <div class="thumbs-grid" id="thumbsGrid"></div>
+
+        <div class="calibration-panel" id="calibrationPanel">
           <strong>Calibration grille 4×3 (12e case désactivée)</strong>
-          <div class="calib-grid" id="calibSliders"></div>
-          <button type="button" class="btn-back" onclick="f550CopyCalib()">Copier GRID_550</button>
-          <input type="text" class="calib-out" id="calibOutput" readonly>
+          <div class="calibration-grid" id="calibSliders"></div>
+          <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+            <input type="text" class="calibration-output" id="calibOutput" readonly>
+            <button type="button" class="f550-btn f550-btn-outline" onclick="f550CopyCalib()">Copier</button>
+          </div>
         </div>
 
         <div class="viewer-footer">
-          <span id="ficheCounter">11 thèmes</span>
-          <span>
-            Photo Club Image 2000
-            <button type="button" class="calib-btn" onclick="f550ToggleCalibration()" title="Calibrer les zones">⚙</button>
-          </span>
+          <span id="swipeHint">Glissez à gauche/droite pour feuilleter</span>
+          <span>Photo Club Image 2000</span>
+          <button type="button" class="calib-toggle" onclick="f550ToggleCalibration()" title="Calibrer les zones">⚙</button>
         </div>
       </div>
     </main>
 
-    <footer class="footer-note">
-      <span>Photo Club Image 2000</span>
-    </footer>
+    <footer class="footer-note"><span>Photo Club Image 2000</span></footer>
   </div>
 
   <div class="zoom-modal" id="zoomModal" role="dialog" aria-modal="true" aria-label="Zoom plein écran">
@@ -242,9 +254,7 @@
         <button type="button" class="mini-pill" onclick="closeZoomModal()">✕ Fermer</button>
       </div>
     </div>
-    <div class="zoom-viewport" id="zoomViewport">
-      <img id="zoomImage" src="" alt="Fiche technique agrandie">
-    </div>
+    <div class="zoom-viewport" id="zoomViewport"><img id="zoomImage" src="" alt="Fiche technique agrandie"></div>
   </div>
 
   <script src="./shared.js"></script>
@@ -276,17 +286,26 @@
         : ('https://drive.google.com/thumbnail?id=' + encodeURIComponent(id) + '&sz=w' + (sz || 1600));
     }
 
-    function f550EnsureCatalogs() {
-      if (typeof window.CATALOGS !== 'object' || !window.CATALOGS) window.CATALOGS = {};
+    // Corrige le cas où shared.js déclare `let CATALOGS = null;` (hors window)
+    function f550SafeEnsureCatalogs() {
+      try {
+        if (typeof CATALOGS === 'undefined' || CATALOGS === null) {
+          CATALOGS = {};
+        }
+      } catch (e) {
+        window.CATALOGS = {};
+      }
       if (typeof ensureFiches550Catalog === 'function') {
         try { ensureFiches550Catalog(); } catch (e) {}
       }
-      if (!window.CATALOGS[CURRENT_CATALOG_KEY]) {
-        window.CATALOGS[CURRENT_CATALOG_KEY] = {
+      const catStore = (typeof CATALOGS !== 'undefined' && CATALOGS) ? CATALOGS : window.CATALOGS;
+      if (!catStore[CURRENT_CATALOG_KEY]) {
+        catStore[CURRENT_CATALOG_KEY] = {
           title: DEFAULT_PAGE_TITLE,
           data: { homeId: F550_HOME_ID_FALLBACK, themes: [], fiches: [] }
         };
       }
+      return catStore;
     }
 
     function f550ComputeCells() {
@@ -309,25 +328,10 @@
       return out;
     }
 
-    function f550PopulateSelect(themes) {
-      const sel = document.getElementById('f550ThemeSelect');
-      const cur = sel.value;
-      sel.innerHTML = '<option value="">— Tous les thèmes (#01 à #11) —</option>';
-      (themes || []).forEach(function(th) {
-        const opt = document.createElement('option');
-        opt.value = String(th.num);
-        opt.textContent = '#' + String(th.num).padStart(2, '0') + ' — ' + th.label + ' (' + (th.fiches || []).length + ')';
-        sel.appendChild(opt);
-      });
-      sel.value = cur;
-    }
-
     function buildCatalogData() {
       const raw = (SHEET_DATA && SHEET_DATA.data) ? SHEET_DATA.data : (SHEET_DATA || {});
       const themes = Array.isArray(raw.themes) ? raw.themes : [];
       const fiches = Array.isArray(raw.fiches) ? raw.fiches : [];
-      f550PopulateSelect(themes);
-      document.getElementById('heroSub').textContent = (themes.length || 11) + ' Thèmes • ' + fiches.length + ' Fiches';
 
       const data = {
         root: {
@@ -394,7 +398,6 @@
         rect.onclick = function() {
           const key = 'theme_' + cell.num;
           if (!DATA[key]) return;
-          document.getElementById('f550ThemeSelect').value = String(cell.num);
           historyStack = ['root', key];
           render(key);
         };
@@ -456,7 +459,7 @@
           document.getElementById('loadingOverlay').style.display = 'none';
           img.style.display = 'none';
           emptyBox.style.display = 'block';
-          emptyBox.textContent = 'Chargement Drive impossible (vérifiez le partage public).';
+          emptyBox.textContent = 'Image Drive inaccessible (vérifiez le partage public ou l’ID).';
         };
         t2.src = u2;
       };
@@ -488,11 +491,10 @@
           render(key);
         };
         card.innerHTML =
-          '<div class="thumb-media" style="position:relative;">' +
-            '<span class="f550-badge">' + (f.code || '') + '</span>' +
-            (f.id ? '<img loading="lazy" src="' + f550Thumb(f.id, 500) + '" alt="" onerror="this.style.display=\'none\';">' : '') +
+          '<div class="thumb-media">' +
+            (f.id ? '<img loading="lazy" src="' + f550Thumb(f.id, 500) + '" alt="" onerror="this.style.display=\'none\';">' : '<div class="thumb-placeholder">' + (f.code || '') + '</div>') +
           '</div>' +
-          '<div class="thumb-caption">' + (f.title || '') + '</div>';
+          '<div class="thumb-caption">' + (f.code ? f.code + ' — ' : '') + (f.title || '') + '</div>';
         grid.appendChild(card);
       });
     }
@@ -541,7 +543,6 @@
         svg.style.display = 'block';
         document.getElementById('prevBtn').style.display = 'none';
         document.getElementById('nextBtn').style.display = 'none';
-        document.getElementById('ficheCounter').textContent = '11 thèmes';
         f550LoadImage(node.imageId, 'Accueil 11 thèmes');
         f550RenderOverlay(node.themes || []);
         return;
@@ -552,7 +553,6 @@
         container.style.display = 'none';
         details.style.display = 'none';
         thumbs.style.display = 'grid';
-        document.getElementById('ficheCounter').textContent = (node.fiches || []).length + ' fiche(s)';
         renderThumbsGrid(node.fiches || []);
         return;
       }
@@ -569,8 +569,8 @@
       document.getElementById('prevBtn').style.display = hasSib ? 'block' : 'none';
       document.getElementById('nextBtn').style.display = hasSib ? 'block' : 'none';
 
-      details.style.display = 'block';
-      document.getElementById('toggleTipBtn').style.display = node.tip ? 'inline-flex' : 'none';
+      details.style.display = 'flex';
+      document.getElementById('toggleTipBtn').style.display = node.tip ? 'inline-block' : 'none';
       document.getElementById('tipContent').textContent = node.tip || '';
       const url = node.url || (node.imageId ? ('https://drive.google.com/file/d/' + encodeURIComponent(node.imageId) + '/view') : '');
       const link = document.getElementById('openDriveLink');
@@ -578,17 +578,12 @@
       link.href = url || '#';
     }
 
-    function f550OnThemeSelect() {
-      const v = document.getElementById('f550ThemeSelect').value;
-      if (!v) { f550SearchList = null; historyStack = ['root']; render('root'); return; }
-      const key = 'theme_' + v;
-      if (DATA[key]) { historyStack = ['root', key]; render(key); }
-    }
-
+    function f550ShowHome() { f550SearchList = null; historyStack = ['root']; render('root'); }
+    function f550ShowAll() { historyStack = ['root', 'all']; render('all'); }
     function f550ApplySearch() {
       const q = document.getElementById('f550Search').value.trim().toLowerCase();
       const raw = (SHEET_DATA && SHEET_DATA.data) ? SHEET_DATA.data : {};
-      if (!q) { f550SearchList = null; f550OnThemeSelect(); return; }
+      if (!q) { f550ShowHome(); return; }
       f550SearchList = (raw.fiches || []).filter(function(f) {
         return ((f.code || '') + ' ' + (f.title || '') + ' ' + (f.theme || '') + ' ' + (f.comment || '')).toLowerCase().indexOf(q) !== -1;
       });
@@ -596,16 +591,13 @@
       historyStack = ['root', 'search'];
       render('search');
     }
-
     function f550ToggleTip() {
-      const el = document.getElementById('tipContent');
-      el.style.display = el.style.display === 'block' ? 'none' : 'block';
+      const p = document.getElementById('tipPanel');
+      p.style.display = p.style.display === 'block' ? 'none' : 'block';
     }
-
     function goBack() {
       if (historyStack.length > 1) { historyStack.pop(); render(historyStack[historyStack.length - 1]); }
     }
-
     function navigateSibling(delta) {
       const curKey = historyStack[historyStack.length - 1];
       const node = DATA[curKey];
@@ -631,7 +623,6 @@
       if (f550Debug) f550BuildCalib();
       if (historyStack[historyStack.length - 1] === 'root' && DATA.root) f550RenderOverlay(DATA.root.themes || []);
     }
-
     function f550BuildCalib() {
       const host = document.getElementById('calibSliders');
       host.innerHTML = '';
@@ -644,7 +635,7 @@
         { k: 'gapY', l: 'Gap Y %', min: 0, max: 8, step: 0.2 }
       ].forEach(function(f) {
         const div = document.createElement('div');
-        div.className = 'calib-item';
+        div.className = 'calibration-item';
         div.innerHTML = '<label><span>' + f.l + '</span><span>' + GRID_550[f.k] + '</span></label>' +
           '<input type="range" min="' + f.min + '" max="' + f.max + '" step="' + f.step + '" value="' + GRID_550[f.k] + '">';
         const inp = div.querySelector('input');
@@ -659,7 +650,6 @@
       });
       document.getElementById('calibOutput').value = 'var GRID_550 = ' + JSON.stringify(GRID_550) + ';';
     }
-
     function f550CopyCalib() {
       const out = document.getElementById('calibOutput');
       out.select();
@@ -671,13 +661,17 @@
       forceRefresh = Boolean(forceRefresh);
       const syncBtn = document.getElementById('syncBtn');
       if (syncBtn) syncBtn.textContent = '↻ Synchro...';
-      f550EnsureCatalogs();
+      const store = f550SafeEnsureCatalogs();
       if (!forceRefresh && typeof STORAGE_KEY !== 'undefined') {
         const cached = localStorage.getItem(STORAGE_KEY);
         if (cached) {
           try {
             const p = JSON.parse(cached);
-            if (p && typeof p === 'object') { window.CATALOGS = p; f550EnsureCatalogs(); renderCatalog(); }
+            if (p && typeof p === 'object') {
+              CATALOGS = p;
+              f550SafeEnsureCatalogs();
+              renderCatalog();
+            }
           } catch (e) {}
         }
       }
@@ -685,8 +679,8 @@
         if (typeof fetchJsonpFromGas === 'function' && typeof GAS_API_URL !== 'undefined') {
           const json = await fetchJsonpFromGas(GAS_API_URL);
           if (json && json.status === 'ok' && json.catalogs) {
-            window.CATALOGS = json.catalogs;
-            f550EnsureCatalogs();
+            CATALOGS = json.catalogs;
+            f550SafeEnsureCatalogs();
             if (typeof STORAGE_KEY !== 'undefined') localStorage.setItem(STORAGE_KEY, JSON.stringify(CATALOGS));
             renderCatalog();
           }
@@ -699,8 +693,8 @@
     }
 
     function renderCatalog() {
-      f550EnsureCatalogs();
-      SHEET_DATA = CATALOGS[CURRENT_CATALOG_KEY] || { data: { homeId: F550_HOME_ID_FALLBACK, themes: [], fiches: [] } };
+      const store = f550SafeEnsureCatalogs();
+      SHEET_DATA = store[CURRENT_CATALOG_KEY] || { data: { homeId: F550_HOME_ID_FALLBACK, themes: [], fiches: [] } };
       DATA = buildCatalogData();
       const last = historyStack[historyStack.length - 1];
       render(DATA[last] ? last : 'root');
@@ -708,7 +702,7 @@
 
     if (typeof setupPwaInstall === 'function') setupPwaInstall();
     if (typeof initZoomGestures === 'function') initZoomGestures();
-    f550EnsureCatalogs();
+    f550SafeEnsureCatalogs();
     renderCatalog();
     loadCatalogs(false);
   </script>
