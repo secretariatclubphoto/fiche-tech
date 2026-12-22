@@ -186,6 +186,7 @@
       font-size: 16px;
       background: var(--bg-card, #111827);
       text-align: center;
+      line-height: 1.5;
     }
     body.theme-night .hotspot:hover,
     body.theme-night .hotspot:active {
@@ -529,7 +530,7 @@
         <div class="container" id="viewerContainer">
           <div class="loading-overlay" id="loadingOverlay">Chargement de l'image…</div>
           <button type="button" class="side-arrow" id="prevBtn" onclick="navigateSibling(-1)" title="Fiche précédente">‹</button>
-          <img id="mainImage" src="" alt="Fiche portrait studio - Photo Club Image 2000">
+          <img id="mainImage" src="" alt="Fiche portrait studio - Photo Club Image 2000" referrerpolicy="no-referrer">
           <svg id="overlay" viewBox="0 0 100 100" preserveAspectRatio="none"></svg>
           <button type="button" class="side-arrow" id="nextBtn" onclick="navigateSibling(1)" title="Fiche suivante">›</button>
           <div class="empty-fiche-box" id="emptyFicheBox" style="display:none;"></div>
@@ -538,7 +539,7 @@
         <div class="fiche-details-bar" id="ficheDetailsBar">
           <div class="fiche-actions-row">
             <button type="button" class="portrait-btn portrait-btn-outline" id="toggleTipBtn" onclick="portraitToggleTipPanel()">Comment réaliser ce portrait</button>
-            <a class="drive-link-btn" id="openDriveLink" href="#" target="_blank" rel="noopener">Ouvrir la fiche HD dans Drive</a>
+            <a class="drive-link-btn" id="openDriveLink" href="#" target="_blank" rel="noopener noreferrer">Ouvrir la fiche HD dans Drive</a>
           </div>
           <div class="tip-panel" id="tipPanel">
             <strong>Consigne studio</strong>
@@ -584,7 +585,7 @@
       </div>
     </div>
     <div class="zoom-viewport" id="zoomViewport">
-      <img id="zoomImage" src="" alt="Fiche portrait agrandie">
+      <img id="zoomImage" src="" alt="Fiche portrait agrandie" referrerpolicy="no-referrer">
     </div>
   </div>
 
@@ -593,6 +594,7 @@
     const CURRENT_CATALOG_KEY = 'portraits';
     const DEFAULT_PAGE_TITLE = 'PORTRAITS STUDIO';
     const HOME_PORTRAIT_FALLBACK_ID = '1GNqw1iJ2lK0cGPWqjV23WA4kmPOKpWhJ';
+    const PORTRAIT_IMG_CACHE_STORAGE = 'i2k_portraits_img_cache_v1';
 
     const PORTRAIT_DEFAULT_CATEGORIES = [
       {
@@ -689,6 +691,39 @@
     let portraitMetaWarnings = { error: '', guideWarning: '' };
     let urlStackApplied = false;
 
+    (function loadPersistentPortraitCache() {
+      try {
+        const raw = localStorage.getItem(PORTRAIT_IMG_CACHE_STORAGE);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object') {
+          Object.keys(parsed).forEach(k => {
+            if (typeof parsed[k] === 'string' && parsed[k]) {
+              PORTRAIT_IMAGE_CACHE[k] = parsed[k];
+            }
+          });
+        }
+      } catch (e) {}
+    })();
+
+    function savePersistentPortraitCache(driveId, url) {
+      if (!driveId || !url) return;
+      PORTRAIT_IMAGE_CACHE[driveId] = url;
+      try {
+        const keys = Object.keys(PORTRAIT_IMAGE_CACHE);
+        const trimmed = {};
+        const start = Math.max(0, keys.length - 120);
+        for (let i = start; i < keys.length; i++) {
+          const k = keys[i];
+          const v = PORTRAIT_IMAGE_CACHE[k];
+          if (typeof v === 'string' && v.length < 4096) {
+            trimmed[k] = v;
+          }
+        }
+        localStorage.setItem(PORTRAIT_IMG_CACHE_STORAGE, JSON.stringify(trimmed));
+      } catch (e) {}
+    }
+
     // =========================================================================
     // UTILITAIRES & NORMALISATION DES DONNÉES PORTRAITS
     // =========================================================================
@@ -710,6 +745,20 @@
       return (typeof driveImg === 'function')
         ? driveImg(id, sz)
         : ('https://drive.google.com/thumbnail?id=' + encodeURIComponent(id) + '&sz=w' + sz);
+    }
+
+    function portraitBuildCandidateUrls(driveId, sizePx, isMain) {
+      if (!driveId) return [];
+      const sz = sizePx || 800;
+      const list = [
+        'https://lh3.googleusercontent.com/d/' + encodeURIComponent(driveId) + '=w' + sz,
+        portraitDriveThumb(driveId, sz)
+      ];
+      if (isMain) {
+        list.push('https://lh3.googleusercontent.com/d/' + encodeURIComponent(driveId) + '=w1200');
+        list.push('https://drive.google.com/uc?export=view&id=' + encodeURIComponent(driveId));
+      }
+      return list.filter((u, idx) => u && list.indexOf(u) === idx);
     }
 
     function pad3Portrait(num) {
@@ -1050,18 +1099,8 @@
       updateFavoriteButton();
     }
 
-    function resolvePortraitNodeSrc(nodeOrItem, sizePx) {
-      if (nodeOrItem && nodeOrItem.dataUrl && String(nodeOrItem.dataUrl).trim() !== '') {
-        return nodeOrItem.dataUrl;
-      }
-      if (nodeOrItem && nodeOrItem.imageId) {
-        return portraitDriveThumb(nodeOrItem.imageId, sizePx || 1600);
-      }
-      return '';
-    }
-
     // =========================================================================
-    // AIDES D'AFFICHAGE & CHARGEMENT D'IMAGE RÉSILIENT
+    // AIDES D'AFFICHAGE & CHARGEMENT D'IMAGE RÉSILIENT (DOUBLE COMPTE MOBILE)
     // =========================================================================
     function portraitUpdateWarningBanner() {
       const warn = document.getElementById('warningBanner');
@@ -1108,6 +1147,7 @@
       const zoomBtn = document.getElementById('zoomBtn');
       const requestId = ++portraitActiveRequestId;
 
+      img.referrerPolicy = 'no-referrer';
       emptyBox.style.display = 'none';
       img.style.display = 'block';
       img.onerror = null;
@@ -1136,55 +1176,50 @@
         return;
       }
 
-      if (PORTRAIT_IMAGE_CACHE[driveId]) {
-        portraitSetLoading(false);
-        img.src = PORTRAIT_IMAGE_CACHE[driveId];
-        zoomBtn.style.display = 'inline-flex';
-        return;
-      }
-
       portraitSetLoading(true);
       zoomBtn.style.display = 'inline-flex';
 
-      const primaryUrl = portraitDriveThumb(driveId, 1600);
-      const lh3Url = 'https://lh3.googleusercontent.com/d/' + encodeURIComponent(driveId) + '=w1600';
+      const cachedUrl = PORTRAIT_IMAGE_CACHE[driveId];
+      const candidates = portraitBuildCandidateUrls(driveId, 1600, true);
+      if (cachedUrl && candidates.indexOf(cachedUrl) === -1) {
+        candidates.unshift(cachedUrl);
+      }
 
-      const tester = new Image();
-      tester.onload = function() {
+      function tryCandidate(idx) {
         if (requestId !== portraitActiveRequestId) return;
-        PORTRAIT_IMAGE_CACHE[driveId] = primaryUrl;
-        img.src = primaryUrl;
-        emptyBox.style.display = 'none';
-        img.style.display = 'block';
-        zoomBtn.style.display = 'inline-flex';
-        portraitSetLoading(false);
-      };
-      tester.onerror = function() {
-        if (requestId !== portraitActiveRequestId) return;
-        const testerFallback = new Image();
-        testerFallback.onload = function() {
+        if (idx >= candidates.length) {
+          portraitSetLoading(false);
+          img.style.display = 'none';
+          img.src = '';
+          emptyBox.style.display = 'block';
+          emptyBox.innerHTML =
+            "Impossible de charger l'image sur ce compte mobile (conflit double compte Google probable).<br>" +
+            "Utilisez <strong>Ouvrir la fiche HD dans Drive</strong> ci-dessous ou vérifiez le partage « Tous les utilisateurs disposant du lien ».";
+          if (!isRoot) {
+            document.getElementById('ficheDetailsBar').style.display = 'flex';
+          }
+          return;
+        }
+
+        const url = candidates[idx];
+        const tester = new Image();
+        tester.referrerPolicy = 'no-referrer';
+        tester.onload = function() {
           if (requestId !== portraitActiveRequestId) return;
-          PORTRAIT_IMAGE_CACHE[driveId] = lh3Url;
-          img.src = lh3Url;
+          savePersistentPortraitCache(driveId, url);
+          img.src = url;
           emptyBox.style.display = 'none';
           img.style.display = 'block';
           zoomBtn.style.display = 'inline-flex';
           portraitSetLoading(false);
         };
-        testerFallback.onerror = function() {
-          if (requestId !== portraitActiveRequestId) return;
-          portraitSetLoading(false);
-          img.style.display = 'none';
-          img.src = '';
-          zoomBtn.style.display = 'none';
-          emptyBox.style.display = 'block';
-          emptyBox.textContent = isRoot
-            ? "Impossible de charger le visuel d'accueil depuis Drive. Vérifiez les droits de partage."
-            : "Impossible de charger l'image depuis Drive. Vérifiez les droits de partage ou utilisez le lien HD ci-dessous.";
+        tester.onerror = function() {
+          tryCandidate(idx + 1);
         };
-        testerFallback.src = lh3Url;
-      };
-      tester.src = primaryUrl;
+        tester.src = url;
+      }
+
+      tryCandidate(0);
     }
 
     // =========================================================================
@@ -1258,6 +1293,7 @@
     function portraitAttachThumbImage(mediaEl, item) {
       const thumb = document.createElement('img');
       thumb.loading = 'lazy';
+      thumb.referrerPolicy = 'no-referrer';
       thumb.alt = item.title;
 
       function showPlaceholder() {
@@ -1275,24 +1311,25 @@
         return;
       }
 
-      if (item.imageId && PORTRAIT_IMAGE_CACHE[item.imageId]) {
-        thumb.onerror = showPlaceholder;
-        thumb.src = PORTRAIT_IMAGE_CACHE[item.imageId];
-        mediaEl.appendChild(thumb);
-        return;
+      const urls = portraitBuildCandidateUrls(item.imageId, 800, false);
+      if (item.imageId && PORTRAIT_IMAGE_CACHE[item.imageId] && urls.indexOf(PORTRAIT_IMAGE_CACHE[item.imageId]) === -1) {
+        urls.unshift(PORTRAIT_IMAGE_CACHE[item.imageId]);
       }
 
       let step = 0;
+      thumb.onload = function() {
+        if (item.imageId && urls[step]) savePersistentPortraitCache(item.imageId, urls[step]);
+      };
       thumb.onerror = function() {
-        if (step === 0) {
-          step = 1;
-          thumb.src = 'https://lh3.googleusercontent.com/d/' + encodeURIComponent(item.imageId) + '=w800';
+        step++;
+        if (step < urls.length) {
+          thumb.src = urls[step];
         } else {
           thumb.onerror = null;
           showPlaceholder();
         }
       };
-      thumb.src = portraitDriveThumb(item.imageId, 800);
+      thumb.src = urls[0];
       mediaEl.appendChild(thumb);
     }
 
@@ -1454,7 +1491,6 @@
           counter.style.display = 'none';
         }
 
-        // Barre d'informations (consigne studio + lien HD Drive)
         const detailsBar = document.getElementById('ficheDetailsBar');
         const tipBtn = document.getElementById('toggleTipBtn');
         const tipPanel = document.getElementById('tipPanel');
