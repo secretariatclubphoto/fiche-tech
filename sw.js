@@ -4,19 +4,21 @@ const SHELL_FILES = [
   './index.html',
   './creative.html',
   './pose.html',
+  './portrait.html',
+  './fiches550.html',
   './mementos.html',
   './meteo.html',
   './shared.css',
   './shared.js',
   './manifest.json',
-  './icon-192.png',
-  './icon-512.png',
+  './icon-fiche-550-192.png',
+  './icon-fiche-550-512.png',
   './icon-meteo-512.png',
-  './icon-tech-512.png',
+  './icon-techn-512.png',
   './icon-crea-512.png',
   './icon-pose-512.png',
-  './icon-portrait-512.png',
-  './icon-boudoir-512.png'
+  './icon-portrait-192.png',
+  './icon-portrait-512.png'
 ];
 
 self.addEventListener('install', event => {
@@ -38,7 +40,6 @@ self.addEventListener('fetch', event => {
   const req = event.request;
   if (req.method !== 'GET') return;
 
-  // Network-First pour HTML / navigation : garantit l'affichage immédiat des mises à jour
   if (req.mode === 'navigate' || (req.headers.get('accept') || '').includes('text/html')) {
     event.respondWith(
       fetch(req).then(res => {
@@ -50,7 +51,6 @@ self.addEventListener('fetch', event => {
     return;
   }
 
-  // Cache-First pour les icônes, styles, scripts et fiches images enregistrées hors-ligne
   event.respondWith(
     caches.match(req).then(cached => cached || fetch(req).then(res => {
       if (res && (res.status === 200 || res.type === 'opaque')) {
