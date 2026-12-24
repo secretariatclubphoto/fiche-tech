@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="FICHES 550 — I2K">
-  <title>FICHES 550 — V1.0</title>
+  <title>FICHES 550 — V1.1</title>
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-fiche-550-192.png">
   <link rel="icon" type="image/png" sizes="512x512" href="./icon-fiche-550-512.png">
@@ -163,7 +163,7 @@
         <span class="brand-badge">I2K</span>
         <div class="brand-titles">
           <span class="brand-title">FICHES TECHNIQUES — 550</span>
-          <span class="brand-sub">11 Thèmes • Fiches Terrain</span>
+          <span class="brand-sub">12 Thèmes • Fiches Terrain</span>
         </div>
       </div>
 
@@ -198,7 +198,7 @@
         <div class="top-banner" id="topBanner">CLIQUEZ SUR LES THÈMES</div>
 
         <div class="f550-nav-strip" id="f550NavBar">
-          <button type="button" class="f550-btn f550-btn-secondary" onclick="f550ShowHome()">Thèmes #01–#11</button>
+          <button type="button" class="f550-btn f550-btn-secondary" onclick="f550ShowHome()">Thèmes #01–#12</button>
           <button type="button" class="f550-btn f550-btn-outline" onclick="f550ShowAll()">Toutes les fiches</button>
           <input type="search" class="f550-search" id="f550Search" placeholder="Rechercher (code, thème, titre)..." oninput="f550ApplySearch()">
           <span id="ficheCounter" style="display:none;"></span>
@@ -224,7 +224,7 @@
         <div class="thumbs-grid" id="thumbsGrid"></div>
 
         <div class="calibration-panel" id="calibrationPanel">
-          <strong>Calibration grille 4×3 (12e case désactivée)</strong>
+          <strong>Calibration grille 4×3 (12e case = ASTUCE TERRAIN activée)</strong>
           <div class="calibration-grid" id="calibSliders"></div>
           <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
             <input type="text" class="calibration-output" id="calibOutput" readonly>
@@ -261,18 +261,18 @@
   <script>
     const CURRENT_CATALOG_KEY = 'fiches550';
     const DEFAULT_PAGE_TITLE = 'FICHES 550';
-    const F550_HOME_ID_FALLBACK = '1WjoM0Q0IKz6uONfFoly5WzoXi7-ZGGUT';
+    const F550_HOME_ID_FALLBACK = '1UtcqrZSKZH40GO0NIp-P44-H7-bUOQta';
 
     var GRID_550 = {
-      top: 4.0,
-      bottom: 96.5,
-      left: 2.2,
-      right: 97.8,
+      top: 2.5,
+      bottom: 91,
+      left: 3,
+      right: 97,
       cols: 4,
       rows: 3,
       gapX: 1.5,
       gapY: 2.2,
-      disabledCells: [12]
+      disabledCells: []
     };
 
     const F550_CACHE = {};
@@ -536,14 +536,14 @@
       updateFavoriteButton();
 
       if (node.type === 'root') {
-        banner.textContent = 'CLIQUEZ SUR UN THÈME (#01 À #11)';
+        banner.textContent = 'CLIQUEZ SUR UN THÈME (#01 À #12)';
         thumbs.style.display = 'none';
         details.style.display = 'none';
         container.style.display = 'block';
         svg.style.display = 'block';
         document.getElementById('prevBtn').style.display = 'none';
         document.getElementById('nextBtn').style.display = 'none';
-        f550LoadImage(node.imageId, 'Accueil 11 thèmes');
+        f550LoadImage(node.imageId, 'Accueil 12 thèmes');
         f550RenderOverlay(node.themes || []);
         return;
       }
