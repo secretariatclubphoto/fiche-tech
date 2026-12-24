@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="FICHES 550 — I2K">
-  <title>FICHES 550 — V1.1</title>
+  <title>FICHES 550 — V1.2</title>
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-fiche-550-192.png">
   <link rel="icon" type="image/png" sizes="512x512" href="./icon-fiche-550-512.png">
@@ -195,7 +195,7 @@
       <h1 class="subview-heading" id="breadcrumb">FICHES 550</h1>
 
       <div class="viewer-card" id="mainWrapper">
-        <div class="top-banner" id="topBanner">CLIQUEZ SUR LES THÈMES</div>
+        <div class="top-banner" id="topBanner">CLIQUEZ SUR UN THÈME (#01 À #12)</div>
 
         <div class="f550-nav-strip" id="f550NavBar">
           <button type="button" class="f550-btn f550-btn-secondary" onclick="f550ShowHome()">Thèmes #01–#12</button>
@@ -263,6 +263,21 @@
     const DEFAULT_PAGE_TITLE = 'FICHES 550';
     const F550_HOME_ID_FALLBACK = '1UtcqrZSKZH40GO0NIp-P44-H7-bUOQta';
 
+    const DEFAULT_THEMES_550 = [
+      { num: 1, label: 'Paysage & Grands Espaces' },
+      { num: 2, label: 'Architecture & Urbain' },
+      { num: 3, label: 'Photo Animalière & Affût' },
+      { num: 4, label: 'Proxi & Macrophotographie' },
+      { num: 5, label: 'Sport & Action Rapide' },
+      { num: 6, label: 'Spectacle, Concert & Scène' },
+      { num: 7, label: 'Ciel Nocturne & Lunaire' },
+      { num: 8, label: 'Modificateurs Studio' },
+      { num: 9, label: 'Poses & Direction Studio' },
+      { num: 10, label: 'Pièges & Dépannage Terrain' },
+      { num: 11, label: 'Développement RAW & Post-Traitement' },
+      { num: 12, label: 'Astuce Terrain' }
+    ];
+
     var GRID_550 = {
       top: 2.5,
       bottom: 91,
@@ -286,7 +301,6 @@
         : ('https://drive.google.com/thumbnail?id=' + encodeURIComponent(id) + '&sz=w' + (sz || 1600));
     }
 
-    // Corrige le cas où shared.js déclare `let CATALOGS = null;` (hors window)
     function f550SafeEnsureCatalogs() {
       try {
         if (typeof CATALOGS === 'undefined' || CATALOGS === null) {
@@ -302,7 +316,7 @@
       if (!catStore[CURRENT_CATALOG_KEY]) {
         catStore[CURRENT_CATALOG_KEY] = {
           title: DEFAULT_PAGE_TITLE,
-          data: { homeId: F550_HOME_ID_FALLBACK, themes: [], fiches: [] }
+          data: { homeId: F550_HOME_ID_FALLBACK, themes: DEFAULT_THEMES_550.slice(), fiches: [] }
         };
       }
       return catStore;
@@ -330,8 +344,17 @@
 
     function buildCatalogData() {
       const raw = (SHEET_DATA && SHEET_DATA.data) ? SHEET_DATA.data : (SHEET_DATA || {});
-      const themes = Array.isArray(raw.themes) ? raw.themes : [];
+      const themesFromSheet = Array.isArray(raw.themes) ? raw.themes : [];
       const fiches = Array.isArray(raw.fiches) ? raw.fiches : [];
+
+      const themes = DEFAULT_THEMES_550.map(function(def) {
+        const found = themesFromSheet.find(function(t) { return Number(t.num) === def.num; });
+        return {
+          num: def.num,
+          label: (found && found.label) || def.label,
+          fiches: (found && Array.isArray(found.fiches)) ? found.fiches : []
+        };
+      });
 
       const data = {
         root: {
@@ -397,7 +420,9 @@
         rect.setAttribute('class', 'hotspot');
         rect.onclick = function() {
           const key = 'theme_' + cell.num;
-          if (!DATA[key]) return;
+          if (!DATA[key]) {
+            DATA[key] = { type: 'theme', title: '#' + String(cell.num).padStart(2, '0') + ' — Astuce Terrain', fiches: [] };
+          }
           historyStack = ['root', key];
           render(key);
         };
@@ -470,7 +495,7 @@
       const grid = document.getElementById('thumbsGrid');
       grid.innerHTML = '';
       if (!list || !list.length) {
-        grid.innerHTML = '<div class="empty-fiche-box">Aucune fiche trouvée.</div>';
+        grid.innerHTML = '<div class="empty-fiche-box">Aucune fiche trouvée pour ce thème (vérifiez la colonne Thème / préfixe AST- dans Google Sheets, puis cliquez sur ↻ Synchro).</div>';
         return;
       }
       list.forEach(function(f, i) {
@@ -694,7 +719,7 @@
 
     function renderCatalog() {
       const store = f550SafeEnsureCatalogs();
-      SHEET_DATA = store[CURRENT_CATALOG_KEY] || { data: { homeId: F550_HOME_ID_FALLBACK, themes: [], fiches: [] } };
+      SHEET_DATA = store[CURRENT_CATALOG_KEY] || { data: { homeId: F550_HOME_ID_FALLBACK, themes: DEFAULT_THEMES_550.slice(), fiches: [] } };
       DATA = buildCatalogData();
       const last = historyStack[historyStack.length - 1];
       render(DATA[last] ? last : 'root');
